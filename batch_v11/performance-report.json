@@ -1,0 +1,1974 @@
+{
+  "measured_renderer": "performance-v11.1",
+  "current_renderer": "performance-v11.7",
+  "source_report": "custom\\benchmark-20261101T221316Z-df5404.json",
+  "scope": "Fresh serial Blender A/B builds; identical retained source inputs or authored fixtures. No cold-network timing claim.",
+  "resolution": {
+    "tiles": 9,
+    "tile_pixels": 2048,
+    "metres": 192,
+    "samples": 48
+  },
+  "cases": [
+    {
+      "source": "batch_v10\\custom\\place-c77dede0ff88596d",
+      "input_sha256": {
+        "district-data.json": "15ce6d396437b90d637c244d9c6a73126be93f4560af1ef04f6f871751566de7",
+        "pavement-inputs.json": "e3ee096cfaedf252235e49525f76b1da1ee81dbdb0e3a8fa0b1e98349fecbf73"
+      },
+      "baseline_job": "place-1b71ac754547ff42",
+      "fast_job": "place-26fe0eb70d762db8",
+      "baseline_seconds": 90.23500000000058,
+      "fast_seconds": 61.1559999999954,
+      "speedup": 1.4754889135981322,
+      "reduction_percent": 32.22585471270016,
+      "max_composited_image_mae_8bit": 0.6696370442708334,
+      "max_alpha_mae_8bit": 0.0,
+      "image_comparison": [
+        {
+          "image": "0_0.webp",
+          "mean_absolute_error_8bit": 0.43480801582336426,
+          "rms_error_8bit": 0.9250668944810734,
+          "alpha_mean_absolute_error_8bit": null,
+          "byte_identical": false
+        },
+        {
+          "image": "1_0.webp",
+          "mean_absolute_error_8bit": 0.6696370442708334,
+          "rms_error_8bit": 1.1943241806689315,
+          "alpha_mean_absolute_error_8bit": null,
+          "byte_identical": false
+        },
+        {
+          "image": "2_0.webp",
+          "mean_absolute_error_8bit": 0.08887171745300293,
+          "rms_error_8bit": 0.38554674674330275,
+          "alpha_mean_absolute_error_8bit": null,
+          "byte_identical": false
+        },
+        {
+          "image": "0_1.webp",
+          "mean_absolute_error_8bit": 0.638673464457194,
+          "rms_error_8bit": 1.1760212261447096,
+          "alpha_mean_absolute_error_8bit": null,
+          "byte_identical": false
+        },
+        {
+          "image": "1_1.webp",
+          "mean_absolute_error_8bit": 0.29181798299153644,
+          "rms_error_8bit": 0.7553513487776723,
+          "alpha_mean_absolute_error_8bit": null,
+          "byte_identical": false
+        },
+        {
+          "image": "2_1.webp",
+          "mean_absolute_error_8bit": 0.04337263107299805,
+          "rms_error_8bit": 0.25270483795891585,
+          "alpha_mean_absolute_error_8bit": null,
+          "byte_identical": false
+        },
+        {
+          "image": "0_2.webp",
+          "mean_absolute_error_8bit": 0.41476909319559735,
+          "rms_error_8bit": 0.9493600329068013,
+          "alpha_mean_absolute_error_8bit": null,
+          "byte_identical": false
+        },
+        {
+          "image": "1_2.webp",
+          "mean_absolute_error_8bit": 0.11016146341959636,
+          "rms_error_8bit": 0.4239503685319441,
+          "alpha_mean_absolute_error_8bit": null,
+          "byte_identical": false
+        },
+        {
+          "image": "2_2.webp",
+          "mean_absolute_error_8bit": 0.10982020696004231,
+          "rms_error_8bit": 0.41993112953842787,
+          "alpha_mean_absolute_error_8bit": null,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-749336136-p-2-2.webp",
+          "mean_absolute_error_8bit": 0.0012159777949977454,
+          "rms_error_8bit": 0.034860139680595204,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-749336136-p-2-3.webp",
+          "mean_absolute_error_8bit": 0.0031631887603330217,
+          "rms_error_8bit": 0.05621673868185601,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-749336136-p-3-2.webp",
+          "mean_absolute_error_8bit": 0.0020053296909314905,
+          "rms_error_8bit": 0.04476495505099595,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-749336136-p-3-3.webp",
+          "mean_absolute_error_8bit": 0.004871458933822459,
+          "rms_error_8bit": 0.06979288020155044,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-749336136-p-3-4.webp",
+          "mean_absolute_error_8bit": 0.002138380758807588,
+          "rms_error_8bit": 0.04622648219579739,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-749336136-p-4-3.webp",
+          "mean_absolute_error_8bit": 0.0027035143515654115,
+          "rms_error_8bit": 0.0519946113429361,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-749336136-p-4-4.webp",
+          "mean_absolute_error_8bit": 0.003369396089828445,
+          "rms_error_8bit": 0.05804565229069129,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-749336136-p-5-3.webp",
+          "mean_absolute_error_8bit": 0.001649958228905597,
+          "rms_error_8bit": 0.04044113903433481,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-749336136-p-5-4.webp",
+          "mean_absolute_error_8bit": 0.004110245263875128,
+          "rms_error_8bit": 0.06410597482330684,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-749336136-p-5-5.webp",
+          "mean_absolute_error_8bit": 0.001903753030149919,
+          "rms_error_8bit": 0.043629455086177465,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        }
+      ],
+      "stage_timings": {
+        "baseline": {
+          "schema": 1,
+          "started_utc": "2026-11-01T22:13:16.145090+00:00",
+          "profile": {
+            "name": "baseline",
+            "fast_mesh": false,
+            "direct_objects": false,
+            "persistent_data": false,
+            "encoder_workers": 1,
+            "webp_method": 6
+          },
+          "stages": [
+            {
+              "name": "imports",
+              "start_seconds": 5.200000305194408e-05,
+              "status": "passed",
+              "seconds": 0.23841149999498157,
+              "cpu_seconds": 0.203125
+            },
+            {
+              "name": "frozen input checks",
+              "start_seconds": 0.2393651000020327,
+              "status": "passed",
+              "seconds": 0.04452609999862034,
+              "cpu_seconds": 0.046875
+            },
+            {
+              "name": "retained input replay",
+              "start_seconds": 0.2857108000025619,
+              "fresh_source_acquisition": false,
+              "status": "passed",
+              "seconds": 0.0943974000037997,
+              "cpu_seconds": 0.09375
+            },
+            {
+              "name": "input validation and parked cars",
+              "start_seconds": 0.3811873000013293,
+              "status": "passed",
+              "seconds": 1.4900635999947554,
+              "cpu_seconds": 1.484375
+            },
+            {
+              "name": "write generation inputs",
+              "start_seconds": 1.8723947999969823,
+              "status": "passed",
+              "seconds": 0.4115858999939519,
+              "cpu_seconds": 0.40625
+            },
+            {
+              "name": "preparing geometry",
+              "start_seconds": 2.28578330000164,
+              "status": "passed",
+              "seconds": 14.811842200004321,
+              "cpu_seconds": 0.0
+            },
+            {
+              "name": "rendering",
+              "start_seconds": 17.098982099996647,
+              "status": "passed",
+              "seconds": 58.52189009999711,
+              "cpu_seconds": 0.0
+            },
+            {
+              "name": "optimising tiles",
+              "start_seconds": 75.62251229999674,
+              "status": "passed",
+              "seconds": 9.336025600001449,
+              "cpu_seconds": 0.0
+            },
+            {
+              "name": "publish manifest and recheck frozen inputs",
+              "start_seconds": 84.96029109999654,
+              "status": "passed",
+              "seconds": 0.3306929000027594,
+              "cpu_seconds": 0.328125
+            },
+            {
+              "name": "completed output acceptance",
+              "start_seconds": 85.29290900000342,
+              "status": "passed",
+              "seconds": 4.94178209999518,
+              "cpu_seconds": 4.921875
+            }
+          ],
+          "elapsed_seconds": 90.23615959999734
+        },
+        "fast": {
+          "schema": 1,
+          "started_utc": "2026-11-01T22:14:47.171758+00:00",
+          "profile": {
+            "name": "fast",
+            "fast_mesh": true,
+            "direct_objects": true,
+            "persistent_data": true,
+            "encoder_workers": 3,
+            "webp_method": 6
+          },
+          "stages": [
+            {
+              "name": "imports",
+              "start_seconds": 1.809999957913533e-05,
+              "status": "passed",
+              "seconds": 0.23859300000185613,
+              "cpu_seconds": 0.203125
+            },
+            {
+              "name": "frozen input checks",
+              "start_seconds": 0.23958609999681357,
+              "status": "passed",
+              "seconds": 0.04512610000529094,
+              "cpu_seconds": 0.046875
+            },
+            {
+              "name": "retained input replay",
+              "start_seconds": 0.2864506999976584,
+              "fresh_source_acquisition": false,
+              "status": "passed",
+              "seconds": 0.08685619999596383,
+              "cpu_seconds": 0.09375
+            },
+            {
+              "name": "input validation and parked cars",
+              "start_seconds": 0.3744531999982428,
+              "status": "passed",
+              "seconds": 1.46765229999437,
+              "cpu_seconds": 1.46875
+            },
+            {
+              "name": "write generation inputs",
+              "start_seconds": 1.8431007999970461,
+              "status": "passed",
+              "seconds": 0.4284460000053514,
+              "cpu_seconds": 0.421875
+            },
+            {
+              "name": "preparing geometry",
+              "start_seconds": 2.2728897999986657,
+              "status": "passed",
+              "seconds": 10.066546999994898,
+              "cpu_seconds": 0.0
+            },
+            {
+              "name": "rendering",
+              "start_seconds": 12.340987199997471,
+              "status": "passed",
+              "seconds": 39.76018180000392,
+              "cpu_seconds": 0.0
+            },
+            {
+              "name": "optimising tiles",
+              "start_seconds": 52.102827000002435,
+              "status": "passed",
+              "seconds": 3.7427707000024384,
+              "cpu_seconds": 0.015625
+            },
+            {
+              "name": "publish manifest and recheck frozen inputs",
+              "start_seconds": 55.84638119999727,
+              "status": "passed",
+              "seconds": 0.338232699999935,
+              "cpu_seconds": 0.34375
+            },
+            {
+              "name": "completed output acceptance",
+              "start_seconds": 56.186172000001534,
+              "status": "passed",
+              "seconds": 4.982777199998964,
+              "cpu_seconds": 4.96875
+            }
+          ],
+          "elapsed_seconds": 61.17050939999899
+        }
+      }
+    },
+    {
+      "source": "batch_v10\\custom\\place-d3edf5f258b36962",
+      "input_sha256": {
+        "district-data.json": "9d4b0a0d929c824fbd0e0c2525bc148953d642b9f19c31e454907fc94d38635f",
+        "pavement-inputs.json": "5609a259565c7e2e482d67d67514279ffdd6bb3eaf37ebbff5775cc519ce0b2c"
+      },
+      "baseline_job": "place-42acc213eff850e4",
+      "fast_job": "place-200cc35ce91b0262",
+      "baseline_seconds": 160.95300000000134,
+      "fast_seconds": 100.32800000000134,
+      "speedup": 1.6042680009568535,
+      "reduction_percent": 37.66627524805347,
+      "max_composited_image_mae_8bit": 0.5156165758768717,
+      "max_alpha_mae_8bit": 0.0,
+      "image_comparison": [
+        {
+          "image": "0_0.webp",
+          "mean_absolute_error_8bit": 0.012892564137776693,
+          "rms_error_8bit": 0.11297415097007972,
+          "alpha_mean_absolute_error_8bit": null,
+          "byte_identical": false
+        },
+        {
+          "image": "1_0.webp",
+          "mean_absolute_error_8bit": 0.2859155337015788,
+          "rms_error_8bit": 0.7951301044808184,
+          "alpha_mean_absolute_error_8bit": null,
+          "byte_identical": false
+        },
+        {
+          "image": "2_0.webp",
+          "mean_absolute_error_8bit": 0.48567644755045575,
+          "rms_error_8bit": 1.0533476216056188,
+          "alpha_mean_absolute_error_8bit": null,
+          "byte_identical": false
+        },
+        {
+          "image": "0_1.webp",
+          "mean_absolute_error_8bit": 0.05481203397115072,
+          "rms_error_8bit": 0.32392490430307613,
+          "alpha_mean_absolute_error_8bit": null,
+          "byte_identical": false
+        },
+        {
+          "image": "1_1.webp",
+          "mean_absolute_error_8bit": 0.09144711494445801,
+          "rms_error_8bit": 0.3973130734072508,
+          "alpha_mean_absolute_error_8bit": null,
+          "byte_identical": false
+        },
+        {
+          "image": "2_1.webp",
+          "mean_absolute_error_8bit": 0.11259500185648601,
+          "rms_error_8bit": 0.4218785858401073,
+          "alpha_mean_absolute_error_8bit": null,
+          "byte_identical": false
+        },
+        {
+          "image": "0_2.webp",
+          "mean_absolute_error_8bit": 0.5156165758768717,
+          "rms_error_8bit": 1.0689242817089626,
+          "alpha_mean_absolute_error_8bit": null,
+          "byte_identical": false
+        },
+        {
+          "image": "1_2.webp",
+          "mean_absolute_error_8bit": 0.214644193649292,
+          "rms_error_8bit": 0.6724388680022105,
+          "alpha_mean_absolute_error_8bit": null,
+          "byte_identical": false
+        },
+        {
+          "image": "2_2.webp",
+          "mean_absolute_error_8bit": 0.02694114049275716,
+          "rms_error_8bit": 0.1405867177404729,
+          "alpha_mean_absolute_error_8bit": null,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-4686103-p-1-3.webp",
+          "mean_absolute_error_8bit": 0.0006686247820999594,
+          "rms_error_8bit": 0.025631770774879586,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-4686103-p-1-4.webp",
+          "mean_absolute_error_8bit": 0.00255167332376779,
+          "rms_error_8bit": 0.050461458641408,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-4686103-p-1-5.webp",
+          "mean_absolute_error_8bit": 0.00022680696297376328,
+          "rms_error_8bit": 0.015014584017849315,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-4686103-p-2-2.webp",
+          "mean_absolute_error_8bit": 0.0005608018822316047,
+          "rms_error_8bit": 0.023665718323346904,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-4686103-p-2-3.webp",
+          "mean_absolute_error_8bit": 0.001971933502198154,
+          "rms_error_8bit": 0.044400566022386435,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-4686103-p-2-4.webp",
+          "mean_absolute_error_8bit": 0.0019282615657844936,
+          "rms_error_8bit": 0.04390103536825591,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-4686103-p-2-5.webp",
+          "mean_absolute_error_8bit": 0.0002421693273428289,
+          "rms_error_8bit": 0.015428968920746425,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-4686103-p-3-1.webp",
+          "mean_absolute_error_8bit": 0.0011116591120818558,
+          "rms_error_8bit": 0.03333867230115793,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-4686103-p-3-2.webp",
+          "mean_absolute_error_8bit": 0.004189885579526597,
+          "rms_error_8bit": 0.06470927168808184,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-4686103-p-3-3.webp",
+          "mean_absolute_error_8bit": 0.0007831833930183131,
+          "rms_error_8bit": 0.027974332712314476,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-4686103-p-3-4.webp",
+          "mean_absolute_error_8bit": 0.00010121457489878543,
+          "rms_error_8bit": 0.009944805251037107,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-4686103-p-4-1.webp",
+          "mean_absolute_error_8bit": 0.002407092841350057,
+          "rms_error_8bit": 0.04903142166934198,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-4686103-p-4-2.webp",
+          "mean_absolute_error_8bit": 0.0006024505311746937,
+          "rms_error_8bit": 0.0245418625745762,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-4686103-p-4-3.webp",
+          "mean_absolute_error_8bit": 0.00057850719989939,
+          "rms_error_8bit": 0.02400839242981227,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-4686104-p-1-4.webp",
+          "mean_absolute_error_8bit": 0.00062587633745129,
+          "rms_error_8bit": 0.025005828765633748,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-4686104-p-1-5.webp",
+          "mean_absolute_error_8bit": 0.001604130636388701,
+          "rms_error_8bit": 0.039289520526955724,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-4686104-p-2-3.webp",
+          "mean_absolute_error_8bit": 0.00022364042982599684,
+          "rms_error_8bit": 0.014951834460264777,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-4686104-p-2-4.webp",
+          "mean_absolute_error_8bit": 0.0003077722272035068,
+          "rms_error_8bit": 0.017524892064830114,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-4686104-p-3-2.webp",
+          "mean_absolute_error_8bit": 0.00023755533959615594,
+          "rms_error_8bit": 0.015368938959546866,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-4686104-p-3-3.webp",
+          "mean_absolute_error_8bit": 0.0005631659056316591,
+          "rms_error_8bit": 0.023726391000073222,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-4686104-p-4-1.webp",
+          "mean_absolute_error_8bit": 0.00024967185984135136,
+          "rms_error_8bit": 0.015796124230048416,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "bridge-4686104-p-4-2.webp",
+          "mean_absolute_error_8bit": 0.0012086323763955342,
+          "rms_error_8bit": 0.0347479402617057,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "overhead-62e3ee3e-f967-4ab8-88df-0f7b7c3bb0d7-p-1-4.webp",
+          "mean_absolute_error_8bit": 0.003150022354997358,
+          "rms_error_8bit": 0.05590334429417796,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "overhead-62e3ee3e-f967-4ab8-88df-0f7b7c3bb0d7-p-1-5.webp",
+          "mean_absolute_error_8bit": 0.002988140197442523,
+          "rms_error_8bit": 0.05463924155426641,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "overhead-62e3ee3e-f967-4ab8-88df-0f7b7c3bb0d7-p-2-3.webp",
+          "mean_absolute_error_8bit": 0.0019804542796993036,
+          "rms_error_8bit": 0.044450925098804696,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "overhead-62e3ee3e-f967-4ab8-88df-0f7b7c3bb0d7-p-2-4.webp",
+          "mean_absolute_error_8bit": 0.002200483302762978,
+          "rms_error_8bit": 0.04689504262558472,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "overhead-62e3ee3e-f967-4ab8-88df-0f7b7c3bb0d7-p-2-5.webp",
+          "mean_absolute_error_8bit": 0.004019152382478062,
+          "rms_error_8bit": 0.06338651199234092,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "overhead-62e3ee3e-f967-4ab8-88df-0f7b7c3bb0d7-p-3-2.webp",
+          "mean_absolute_error_8bit": 0.0023690748086709137,
+          "rms_error_8bit": 0.04867210091775934,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "overhead-62e3ee3e-f967-4ab8-88df-0f7b7c3bb0d7-p-3-3.webp",
+          "mean_absolute_error_8bit": 0.0019304661491192428,
+          "rms_error_8bit": 0.0439239150432884,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "overhead-62e3ee3e-f967-4ab8-88df-0f7b7c3bb0d7-p-3-4.webp",
+          "mean_absolute_error_8bit": 0.006361693861693861,
+          "rms_error_8bit": 0.07968870468256452,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "overhead-62e3ee3e-f967-4ab8-88df-0f7b7c3bb0d7-p-4-1.webp",
+          "mean_absolute_error_8bit": 0.002360018648114096,
+          "rms_error_8bit": 0.048567015011721844,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "overhead-62e3ee3e-f967-4ab8-88df-0f7b7c3bb0d7-p-4-2.webp",
+          "mean_absolute_error_8bit": 0.0027906671612152774,
+          "rms_error_8bit": 0.052794111083858036,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "overhead-62e3ee3e-f967-4ab8-88df-0f7b7c3bb0d7-p-5-0.webp",
+          "mean_absolute_error_8bit": 0.0028191252862422435,
+          "rms_error_8bit": 0.05308686182401454,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "overhead-62e3ee3e-f967-4ab8-88df-0f7b7c3bb0d7-p-5-1.webp",
+          "mean_absolute_error_8bit": 0.0038690848446946012,
+          "rms_error_8bit": 0.062170799640457554,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "overhead-8969a9df-2802-4ba8-82a2-6b5180a1ce13-p-3-2.webp",
+          "mean_absolute_error_8bit": 0.006966250319819505,
+          "rms_error_8bit": 0.08593536265774704,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "overhead-8969a9df-2802-4ba8-82a2-6b5180a1ce13-p-3-3.webp",
+          "mean_absolute_error_8bit": 0.012320749702453173,
+          "rms_error_8bit": 0.11087979950780746,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "overhead-8969a9df-2802-4ba8-82a2-6b5180a1ce13-p-4-3.webp",
+          "mean_absolute_error_8bit": 0.005463463090581735,
+          "rms_error_8bit": 0.07314596940570006,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "overhead-cf3510af-32c9-4b1e-a3e8-847116eda97e-p-2-3.webp",
+          "mean_absolute_error_8bit": 0.007844832993675287,
+          "rms_error_8bit": 0.08856137535664939,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "overhead-cf3510af-32c9-4b1e-a3e8-847116eda97e-p-3-3.webp",
+          "mean_absolute_error_8bit": 0.009279124651362368,
+          "rms_error_8bit": 0.0963240183520535,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        },
+        {
+          "image": "overhead-cf3510af-32c9-4b1e-a3e8-847116eda97e-p-3-4.webp",
+          "mean_absolute_error_8bit": 0.006921373200442968,
+          "rms_error_8bit": 0.08313687380084316,
+          "alpha_mean_absolute_error_8bit": 0.0,
+          "byte_identical": false
+        }
+      ],
+      "stage_timings": {
+        "baseline": {
+          "schema": 1,
+          "started_utc": "2026-11-01T22:15:50.679405+00:00",
+          "profile": {
+            "name": "baseline",
+            "fast_mesh": false,
+            "direct_objects": false,
+            "persistent_data": false,
+            "encoder_workers": 1,
+            "webp_method": 6
+          },
+          "stages": [
+            {
+              "name": "imports",
+              "start_seconds": 2.2000000171829015e-05,
+              "status": "passed",
+              "seconds": 0.24061110000184271,
+              "cpu_seconds": 0.21875
+            },
+            {
+              "name": "frozen input checks",
+              "start_seconds": 0.24161040000035428,
+              "status": "passed",
+              "seconds": 0.04140480000205571,
+              "cpu_seconds": 0.03125
+            },
+            {
+              "name": "retained input replay",
+              "start_seconds": 0.2844993000035174,
+              "fresh_source_acquisition": false,
+              "status": "passed",
+              "seconds": 0.17779140000493499,
+              "cpu_seconds": 0.1875
+            },
+            {
+              "name": "input validation and parked cars",
+              "start_seconds": 0.46353850000014063,
+              "status": "passed",
+              "seconds": 11.592115799998282,
+              "cpu_seconds": 11.578125
+            },
+            {
+              "name": "write generation inputs",
+              "start_seconds": 12.056693700003962,
+              "status": "passed",
+              "seconds": 0.8389173000032315,
+              "cpu_seconds": 0.828125
+            },
+            {
+              "name": "preparing geometry",
+              "start_seconds": 12.89698020000651,
+              "status": "passed",
+              "seconds": 31.073381700000027,
+              "cpu_seconds": 0.0
+            },
+            {
+              "name": "rendering",
+              "start_seconds": 43.97189110000181,
+              "status": "passed",
+              "seconds": 97.23206680000294,
+              "cpu_seconds": 0.015625
+            },
+            {
+              "name": "optimising tiles",
+              "start_seconds": 141.20602860000508,
+              "status": "passed",
+              "seconds": 12.54850499999884,
+              "cpu_seconds": 0.0
+            },
+            {
+              "name": "publish manifest and recheck frozen inputs",
+              "start_seconds": 153.75536130000546,
+              "status": "passed",
+              "seconds": 0.6780876999982866,
+              "cpu_seconds": 0.65625
+            },
+            {
+              "name": "completed output acceptance",
+              "start_seconds": 154.4348367000057,
+              "status": "passed",
+              "seconds": 6.5145564999984344,
+              "cpu_seconds": 6.484375
+            }
+          ],
+          "elapsed_seconds": 160.95080600000074
+        },
+        "fast": {
+          "schema": 1,
+          "started_utc": "2026-11-01T22:18:31.803271+00:00",
+          "profile": {
+            "name": "fast",
+            "fast_mesh": true,
+            "direct_objects": true,
+            "persistent_data": true,
+            "encoder_workers": 3,
+            "webp_method": 6
+          },
+          "stages": [
+            {
+              "name": "imports",
+              "start_seconds": 1.8800004909280688e-05,
+              "status": "passed",
+              "seconds": 0.21334189999470254,
+              "cpu_seconds": 0.1875
+            },
+            {
+              "name": "frozen input checks",
+              "start_seconds": 0.214418100003968,
+              "status": "passed",
+              "seconds": 0.0416895000016666,
+              "cpu_seconds": 0.046875
+            },
+            {
+              "name": "retained input replay",
+              "start_seconds": 0.25831080000352813,
+              "fresh_source_acquisition": false,
+              "status": "passed",
+              "seconds": 0.1819660000037402,
+              "cpu_seconds": 0.171875
+            },
+            {
+              "name": "input validation and parked cars",
+              "start_seconds": 0.4415353000003961,
+              "status": "passed",
+              "seconds": 11.69890039999882,
+              "cpu_seconds": 11.6875
+            },
+            {
+              "name": "write generation inputs",
+              "start_seconds": 12.141489300003741,
+              "status": "passed",
+              "seconds": 0.8195507999989786,
+              "cpu_seconds": 0.8125
+            },
+            {
+              "name": "preparing geometry",
+              "start_seconds": 12.962255999998888,
+              "status": "passed",
+              "seconds": 24.3356746999998,
+              "cpu_seconds": 0.0
+            },
+            {
+              "name": "rendering",
+              "start_seconds": 37.29979650000314,
+              "status": "passed",
+              "seconds": 51.14006410000002,
+              "cpu_seconds": 0.0
+            },
+            {
+              "name": "optimising tiles",
+              "start_seconds": 88.44186150000314,
+              "status": "passed",
+              "seconds": 4.794252100000449,
+              "cpu_seconds": 0.015625
+            },
+            {
+              "name": "publish manifest and recheck frozen inputs",
+              "start_seconds": 93.24037050000334,
+              "status": "passed",
+              "seconds": 0.6597225999939837,
+              "cpu_seconds": 0.640625
+            },
+            {
+              "name": "completed output acceptance",
+              "start_seconds": 93.90160000000469,
+              "status": "passed",
+              "seconds": 6.4336257000031765,
+              "cpu_seconds": 6.40625
+            }
+          ],
+          "elapsed_seconds": 100.3370791999987
+        }
+      }
+    }
+  ],
+  "generation_algorithm_verification": {
+    "geometry_render_encoding_modules_byte_identical_to_measurement": [
+      "custom_worker.py",
+      "prepare.py",
+      "bake.py",
+      "tiles.py",
+      "bridge_geometry.py",
+      "surface_mesh.py",
+      "terrain.py",
+      "validation.py"
+    ],
+    "plant_helper_byte_identical_after_rename": true,
+    "render_policies_ast_identical": true,
+    "later_timing_change": "Bounded retry of atomic JSON replacement on transient Windows sharing errors",
+    "connected_source_preparation_changed_in": "performance-v11.6: covering adapter cells, feature-ID/polygon merging, fixed world raster grid",
+    "replay_benchmarks_exclude_source_preparation": true
+  },
+  "mapped_end_to_end_build": {
+    "id": "place-f340d8376b0bb270",
+    "name": "London - performance acceptance",
+    "lat": 51.488199,
+    "lon": -0.128426,
+    "status": "built",
+    "renderer_freeze": "performance-v11.4",
+    "queue_seconds": 0,
+    "automatic_road_snap_metres": 2.572427686553496,
+    "actual_lat": 51.488217756898905,
+    "actual_lon": -0.1284043234197135,
+    "total_seconds": 79.65600000000268,
+    "content_identity": "d8c3e657cc52f44557565ab2c535b7cce3f4797d34a94cb18961d91eac019424",
+    "bridge_count": 1,
+    "terrain_source": {
+      "status": "available",
+      "policy": "installed-ground-v1:z15:grid6m:binomial3:relative-only",
+      "providers": [
+        "mapterhorn"
+      ],
+      "adapter_sha256": "ad1f2d8507bff3eaed8d235f22b95ea04918340118af04a53ca1fe7a18eb7066",
+      "adapter_decoded_version": 2,
+      "requested_zoom": 15,
+      "native_resolution": "Provider dependent; z15 can upsample coarser ground-filtered DSM",
+      "datum": "Provider-dependent orthometric heights; relative scene reference only",
+      "absolute_reference_m": 3.509146579457021,
+      "osm_ele_policy": "Retained, not fused without verified datum conversion",
+      "attribution": "Mapterhorn and upstream terrain providers; AWS Terrain Tiles where used",
+      "source_urls": [
+        "https://mapterhorn.com/attribution",
+        "https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
+      ],
+      "inputs": [
+        {
+          "provider": "mapterhorn",
+          "tile": [
+            15,
+            16371,
+            10898
+          ],
+          "sha256": "981bccd3a31007a9251e5aab2745f6302d3e4aa936cb94e9acc64c6534496df9"
+        },
+        {
+          "provider": "mapterhorn",
+          "tile": [
+            15,
+            16371,
+            10899
+          ],
+          "sha256": "d41bdb519724b1a61e0bcae8bc840e7f553ffa0caed9c04f72be0805453055b3"
+        },
+        {
+          "provider": "mapterhorn",
+          "tile": [
+            15,
+            16372,
+            10898
+          ],
+          "sha256": "34f38bd51d0a3342dc87e7123213caab5d14ba1032359efe614aa0df0438aa77"
+        },
+        {
+          "provider": "mapterhorn",
+          "tile": [
+            15,
+            16372,
+            10899
+          ],
+          "sha256": "0f654aa7be82b56302d3aceef059d6338d71d3c84599ae1aecf43acf6416dc6a"
+        }
+      ],
+      "stats": {
+        "dem:mirror": 4
+      },
+      "sample_sha256": "00881d9d71fab3652783d831c34a1af74cee9b8ec30f062302da8a362d21565c"
+    },
+    "acceptance": {
+      "status": "passed",
+      "tiles": 9,
+      "patches": 1,
+      "decoded_image_bytes": 174202052,
+      "bridges": 1,
+      "max_ground_plane_error_m": 1.2101430968414206e-14,
+      "content_identity": "d8c3e657cc52f44557565ab2c535b7cce3f4797d34a94cb18961d91eac019424"
+    },
+    "timing_report": "timings.json"
+  },
+  "current_images_reused_explicitly": {
+    "from": "performance-v11.6",
+    "to": "performance-v11.7",
+    "changed_viewer_files": [
+      "batch_v11/web/app.js",
+      "batch_v11/web/streaming.js"
+    ],
+    "images_rerendered": false,
+    "builds": [
+      {
+        "id": "place-b19384d81a552e9e",
+        "original_job": "place-ce2572dacf85be9e",
+        "acceptance": {
+          "status": "passed",
+          "tiles": 9,
+          "patches": 0,
+          "decoded_image_bytes": 150994944,
+          "bridges": 1,
+          "max_ground_plane_error_m": 2.1316282072803006e-14,
+          "content_identity": "f5a6aabb292e9415f4c5c0859d14263e7cc5cce64ba3d48d2d13d7196f0d3498"
+        }
+      },
+      {
+        "id": "place-d28f786d2d92e7d2",
+        "original_job": "place-e57187c23d8d47f2",
+        "acceptance": {
+          "status": "passed",
+          "tiles": 9,
+          "patches": 1,
+          "decoded_image_bytes": 152413504,
+          "bridges": 1,
+          "max_ground_plane_error_m": 1.9984014443252818e-14,
+          "content_identity": "2ed269fce9d92915be60da42e23ed218c043740cc346b1b758c9c4689cf3676f"
+        }
+      }
+    ]
+  },
+  "mapped_adjoining_pair": {
+    "scope": "One real adjoining pair in Berlin; not worldwide coverage or a mapped driving traversal",
+    "renderer": "performance-v11.7",
+    "builds": [
+      {
+        "id": "place-b19384d81a552e9e",
+        "name": "Connected area 0, 0",
+        "lat": 52.504367,
+        "lon": 13.467609,
+        "status": "built",
+        "renderer_freeze": "performance-v11.7",
+        "performance_profile": "fast",
+        "submitted_unix": 1793573606.216125,
+        "background": false,
+        "world_cell": {
+          "frame": {
+            "origin": [
+              52.504367,
+              13.467609
+            ],
+            "projection": "fixed-local-tangent-v1",
+            "fixture": null,
+            "id": "dfbd4b296bf8e15d"
+          },
+          "x": 0,
+          "y": 0,
+          "metres": 192,
+          "tile_addresses": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        },
+        "queue_seconds": 0.0009999275207519531,
+        "automatic_road_snap_metres": 0,
+        "actual_lat": 52.504367,
+        "actual_lon": 13.467609,
+        "total_seconds": 9.171999999998661,
+        "content_identity": "f5a6aabb292e9415f4c5c0859d14263e7cc5cce64ba3d48d2d13d7196f0d3498",
+        "bridge_count": 1,
+        "terrain_source": {
+          "status": "available",
+          "policy": "installed-ground-v1:z15:grid6m:binomial3:relative-only",
+          "providers": [
+            "mapterhorn"
+          ],
+          "adapter_sha256": "ad1f2d8507bff3eaed8d235f22b95ea04918340118af04a53ca1fe7a18eb7066",
+          "adapter_decoded_version": 2,
+          "requested_zoom": 15,
+          "native_resolution": "Provider dependent; z15 can upsample coarser ground-filtered DSM",
+          "datum": "Provider-dependent orthometric heights; relative scene reference only",
+          "absolute_reference_m": 35.50853939163205,
+          "osm_ele_policy": "Retained, not fused without verified datum conversion",
+          "attribution": "Mapterhorn and upstream terrain providers; AWS Terrain Tiles where used",
+          "source_urls": [
+            "https://mapterhorn.com/attribution",
+            "https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
+          ],
+          "inputs": [
+            {
+              "provider": "mapterhorn",
+              "tile": [
+                15,
+                17609,
+                10748
+              ],
+              "sha256": "a9a175b607abb3a54aa5f6ee7633c7dfd640b15d9e8cf7e2a748253757f53ea2"
+            },
+            {
+              "provider": "mapterhorn",
+              "tile": [
+                15,
+                17609,
+                10749
+              ],
+              "sha256": "dc66b60d58992f15a43f2c747afe2f9c58ceaccf79a896c0c593ce90cb124111"
+            },
+            {
+              "provider": "mapterhorn",
+              "tile": [
+                15,
+                17610,
+                10748
+              ],
+              "sha256": "0401ea3804e4c8697be6138c7bde1c5655db0090f74384cdbbcdd0dd2de35ad8"
+            },
+            {
+              "provider": "mapterhorn",
+              "tile": [
+                15,
+                17610,
+                10749
+              ],
+              "sha256": "e9f76f4222bbb65a70b41ba7a1a2172b4fbe18cb242e49c8ea6f3e6d595030fe"
+            }
+          ],
+          "stats": {
+            "dem:mirror": 4
+          },
+          "sample_sha256": "ba6b350e4a3f873ab4de552074a7735247f721966ee85ad2c16e00d20887d3a9"
+        },
+        "acceptance": {
+          "status": "passed",
+          "tiles": 9,
+          "patches": 0,
+          "decoded_image_bytes": 150994944,
+          "bridges": 1,
+          "max_ground_plane_error_m": 2.1316282072803006e-14,
+          "content_identity": "f5a6aabb292e9415f4c5c0859d14263e7cc5cce64ba3d48d2d13d7196f0d3498"
+        },
+        "timing_report": null,
+        "render_cache_reuse": {
+          "type": "viewer-only upgrade",
+          "original_job": "place-ce2572dacf85be9e",
+          "original_freeze": "performance-v11.6",
+          "current_freeze": "performance-v11.7",
+          "renderer_inputs_unchanged": true,
+          "changed_viewer_files": [
+            "batch_v11/web/app.js",
+            "batch_v11/web/streaming.js"
+          ],
+          "images_rerendered": false,
+          "original_generation_seconds": 157.0
+        }
+      },
+      {
+        "id": "place-d28f786d2d92e7d2",
+        "name": "Connected area 1, 0",
+        "lat": 52.504367,
+        "lon": 13.470442518363928,
+        "status": "built",
+        "renderer_freeze": "performance-v11.7",
+        "performance_profile": "fast",
+        "submitted_unix": 1793573763.6147966,
+        "background": false,
+        "world_cell": {
+          "frame": {
+            "origin": [
+              52.504367,
+              13.467609
+            ],
+            "projection": "fixed-local-tangent-v1",
+            "fixture": null,
+            "id": "dfbd4b296bf8e15d"
+          },
+          "x": 1,
+          "y": 0,
+          "metres": 192,
+          "tile_addresses": [
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              5,
+              2
+            ]
+          ]
+        },
+        "queue_seconds": 0.023757219314575195,
+        "automatic_road_snap_metres": 0,
+        "actual_lat": 52.504367,
+        "actual_lon": 13.470442518363928,
+        "total_seconds": 9.39100000000326,
+        "content_identity": "2ed269fce9d92915be60da42e23ed218c043740cc346b1b758c9c4689cf3676f",
+        "bridge_count": 1,
+        "terrain_source": {
+          "status": "available",
+          "policy": "installed-ground-v1:z15:grid6m:binomial3:relative-only",
+          "providers": [
+            "mapterhorn"
+          ],
+          "adapter_sha256": "ad1f2d8507bff3eaed8d235f22b95ea04918340118af04a53ca1fe7a18eb7066",
+          "adapter_decoded_version": 2,
+          "requested_zoom": 15,
+          "native_resolution": "Provider dependent; z15 can upsample coarser ground-filtered DSM",
+          "datum": "Provider-dependent orthometric heights; relative scene reference only",
+          "absolute_reference_m": 40.9839085665941,
+          "osm_ele_policy": "Retained, not fused without verified datum conversion",
+          "attribution": "Mapterhorn and upstream terrain providers; AWS Terrain Tiles where used",
+          "source_urls": [
+            "https://mapterhorn.com/attribution",
+            "https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
+          ],
+          "inputs": [
+            {
+              "provider": "mapterhorn",
+              "tile": [
+                15,
+                17609,
+                10748
+              ],
+              "sha256": "a9a175b607abb3a54aa5f6ee7633c7dfd640b15d9e8cf7e2a748253757f53ea2"
+            },
+            {
+              "provider": "mapterhorn",
+              "tile": [
+                15,
+                17609,
+                10749
+              ],
+              "sha256": "dc66b60d58992f15a43f2c747afe2f9c58ceaccf79a896c0c593ce90cb124111"
+            },
+            {
+              "provider": "mapterhorn",
+              "tile": [
+                15,
+                17610,
+                10748
+              ],
+              "sha256": "0401ea3804e4c8697be6138c7bde1c5655db0090f74384cdbbcdd0dd2de35ad8"
+            },
+            {
+              "provider": "mapterhorn",
+              "tile": [
+                15,
+                17610,
+                10749
+              ],
+              "sha256": "e9f76f4222bbb65a70b41ba7a1a2172b4fbe18cb242e49c8ea6f3e6d595030fe"
+            }
+          ],
+          "stats": {
+            "dem:mirror": 4
+          },
+          "sample_sha256": "a40f56202ead560c0e63b553295203a9ab8065a842034864541729550c38f0a2"
+        },
+        "acceptance": {
+          "status": "passed",
+          "tiles": 9,
+          "patches": 1,
+          "decoded_image_bytes": 152413504,
+          "bridges": 1,
+          "max_ground_plane_error_m": 1.9984014443252818e-14,
+          "content_identity": "2ed269fce9d92915be60da42e23ed218c043740cc346b1b758c9c4689cf3676f"
+        },
+        "timing_report": null,
+        "render_cache_reuse": {
+          "type": "viewer-only upgrade",
+          "original_job": "place-e57187c23d8d47f2",
+          "original_freeze": "performance-v11.6",
+          "current_freeze": "performance-v11.7",
+          "renderer_inputs_unchanged": true,
+          "changed_viewer_files": [
+            "batch_v11/web/app.js",
+            "batch_v11/web/streaming.js"
+          ],
+          "images_rerendered": false,
+          "original_generation_seconds": 147.18700000000536
+        }
+      }
+    ],
+    "seam": {
+      "status": "passed",
+      "max_ground_step_m": 6.917496205716134e-05,
+      "max_ground_grade_difference": 1.7709460748585365e-05,
+      "grade_tolerance": 0.025,
+      "geometry_difference_m2": {
+        "roads": 0.0,
+        "pavements": 0.0,
+        "water": 0.0,
+        "buildings": 0.0,
+        "boundaries": 0.0
+      },
+      "elevated_crossings": [],
+      "vegetation_differences": {
+        "trees": 0,
+        "shrubs": 0
+      },
+      "base_materials_match": true,
+      "samples": 97,
+      "height_tolerance_m": 0.1,
+      "geometry_tolerance_m2": 0.1,
+      "scope": "Shared edge acceptance; inferred terrain and bridge profiles, not surveyed continuity"
+    },
+    "status": "passed",
+    "generation_renderer": "performance-v11.6",
+    "images_rerendered": false
+  },
+  "mapped_driving": {
+    "renderer": "performance-v11.7",
+    "scope": "One actual mapped Berlin edge, all four vehicles; initial pose and cached-neighbour preload only, keyboard controls thereafter",
+    "corridor": {
+      "id": "osm-194070666-0",
+      "name": "Neue Bahnhofstra\u00c3\u0178e",
+      "a": [
+        80.66861429586673,
+        -30.635123865928076
+      ],
+      "b": [
+        100.94249031214152,
+        -65.87887465075708
+      ],
+      "start": [
+        86,
+        -39.90311134614343
+      ]
+    },
+    "vehicles": [
+      {
+        "kind": "GT",
+        "frames": 434,
+        "recoveries": 0,
+        "bodyPreserved": true,
+        "cell": {
+          "frame": {
+            "origin": [
+              52.504367,
+              13.467609
+            ],
+            "projection": "fixed-local-tangent-v1",
+            "fixture": null,
+            "id": "dfbd4b296bf8e15d"
+          },
+          "x": 1,
+          "y": 0,
+          "metres": 192,
+          "tile_addresses": [
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              5,
+              2
+            ]
+          ]
+        },
+        "position": [
+          -95.97069132521969,
+          -57.421488020721036
+        ],
+        "state": {
+          "loading": false,
+          "paused": false,
+          "fps": 60.030983733539934,
+          "epoch": 2,
+          "surface": {
+            "onRoad": true,
+            "surfaceType": "tarmac-pro"
+          },
+          "streaming": {
+            "enabled": false,
+            "active": {
+              "frame": {
+                "origin": [
+                  52.504367,
+                  13.467609
+                ],
+                "projection": "fixed-local-tangent-v1",
+                "fixture": null,
+                "id": "dfbd4b296bf8e15d"
+              },
+              "x": 1,
+              "y": 0,
+              "metres": 192,
+              "tile_addresses": [
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ],
+                [
+                  5,
+                  0
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  4,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  2
+                ],
+                [
+                  5,
+                  2
+                ]
+              ]
+            },
+            "loaded": 2,
+            "decodedBytes": 312274240,
+            "busy": false,
+            "handoffs": 1,
+            "evictions": 0,
+            "errors": []
+          },
+          "rendererFreeze": "performance-v11.7",
+          "renderedTiles": 9,
+          "parkedCars": 1,
+          "parkedDecodedBytes": 316416,
+          "bridgePatches": 1,
+          "decodedBytes": 152413504,
+          "bridgeCount": 1,
+          "collisionFixtures": 429,
+          "recoveries": 0,
+          "activeSurface": "osm-194070666-0",
+          "height": -5.116476943272433,
+          "grade": 0.005493397433698952,
+          "origin": [
+            52.504367,
+            13.470442518363928
+          ]
+        }
+      },
+      {
+        "kind": "F1",
+        "frames": 464,
+        "recoveries": 0,
+        "bodyPreserved": true,
+        "cell": {
+          "frame": {
+            "origin": [
+              52.504367,
+              13.467609
+            ],
+            "projection": "fixed-local-tangent-v1",
+            "fixture": null,
+            "id": "dfbd4b296bf8e15d"
+          },
+          "x": 1,
+          "y": 0,
+          "metres": 192,
+          "tile_addresses": [
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              5,
+              2
+            ]
+          ]
+        },
+        "position": [
+          -95.97701741046276,
+          -57.431545551586915
+        ],
+        "state": {
+          "loading": false,
+          "paused": false,
+          "fps": 60.00774293457237,
+          "epoch": 3,
+          "surface": {
+            "onRoad": true,
+            "surfaceType": "tarmac-pro"
+          },
+          "streaming": {
+            "enabled": false,
+            "active": {
+              "frame": {
+                "origin": [
+                  52.504367,
+                  13.467609
+                ],
+                "projection": "fixed-local-tangent-v1",
+                "fixture": null,
+                "id": "dfbd4b296bf8e15d"
+              },
+              "x": 1,
+              "y": 0,
+              "metres": 192,
+              "tile_addresses": [
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ],
+                [
+                  5,
+                  0
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  4,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  2
+                ],
+                [
+                  5,
+                  2
+                ]
+              ]
+            },
+            "loaded": 2,
+            "decodedBytes": 312274240,
+            "busy": false,
+            "handoffs": 2,
+            "evictions": 0,
+            "errors": []
+          },
+          "rendererFreeze": "performance-v11.7",
+          "renderedTiles": 9,
+          "parkedCars": 1,
+          "parkedDecodedBytes": 316416,
+          "bridgePatches": 1,
+          "decodedBytes": 152413504,
+          "bridgeCount": 1,
+          "collisionFixtures": 429,
+          "recoveries": 0,
+          "activeSurface": "osm-194070666-0",
+          "height": -5.116470471515111,
+          "grade": 0.005493509901455375,
+          "origin": [
+            52.504367,
+            13.470442518363928
+          ]
+        }
+      },
+      {
+        "kind": "Bubble",
+        "frames": 445,
+        "recoveries": 0,
+        "bodyPreserved": true,
+        "cell": {
+          "frame": {
+            "origin": [
+              52.504367,
+              13.467609
+            ],
+            "projection": "fixed-local-tangent-v1",
+            "fixture": null,
+            "id": "dfbd4b296bf8e15d"
+          },
+          "x": 1,
+          "y": 0,
+          "metres": 192,
+          "tile_addresses": [
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              5,
+              2
+            ]
+          ]
+        },
+        "position": [
+          -95.97701527577152,
+          -57.240509030397185
+        ],
+        "state": {
+          "loading": false,
+          "paused": false,
+          "fps": 59.988002399519836,
+          "epoch": 4,
+          "surface": {
+            "onRoad": true,
+            "surfaceType": "tarmac-pro"
+          },
+          "streaming": {
+            "enabled": false,
+            "active": {
+              "frame": {
+                "origin": [
+                  52.504367,
+                  13.467609
+                ],
+                "projection": "fixed-local-tangent-v1",
+                "fixture": null,
+                "id": "dfbd4b296bf8e15d"
+              },
+              "x": 1,
+              "y": 0,
+              "metres": 192,
+              "tile_addresses": [
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ],
+                [
+                  5,
+                  0
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  4,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  2
+                ],
+                [
+                  5,
+                  2
+                ]
+              ]
+            },
+            "loaded": 2,
+            "decodedBytes": 312274240,
+            "busy": false,
+            "handoffs": 3,
+            "evictions": 0,
+            "errors": []
+          },
+          "rendererFreeze": "performance-v11.7",
+          "renderedTiles": 9,
+          "parkedCars": 1,
+          "parkedDecodedBytes": 316416,
+          "bridgePatches": 1,
+          "decodedBytes": 152413504,
+          "bridgeCount": 1,
+          "collisionFixtures": 429,
+          "recoveries": 0,
+          "activeSurface": "osm-194070666-0",
+          "height": -5.1171136822387435,
+          "grade": 0.005493509863504137,
+          "origin": [
+            52.504367,
+            13.470442518363928
+          ]
+        }
+      },
+      {
+        "kind": "Truck",
+        "frames": 430,
+        "recoveries": 0,
+        "bodyPreserved": true,
+        "cell": {
+          "frame": {
+            "origin": [
+              52.504367,
+              13.467609
+            ],
+            "projection": "fixed-local-tangent-v1",
+            "fixture": null,
+            "id": "dfbd4b296bf8e15d"
+          },
+          "x": 1,
+          "y": 0,
+          "metres": 192,
+          "tile_addresses": [
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              5,
+              2
+            ]
+          ]
+        },
+        "position": [
+          -95.99909673716986,
+          -57.349302874279445
+        ],
+        "state": {
+          "loading": false,
+          "paused": false,
+          "fps": 59.984520123839516,
+          "epoch": 5,
+          "surface": {
+            "onRoad": true,
+            "surfaceType": "tarmac-pro"
+          },
+          "streaming": {
+            "enabled": false,
+            "active": {
+              "frame": {
+                "origin": [
+                  52.504367,
+                  13.467609
+                ],
+                "projection": "fixed-local-tangent-v1",
+                "fixture": null,
+                "id": "dfbd4b296bf8e15d"
+              },
+              "x": 1,
+              "y": 0,
+              "metres": 192,
+              "tile_addresses": [
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ],
+                [
+                  5,
+                  0
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  4,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  2
+                ],
+                [
+                  5,
+                  2
+                ]
+              ]
+            },
+            "loaded": 2,
+            "decodedBytes": 312274240,
+            "busy": false,
+            "handoffs": 4,
+            "evictions": 0,
+            "errors": []
+          },
+          "rendererFreeze": "performance-v11.7",
+          "renderedTiles": 9,
+          "parkedCars": 1,
+          "parkedDecodedBytes": 316416,
+          "bridgePatches": 1,
+          "decodedBytes": 152413504,
+          "bridgeCount": 1,
+          "collisionFixtures": 429,
+          "recoveries": 0,
+          "activeSurface": "osm-194070666-0",
+          "height": -5.116842986094247,
+          "grade": 0.00549390244770196,
+          "origin": [
+            52.504367,
+            13.470442518363928
+          ]
+        }
+      }
+    ],
+    "errors": [],
+    "finished_utc": "2026-11-01T23:06:02.643Z"
+  },
+  "background_generation_browser_evidence": "custom/acceptance-performance-v11.4/streaming-verification.json",
+  "current_viewer_cached_streaming_evidence": "streaming-verification.json"
+}

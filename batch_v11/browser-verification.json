@@ -1,0 +1,244 @@
+{
+  "renderer": "performance-v11.5",
+  "site": "place-9b5be7fe11bbcdc3",
+  "scope": "Real-time desktop Edge, actual generated mapped images; keyboard driving and lifecycle",
+  "errors": [],
+  "vehicles": [
+    {
+      "kind": "GT",
+      "before": {
+        "x": -0.000007417821521654341,
+        "y": -0.000005337775080948039
+      },
+      "after": {
+        "x": 8.826609973928505,
+        "y": 6.351639541600827,
+        "bodyPreserved": true,
+        "state": {
+          "loading": false,
+          "paused": false,
+          "fps": 59.99999999999997,
+          "epoch": 1,
+          "surface": {
+            "onRoad": true,
+            "surfaceType": "tarmac-pro"
+          },
+          "streaming": {
+            "enabled": true,
+            "active": null,
+            "loaded": 0,
+            "decodedBytes": 0,
+            "busy": false,
+            "handoffs": 0,
+            "evictions": 0,
+            "errors": []
+          },
+          "rendererFreeze": "performance-v11.5",
+          "renderedTiles": 9,
+          "parkedCars": 0,
+          "parkedDecodedBytes": 0,
+          "bridgePatches": 10,
+          "decodedBytes": 174202052,
+          "bridgeCount": 1,
+          "collisionFixtures": 261,
+          "recoveries": 0,
+          "activeSurface": "bridge-749336136",
+          "height": 3.308238670054492,
+          "grade": 0.0014386364211648218,
+          "origin": [
+            51.488217756898905,
+            -0.1284043234197135
+          ]
+        }
+      }
+    },
+    {
+      "kind": "F1",
+      "before": {
+        "x": 9.196557392661719,
+        "y": 6.617854165340112
+      },
+      "after": {
+        "x": 11.370757087044243,
+        "y": 8.337601630087123,
+        "bodyPreserved": true,
+        "state": {
+          "loading": false,
+          "paused": false,
+          "fps": 60.007742934572214,
+          "epoch": 1,
+          "surface": {
+            "onRoad": true,
+            "surfaceType": "tarmac-pro"
+          },
+          "streaming": {
+            "enabled": true,
+            "active": null,
+            "loaded": 0,
+            "decodedBytes": 0,
+            "busy": false,
+            "handoffs": 0,
+            "evictions": 0,
+            "errors": []
+          },
+          "rendererFreeze": "performance-v11.5",
+          "renderedTiles": 9,
+          "parkedCars": 0,
+          "parkedDecodedBytes": 0,
+          "bridgePatches": 10,
+          "decodedBytes": 174202052,
+          "bridgeCount": 1,
+          "collisionFixtures": 261,
+          "recoveries": 0,
+          "activeSurface": "bridge-749336136",
+          "height": 3.313250495110919,
+          "grade": 0.0016608169798341484,
+          "origin": [
+            51.488217756898905,
+            -0.1284043234197135
+          ]
+        }
+      }
+    },
+    {
+      "kind": "Bubble",
+      "before": {
+        "x": 11.535834535152178,
+        "y": 8.301200913487175
+      },
+      "after": {
+        "x": 15.663875020143182,
+        "y": 11.27174399297498,
+        "bodyPreserved": true,
+        "state": {
+          "loading": false,
+          "paused": false,
+          "fps": 60.01936108422072,
+          "epoch": 1,
+          "surface": {
+            "onRoad": true,
+            "surfaceType": "tarmac-pro"
+          },
+          "streaming": {
+            "enabled": true,
+            "active": null,
+            "loaded": 0,
+            "decodedBytes": 0,
+            "busy": false,
+            "handoffs": 0,
+            "evictions": 0,
+            "errors": []
+          },
+          "rendererFreeze": "performance-v11.5",
+          "renderedTiles": 9,
+          "parkedCars": 0,
+          "parkedDecodedBytes": 0,
+          "bridgePatches": 10,
+          "decodedBytes": 174202052,
+          "bridgeCount": 1,
+          "collisionFixtures": 261,
+          "recoveries": 0,
+          "activeSurface": "bridge-749336136",
+          "height": 3.3224997930708504,
+          "grade": 0.0018746917232256557,
+          "origin": [
+            51.488217756898905,
+            -0.1284043234197135
+          ]
+        }
+      }
+    },
+    {
+      "kind": "Truck",
+      "before": {
+        "x": 15.836673992824576,
+        "y": 11.396090349147496
+      },
+      "after": {
+        "x": 25.48141845166096,
+        "y": 18.336460485969486,
+        "bodyPreserved": true,
+        "state": {
+          "loading": false,
+          "paused": false,
+          "fps": 59.97600959616145,
+          "epoch": 1,
+          "surface": {
+            "onRoad": true,
+            "surfaceType": "tarmac-pro"
+          },
+          "streaming": {
+            "enabled": true,
+            "active": null,
+            "loaded": 0,
+            "decodedBytes": 0,
+            "busy": false,
+            "handoffs": 0,
+            "evictions": 0,
+            "errors": []
+          },
+          "rendererFreeze": "performance-v11.5",
+          "renderedTiles": 9,
+          "parkedCars": 0,
+          "parkedDecodedBytes": 0,
+          "bridgePatches": 10,
+          "decodedBytes": 174202052,
+          "bridgeCount": 1,
+          "collisionFixtures": 261,
+          "recoveries": 0,
+          "activeSurface": "bridge-749336136",
+          "height": 3.349373336284267,
+          "grade": 0.0024664810617370976,
+          "origin": [
+            51.488217756898905,
+            -0.1284043234197135
+          ]
+        }
+      }
+    }
+  ],
+  "sceneLoadMs": 632.9911000000001,
+  "frames": {
+    "count": 133,
+    "meanFps": 60.16466117787964,
+    "p99Ms": 17,
+    "maxMs": 17
+  },
+  "reload": {
+    "loading": false,
+    "paused": false,
+    "fps": 0,
+    "epoch": 1,
+    "surface": {
+      "onRoad": true,
+      "surfaceType": "tarmac-pro"
+    },
+    "streaming": {
+      "enabled": true,
+      "active": null,
+      "loaded": 0,
+      "decodedBytes": 0,
+      "busy": false,
+      "handoffs": 0,
+      "evictions": 0,
+      "errors": []
+    },
+    "rendererFreeze": "performance-v11.5",
+    "renderedTiles": 9,
+    "parkedCars": 0,
+    "parkedDecodedBytes": 0,
+    "bridgePatches": 10,
+    "decodedBytes": 174202052,
+    "bridgeCount": 1,
+    "collisionFixtures": 261,
+    "recoveries": 0,
+    "activeSurface": "bridge-749336136",
+    "height": 3.2957729278504453,
+    "grade": 0.0008468470826533791,
+    "origin": [
+      51.488217756898905,
+      -0.1284043234197135
+    ]
+  },
+  "finished_utc": "2026-11-01T22:38:06.217Z"
+}

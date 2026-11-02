@@ -1,0 +1,91 @@
+{
+  "generation_renderer": "performance-v11.4",
+  "current_viewer": "performance-v11.5",
+  "scope": "Actual mapped generation executed this session with cached source acquisition; later viewer-only image reuse is explicit",
+  "job": {
+    "id": "place-f340d8376b0bb270",
+    "name": "London - performance acceptance",
+    "lat": 51.488199,
+    "lon": -0.128426,
+    "status": "built",
+    "renderer_freeze": "performance-v11.4",
+    "queue_seconds": 0,
+    "automatic_road_snap_metres": 2.572427686553496,
+    "actual_lat": 51.488217756898905,
+    "actual_lon": -0.1284043234197135,
+    "total_seconds": 79.65600000000268,
+    "content_identity": "d8c3e657cc52f44557565ab2c535b7cce3f4797d34a94cb18961d91eac019424",
+    "bridge_count": 1,
+    "terrain_source": {
+      "status": "available",
+      "policy": "installed-ground-v1:z15:grid6m:binomial3:relative-only",
+      "providers": [
+        "mapterhorn"
+      ],
+      "adapter_sha256": "ad1f2d8507bff3eaed8d235f22b95ea04918340118af04a53ca1fe7a18eb7066",
+      "adapter_decoded_version": 2,
+      "requested_zoom": 15,
+      "native_resolution": "Provider dependent; z15 can upsample coarser ground-filtered DSM",
+      "datum": "Provider-dependent orthometric heights; relative scene reference only",
+      "absolute_reference_m": 3.509146579457021,
+      "osm_ele_policy": "Retained, not fused without verified datum conversion",
+      "attribution": "Mapterhorn and upstream terrain providers; AWS Terrain Tiles where used",
+      "source_urls": [
+        "https://mapterhorn.com/attribution",
+        "https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
+      ],
+      "inputs": [
+        {
+          "provider": "mapterhorn",
+          "tile": [
+            15,
+            16371,
+            10898
+          ],
+          "sha256": "981bccd3a31007a9251e5aab2745f6302d3e4aa936cb94e9acc64c6534496df9"
+        },
+        {
+          "provider": "mapterhorn",
+          "tile": [
+            15,
+            16371,
+            10899
+          ],
+          "sha256": "d41bdb519724b1a61e0bcae8bc840e7f553ffa0caed9c04f72be0805453055b3"
+        },
+        {
+          "provider": "mapterhorn",
+          "tile": [
+            15,
+            16372,
+            10898
+          ],
+          "sha256": "34f38bd51d0a3342dc87e7123213caab5d14ba1032359efe614aa0df0438aa77"
+        },
+        {
+          "provider": "mapterhorn",
+          "tile": [
+            15,
+            16372,
+            10899
+          ],
+          "sha256": "0f654aa7be82b56302d3aceef059d6338d71d3c84599ae1aecf43acf6416dc6a"
+        }
+      ],
+      "stats": {
+        "dem:mirror": 4
+      },
+      "sample_sha256": "00881d9d71fab3652783d831c34a1af74cee9b8ec30f062302da8a362d21565c"
+    },
+    "acceptance": {
+      "status": "passed",
+      "tiles": 9,
+      "patches": 1,
+      "decoded_image_bytes": 174202052,
+      "bridges": 1,
+      "max_ground_plane_error_m": 1.2101430968414206e-14,
+      "content_identity": "d8c3e657cc52f44557565ab2c535b7cce3f4797d34a94cb18961d91eac019424"
+    },
+    "timing_report": "timings.json"
+  }
+}

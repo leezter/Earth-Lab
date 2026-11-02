@@ -1,0 +1,84 @@
+{
+  "status": "passed",
+  "freezes": [
+    {
+      "edition": "batch",
+      "id": "six-settings-v1",
+      "source_hashes": 7
+    },
+    {
+      "edition": "batch_v10",
+      "id": "bridges-v10.33",
+      "source_hashes": 230
+    },
+    {
+      "edition": "batch_v11",
+      "id": "performance-v11.7",
+      "source_hashes": 236
+    },
+    {
+      "edition": "batch_v2",
+      "id": "six-settings-v2",
+      "source_hashes": 8
+    },
+    {
+      "edition": "batch_v3",
+      "id": "roof-variety-v3",
+      "source_hashes": 7
+    },
+    {
+      "edition": "batch_v4",
+      "id": "road-materials-v4.4",
+      "source_hashes": 10
+    },
+    {
+      "edition": "batch_v5",
+      "id": "pavements-v5.2",
+      "source_hashes": 14
+    },
+    {
+      "edition": "batch_v6",
+      "id": "sites-v6.2",
+      "source_hashes": 17
+    },
+    {
+      "edition": "batch_v7",
+      "id": "streets-v7.2",
+      "source_hashes": 19
+    },
+    {
+      "edition": "batch_v8",
+      "id": "geometry-v8.4",
+      "source_hashes": 24
+    },
+    {
+      "edition": "batch_v9",
+      "id": "mobility-v9.4",
+      "source_hashes": 29
+    }
+  ],
+  "current_builds": [
+    {
+      "id": "place-b19384d81a552e9e",
+      "name": "Connected area 0, 0",
+      "status": "passed",
+      "tiles": 9,
+      "patches": 0,
+      "decoded_image_bytes": 150994944,
+      "bridges": 1,
+      "max_ground_plane_error_m": 2.1316282072803006e-14,
+      "content_identity": "f5a6aabb292e9415f4c5c0859d14263e7cc5cce64ba3d48d2d13d7196f0d3498"
+    },
+    {
+      "id": "place-d28f786d2d92e7d2",
+      "name": "Connected area 1, 0",
+      "status": "passed",
+      "tiles": 9,
+      "patches": 1,
+      "decoded_image_bytes": 152413504,
+      "bridges": 1,
+      "max_ground_plane_error_m": 1.9984014443252818e-14,
+      "content_identity": "2ed269fce9d92915be60da42e23ed218c043740cc346b1b758c9c4689cf3676f"
+    }
+  ]
+}

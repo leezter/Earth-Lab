@@ -52,3 +52,6 @@ node_modules/
 
 /batch_v10/custom/
 /batch_v10/scene-summary.json
+
+/batch_v11/custom/
+/batch_v11/scene-summary.json

@@ -1,5 +1,12 @@
 # RacingVibes rendered district study
 
+Generation-performance and experimental connected-area edition: http://127.0.0.1:47853/
+(gallery: http://127.0.0.1:47853/gallery.html), or run `batch_v11/launch.py`.
+It retains nine 2048-square tiles per generation cell, adds measured performance
+policies, fixed tile addresses and direction-prioritised background generation
+with validated boundaries and a bounded image cache. See [batch_v11/README.md](batch_v11/README.md)
+for measurements, source-cache distinctions and streaming limits. V10 is preserved.
+
 Latest bridges and terrain edition: http://127.0.0.1:47852/ (gallery: http://127.0.0.1:47852/gallery.html), or run `batch_v10/launch.py` with the existing Earth Python environment. Fixed bridges, connected elevated branches and ordered deck crossings have separate supporting surfaces, height-aware collisions and over/under rendering; terrain and inferred road profiles affect slope response. Unavailable selections automatically fall back to a nearby validated area or a bounded search of nearby roads. See [batch_v10/README.md](batch_v10/README.md) for scope, generation, checks and source limits.
 
 Previous street-details edition: **Play Earth Lab - street details update.lnk**, or http://127.0.0.1:47851/ . Supported cycle/bus lanes, refuges, crossing approaches and mapped furniture retain the v8.4 geometry fixes. See [batch_v9/README.md](batch_v9/README.md).

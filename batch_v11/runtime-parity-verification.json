@@ -1,0 +1,47 @@
+{
+  "measured_renderer": "performance-v11.4",
+  "current_renderer": "performance-v11.6",
+  "runtime_hashes_unchanged": true,
+  "results": [
+    {
+      "kind": "GT",
+      "ticks": 600,
+      "maxError": 0,
+      "bodyPreserved": true,
+      "inertia": [
+        20,
+        39
+      ]
+    },
+    {
+      "kind": "F1",
+      "ticks": 600,
+      "maxError": 0,
+      "bodyPreserved": true,
+      "inertia": [
+        18,
+        42
+      ]
+    },
+    {
+      "kind": "Bubble",
+      "ticks": 600,
+      "maxError": 0,
+      "bodyPreserved": true,
+      "inertia": [
+        16,
+        38
+      ]
+    },
+    {
+      "kind": "Truck",
+      "ticks": 600,
+      "maxError": 0,
+      "bodyPreserved": true,
+      "inertia": [
+        22,
+        58
+      ]
+    }
+  ]
+}

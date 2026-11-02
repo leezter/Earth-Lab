@@ -1,0 +1,22 @@
+{
+  "renderer": "performance-v11.5",
+  "scope": "Browser retry/stale-selection flow with mocked transient job failures over a real retained mapped scene",
+  "requests": [
+    {
+      "lat": 52.5,
+      "lon": 13.4,
+      "name": "52.5, 13.4",
+      "nearby": true,
+      "retry": false
+    },
+    {
+      "lat": 52.5,
+      "lon": 13.4,
+      "name": "52.5, 13.4",
+      "nearby": true,
+      "retry": true
+    }
+  ],
+  "bodyPreserved": true,
+  "stalePendingCleared": true
+}

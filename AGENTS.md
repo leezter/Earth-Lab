@@ -8,6 +8,8 @@ offline; the browser drives a dynamic car over baked tiles. This is a desktop
 visual-generation prototype, not a complete world simulator.
 
 Read `README.md` and the relevant edition's README before changing behavior.
+`batch_v11/` is the performance/connected-area prototype (localhost port 47853);
+read its README for timing policies, fixed local frames and seam acceptance.
 `batch_v10/` is the current bridges/terrain edition (localhost port 47852); read its README.
 `batch_v9/` preserves the street-details edition (localhost port 47851).
 `batch_v8/` preserves the road-geometry/parking edition (localhost port 47850).
@@ -66,6 +68,9 @@ Do not introduce a new dependency stack merely to work around a missing local se
 
 ```powershell
 $earthPython = "$env:LOCALAPPDATA\Programs\BeamNG.Earth.Berlin.Realism\.venv\Scripts\python.exe"
+& $earthPython batch_v11/launch.py
+& $earthPython batch_v11/stop.py
+& $earthPython -m unittest discover -s batch_v11 -p 'test_*.py'
 & $earthPython batch_v10/launch.py
 & $earthPython batch_v10/stop.py
 & $earthPython -m unittest discover -s batch_v10 -p 'test_*.py'
@@ -91,6 +96,12 @@ Choose verification that exercises the change:
   local evidence tool, not a dependency-free test for a fresh checkout.
 - For generation changes, wait for a terminal job status and verify all nine
   output tiles. Distinguish first-build time, cached reuse and browser loading.
+- V11 keeps baseline/fast policies explicit, profiles each stage and retains A/B
+  inputs. Replayed inputs do not measure cold acquisition. Connect fixed-grid
+  cells only after full-edge geometry/height/grade/vegetation checks; keep the
+  moving car body through handoffs. Its 512 MiB image-window budget is distinct
+  from per-cell acceptance and total process/GPU memory. Earlier editions remain
+  bounded; local-frame streaming is not worldwide acceptance.
 - V10 also requires every declared transparent bridge pass, shared ground-plane
   validation, reciprocal surface connections and profile/clearance checks. Keep
   deck/ground contact separate; OSM layer numbers are never heights in metres.

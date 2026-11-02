@@ -1,0 +1,37 @@
+{
+  "from": "performance-v11.6",
+  "to": "performance-v11.7",
+  "changed_viewer_files": [
+    "batch_v11/web/app.js",
+    "batch_v11/web/streaming.js"
+  ],
+  "images_rerendered": false,
+  "builds": [
+    {
+      "id": "place-b19384d81a552e9e",
+      "original_job": "place-ce2572dacf85be9e",
+      "acceptance": {
+        "status": "passed",
+        "tiles": 9,
+        "patches": 0,
+        "decoded_image_bytes": 150994944,
+        "bridges": 1,
+        "max_ground_plane_error_m": 2.1316282072803006e-14,
+        "content_identity": "f5a6aabb292e9415f4c5c0859d14263e7cc5cce64ba3d48d2d13d7196f0d3498"
+      }
+    },
+    {
+      "id": "place-d28f786d2d92e7d2",
+      "original_job": "place-e57187c23d8d47f2",
+      "acceptance": {
+        "status": "passed",
+        "tiles": 9,
+        "patches": 1,
+        "decoded_image_bytes": 152413504,
+        "bridges": 1,
+        "max_ground_plane_error_m": 1.9984014443252818e-14,
+        "content_identity": "2ed269fce9d92915be60da42e23ed218c043740cc346b1b758c9c4689cf3676f"
+      }
+    }
+  ]
+}

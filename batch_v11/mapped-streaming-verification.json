@@ -1,0 +1,340 @@
+{
+  "scope": "One real adjoining pair in Berlin; not worldwide coverage or a mapped driving traversal",
+  "renderer": "performance-v11.7",
+  "builds": [
+    {
+      "id": "place-b19384d81a552e9e",
+      "name": "Connected area 0, 0",
+      "lat": 52.504367,
+      "lon": 13.467609,
+      "status": "built",
+      "renderer_freeze": "performance-v11.7",
+      "performance_profile": "fast",
+      "submitted_unix": 1793573606.216125,
+      "background": false,
+      "world_cell": {
+        "frame": {
+          "origin": [
+            52.504367,
+            13.467609
+          ],
+          "projection": "fixed-local-tangent-v1",
+          "fixture": null,
+          "id": "dfbd4b296bf8e15d"
+        },
+        "x": 0,
+        "y": 0,
+        "metres": 192,
+        "tile_addresses": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      "queue_seconds": 0.0009999275207519531,
+      "automatic_road_snap_metres": 0,
+      "actual_lat": 52.504367,
+      "actual_lon": 13.467609,
+      "total_seconds": 9.171999999998661,
+      "content_identity": "f5a6aabb292e9415f4c5c0859d14263e7cc5cce64ba3d48d2d13d7196f0d3498",
+      "bridge_count": 1,
+      "terrain_source": {
+        "status": "available",
+        "policy": "installed-ground-v1:z15:grid6m:binomial3:relative-only",
+        "providers": [
+          "mapterhorn"
+        ],
+        "adapter_sha256": "ad1f2d8507bff3eaed8d235f22b95ea04918340118af04a53ca1fe7a18eb7066",
+        "adapter_decoded_version": 2,
+        "requested_zoom": 15,
+        "native_resolution": "Provider dependent; z15 can upsample coarser ground-filtered DSM",
+        "datum": "Provider-dependent orthometric heights; relative scene reference only",
+        "absolute_reference_m": 35.50853939163205,
+        "osm_ele_policy": "Retained, not fused without verified datum conversion",
+        "attribution": "Mapterhorn and upstream terrain providers; AWS Terrain Tiles where used",
+        "source_urls": [
+          "https://mapterhorn.com/attribution",
+          "https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
+        ],
+        "inputs": [
+          {
+            "provider": "mapterhorn",
+            "tile": [
+              15,
+              17609,
+              10748
+            ],
+            "sha256": "a9a175b607abb3a54aa5f6ee7633c7dfd640b15d9e8cf7e2a748253757f53ea2"
+          },
+          {
+            "provider": "mapterhorn",
+            "tile": [
+              15,
+              17609,
+              10749
+            ],
+            "sha256": "dc66b60d58992f15a43f2c747afe2f9c58ceaccf79a896c0c593ce90cb124111"
+          },
+          {
+            "provider": "mapterhorn",
+            "tile": [
+              15,
+              17610,
+              10748
+            ],
+            "sha256": "0401ea3804e4c8697be6138c7bde1c5655db0090f74384cdbbcdd0dd2de35ad8"
+          },
+          {
+            "provider": "mapterhorn",
+            "tile": [
+              15,
+              17610,
+              10749
+            ],
+            "sha256": "e9f76f4222bbb65a70b41ba7a1a2172b4fbe18cb242e49c8ea6f3e6d595030fe"
+          }
+        ],
+        "stats": {
+          "dem:mirror": 4
+        },
+        "sample_sha256": "ba6b350e4a3f873ab4de552074a7735247f721966ee85ad2c16e00d20887d3a9"
+      },
+      "acceptance": {
+        "status": "passed",
+        "tiles": 9,
+        "patches": 0,
+        "decoded_image_bytes": 150994944,
+        "bridges": 1,
+        "max_ground_plane_error_m": 2.1316282072803006e-14,
+        "content_identity": "f5a6aabb292e9415f4c5c0859d14263e7cc5cce64ba3d48d2d13d7196f0d3498"
+      },
+      "timing_report": null,
+      "render_cache_reuse": {
+        "type": "viewer-only upgrade",
+        "original_job": "place-ce2572dacf85be9e",
+        "original_freeze": "performance-v11.6",
+        "current_freeze": "performance-v11.7",
+        "renderer_inputs_unchanged": true,
+        "changed_viewer_files": [
+          "batch_v11/web/app.js",
+          "batch_v11/web/streaming.js"
+        ],
+        "images_rerendered": false,
+        "original_generation_seconds": 157.0
+      }
+    },
+    {
+      "id": "place-d28f786d2d92e7d2",
+      "name": "Connected area 1, 0",
+      "lat": 52.504367,
+      "lon": 13.470442518363928,
+      "status": "built",
+      "renderer_freeze": "performance-v11.7",
+      "performance_profile": "fast",
+      "submitted_unix": 1793573763.6147966,
+      "background": false,
+      "world_cell": {
+        "frame": {
+          "origin": [
+            52.504367,
+            13.467609
+          ],
+          "projection": "fixed-local-tangent-v1",
+          "fixture": null,
+          "id": "dfbd4b296bf8e15d"
+        },
+        "x": 1,
+        "y": 0,
+        "metres": 192,
+        "tile_addresses": [
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            2
+          ]
+        ]
+      },
+      "queue_seconds": 0.023757219314575195,
+      "automatic_road_snap_metres": 0,
+      "actual_lat": 52.504367,
+      "actual_lon": 13.470442518363928,
+      "total_seconds": 9.39100000000326,
+      "content_identity": "2ed269fce9d92915be60da42e23ed218c043740cc346b1b758c9c4689cf3676f",
+      "bridge_count": 1,
+      "terrain_source": {
+        "status": "available",
+        "policy": "installed-ground-v1:z15:grid6m:binomial3:relative-only",
+        "providers": [
+          "mapterhorn"
+        ],
+        "adapter_sha256": "ad1f2d8507bff3eaed8d235f22b95ea04918340118af04a53ca1fe7a18eb7066",
+        "adapter_decoded_version": 2,
+        "requested_zoom": 15,
+        "native_resolution": "Provider dependent; z15 can upsample coarser ground-filtered DSM",
+        "datum": "Provider-dependent orthometric heights; relative scene reference only",
+        "absolute_reference_m": 40.9839085665941,
+        "osm_ele_policy": "Retained, not fused without verified datum conversion",
+        "attribution": "Mapterhorn and upstream terrain providers; AWS Terrain Tiles where used",
+        "source_urls": [
+          "https://mapterhorn.com/attribution",
+          "https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
+        ],
+        "inputs": [
+          {
+            "provider": "mapterhorn",
+            "tile": [
+              15,
+              17609,
+              10748
+            ],
+            "sha256": "a9a175b607abb3a54aa5f6ee7633c7dfd640b15d9e8cf7e2a748253757f53ea2"
+          },
+          {
+            "provider": "mapterhorn",
+            "tile": [
+              15,
+              17609,
+              10749
+            ],
+            "sha256": "dc66b60d58992f15a43f2c747afe2f9c58ceaccf79a896c0c593ce90cb124111"
+          },
+          {
+            "provider": "mapterhorn",
+            "tile": [
+              15,
+              17610,
+              10748
+            ],
+            "sha256": "0401ea3804e4c8697be6138c7bde1c5655db0090f74384cdbbcdd0dd2de35ad8"
+          },
+          {
+            "provider": "mapterhorn",
+            "tile": [
+              15,
+              17610,
+              10749
+            ],
+            "sha256": "e9f76f4222bbb65a70b41ba7a1a2172b4fbe18cb242e49c8ea6f3e6d595030fe"
+          }
+        ],
+        "stats": {
+          "dem:mirror": 4
+        },
+        "sample_sha256": "a40f56202ead560c0e63b553295203a9ab8065a842034864541729550c38f0a2"
+      },
+      "acceptance": {
+        "status": "passed",
+        "tiles": 9,
+        "patches": 1,
+        "decoded_image_bytes": 152413504,
+        "bridges": 1,
+        "max_ground_plane_error_m": 1.9984014443252818e-14,
+        "content_identity": "2ed269fce9d92915be60da42e23ed218c043740cc346b1b758c9c4689cf3676f"
+      },
+      "timing_report": null,
+      "render_cache_reuse": {
+        "type": "viewer-only upgrade",
+        "original_job": "place-e57187c23d8d47f2",
+        "original_freeze": "performance-v11.6",
+        "current_freeze": "performance-v11.7",
+        "renderer_inputs_unchanged": true,
+        "changed_viewer_files": [
+          "batch_v11/web/app.js",
+          "batch_v11/web/streaming.js"
+        ],
+        "images_rerendered": false,
+        "original_generation_seconds": 147.18700000000536
+      }
+    }
+  ],
+  "seam": {
+    "status": "passed",
+    "max_ground_step_m": 6.917496205716134e-05,
+    "max_ground_grade_difference": 1.7709460748585365e-05,
+    "grade_tolerance": 0.025,
+    "geometry_difference_m2": {
+      "roads": 0.0,
+      "pavements": 0.0,
+      "water": 0.0,
+      "buildings": 0.0,
+      "boundaries": 0.0
+    },
+    "elevated_crossings": [],
+    "vegetation_differences": {
+      "trees": 0,
+      "shrubs": 0
+    },
+    "base_materials_match": true,
+    "samples": 97,
+    "height_tolerance_m": 0.1,
+    "geometry_tolerance_m2": 0.1,
+    "scope": "Shared edge acceptance; inferred terrain and bridge profiles, not surveyed continuity"
+  },
+  "status": "passed",
+  "generation_renderer": "performance-v11.6",
+  "images_rerendered": false
+}

@@ -1,0 +1,103 @@
+{
+  "scope": "Actual Alexanderplatz build, underground ways omitted, normal surface driving",
+  "before": [
+    3.228031175694923e-9,
+    -4.292992628052161e-9
+  ],
+  "omitted": [
+    {
+      "id": "4790799",
+      "reason": "Tunnel driving is not supported",
+      "source_tags": {
+        "check_date:cycleway": "2024-12-31",
+        "cycleway:both": "no",
+        "dual_carriageway": "yes",
+        "highway": "primary",
+        "lanes": "2",
+        "layer": "-1",
+        "lit": "24/7",
+        "maxheight": "4",
+        "maxspeed": "50",
+        "motorroad": "yes",
+        "name": "Tunnel Alexanderplatz",
+        "oneway": "yes",
+        "parking:both": "no",
+        "shoulder": "no",
+        "sidewalk": "no",
+        "smoothness": "good",
+        "surface": "asphalt",
+        "tunnel": "yes",
+        "zone:traffic": "DE:urban"
+      },
+      "surface_only_omission": true
+    },
+    {
+      "id": "4790809",
+      "reason": "Tunnel driving is not supported",
+      "source_tags": {
+        "check_date:cycleway": "2024-12-31",
+        "cycleway:both": "no",
+        "dual_carriageway": "yes",
+        "highway": "primary",
+        "lanes": "2",
+        "layer": "-1",
+        "lit": "24/7",
+        "maxheight": "4",
+        "maxspeed": "50",
+        "motorroad": "yes",
+        "name": "Tunnel Alexanderplatz",
+        "oneway": "yes",
+        "parking:both": "no",
+        "shoulder": "no",
+        "sidewalk": "no",
+        "smoothness": "good",
+        "surface": "asphalt",
+        "tunnel": "yes",
+        "zone:traffic": "DE:urban"
+      },
+      "surface_only_omission": true
+    },
+    {
+      "id": "202162472",
+      "reason": "Tunnel driving is not supported",
+      "source_tags": {
+        "access": "private",
+        "highway": "service",
+        "layer": "-1",
+        "maxspeed": "30",
+        "service": "driveway",
+        "tunnel": "yes"
+      },
+      "surface_only_omission": true
+    },
+    {
+      "id": "313646613",
+      "reason": "Tunnel driving is not supported",
+      "source_tags": {
+        "dual_carriageway": "yes",
+        "highway": "primary",
+        "lanes": "2",
+        "layer": "-1",
+        "lit": "24/7",
+        "maxheight": "4",
+        "maxspeed": "50",
+        "motorroad": "yes",
+        "name": "Tunnel Alexanderplatz",
+        "oneway": "yes",
+        "parking:both": "no",
+        "shoulder": "no",
+        "sidewalk": "no",
+        "smoothness": "excellent",
+        "surface": "asphalt",
+        "tunnel": "yes",
+        "zone:traffic": "DE:urban"
+      },
+      "surface_only_omission": true
+    }
+  ],
+  "undergroundSurfaces": 0,
+  "notice": "Mapped parking · 0 parked cars with inferred occupancy. Bridge heights and signal phases are illustrative. 4 underground road section(s) omitted; surface driving only.",
+  "movedMetres": 5.836174226778581,
+  "bodyPreserved": true,
+  "loading": false
+}
