@@ -8,6 +8,14 @@ offline; the browser drives a dynamic car over baked tiles. This is a desktop
 visual-generation prototype, not a complete world simulator.
 
 Read `README.md` and the relevant edition's README before changing behavior.
+`batch_v13/` is the continuous-generation prototype (localhost port 47855); read
+its README. Playable, detailed-mesh and tile-package acceptance are separate.
+Its expiring camera/frontier requests prioritise one GPU worker across cells;
+preparation and detailed meshing each have one bounded worker.
+`batch_v12/` is the shared-preparation/incremental-tile prototype (localhost port 47854);
+read its README. Its validated geometry preview and individually accepted detailed
+tile packages have separate readiness states; a preparation or first tile is not
+a completed 36-tile render.
 `batch_v11/` is the performance/connected-area prototype (localhost port 47853);
 read its README for timing policies, fixed local frames and seam acceptance.
 `batch_v10/` is the current bridges/terrain edition (localhost port 47852); read its README.
@@ -68,6 +76,12 @@ Do not introduce a new dependency stack merely to work around a missing local se
 
 ```powershell
 $earthPython = "$env:LOCALAPPDATA\Programs\BeamNG.Earth.Berlin.Realism\.venv\Scripts\python.exe"
+& $earthPython batch_v13/launch.py
+& $earthPython batch_v13/stop.py
+& $earthPython -m unittest discover -s batch_v13 -p 'test_*.py'
+& $earthPython batch_v12/launch.py
+& $earthPython batch_v12/stop.py
+& $earthPython -m unittest discover -s batch_v12 -p 'test_*.py'
 & $earthPython batch_v11/launch.py
 & $earthPython batch_v11/stop.py
 & $earthPython -m unittest discover -s batch_v11 -p 'test_*.py'
@@ -120,8 +134,10 @@ Choose verification that exercises the change:
 
 Preserve source attribution and material licences. Keep mapped facts distinct
 from inferred roofs, pavement widths, trees, wear and regional defaults. Do not
-invent surveyed markings or street details from absent data. Current areas are
+invent surveyed markings or street details from absent data. V11 and earlier areas are
 192 m square with nine baked 2048-square ground tiles (about 144 MiB decoded).
+V12 and V13 prepare 384 m regions with 36 such tile cores and two-pixel sampling gutters;
+their 384 MiB decoded tile caches are separate from all other memory.
 V10 adds sparse bridge passes, relative terrain and constrained surface driving;
 its metric bridge profiles and structures are inferred. Earlier editions remain
 flat. V10 supports connected branches and fixed deck crossings with unambiguous mapped

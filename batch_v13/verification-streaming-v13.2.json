@@ -1,0 +1,587 @@
+{
+  "checked_unix": 1793753745.9960344,
+  "renderer": "streaming-v13.2",
+  "automatic": {
+    "started": "2026-11-04T00:52:09.047Z",
+    "scope": "Fresh synthetic cells, automatic corridor requests, real accepted rendered packages; no pose edits during traversals",
+    "requests": [
+      {
+        "at": 1793753530276,
+        "body": {
+          "frame": "02147de0c8ada156",
+          "x": 1,
+          "y": 0,
+          "background": true,
+          "priority": 11,
+          "retry": false
+        }
+      },
+      {
+        "at": 1793753531275,
+        "body": {
+          "frame": "02147de0c8ada156",
+          "x": 2,
+          "y": 0,
+          "background": true,
+          "priority": 12,
+          "retry": false
+        }
+      },
+      {
+        "at": 1793753532290,
+        "body": {
+          "frame": "02147de0c8ada156",
+          "x": 3,
+          "y": 0,
+          "background": true,
+          "priority": 13,
+          "retry": false
+        }
+      },
+      {
+        "at": 1793753575657,
+        "body": {
+          "frame": "02147de0c8ada156",
+          "x": 4,
+          "y": 0,
+          "background": true,
+          "priority": 13,
+          "retry": false
+        }
+      },
+      {
+        "at": 1793753634091,
+        "body": {
+          "frame": "02147de0c8ada156",
+          "x": 5,
+          "y": 0,
+          "background": true,
+          "priority": 13,
+          "retry": false
+        }
+      }
+    ],
+    "errors": [],
+    "drive": {
+      "start": 645.1999999880791,
+      "bodySame": true,
+      "maxBytes": 235799424,
+      "maxRegions": 6,
+      "waitFrames": 0,
+      "cells": [
+        "0,0",
+        "1,0",
+        "2,0"
+      ],
+      "initialReady": 0,
+      "done": true,
+      "elapsedMs": 117551.00000001192,
+      "state": {
+        "loading": false,
+        "paused": false,
+        "fps": 59.98800239952114,
+        "epoch": 1,
+        "surface": {
+          "onRoad": true,
+          "surfaceType": "tarmac-pro"
+        },
+        "details": {
+          "ready": 1,
+          "total": 36,
+          "cached": 1,
+          "preview": true,
+          "failed": 0,
+          "error": null
+        },
+        "streaming": {
+          "enabled": true,
+          "active": {
+            "frame": {
+              "origin": [
+                0,
+                0
+              ],
+              "fixture": "grid",
+              "projection": "fixed-local-tangent-v1",
+              "id": "02147de0c8ada156"
+            },
+            "x": 2,
+            "y": 0,
+            "metres": 384,
+            "tiles_per_side": 6
+          },
+          "loaded": 6,
+          "pending": 0,
+          "decodedBytes": 235799424,
+          "tileCacheBytes": 235799424,
+          "tileCacheBudget": 402653184,
+          "tileEvictions": 0,
+          "busy": false,
+          "handoffs": 2,
+          "evictions": 0,
+          "errors": []
+        },
+        "rendererFreeze": "streaming-v13.2",
+        "renderedTiles": 1,
+        "parkedCars": 0,
+        "parkedDecodedBytes": 0,
+        "bridgePatches": 0,
+        "decodedBytes": 235799424,
+        "bridgeCount": 0,
+        "collisionFixtures": 0,
+        "recoveries": 0,
+        "activeSurface": "osm-100-0",
+        "height": 0,
+        "grade": 0,
+        "origin": [
+          0,
+          0.006899061382054879
+        ]
+      },
+      "finalPosition": [
+        -164.5415566755746,
+        -96
+      ],
+      "frames": {
+        "count": 7054,
+        "p99Ms": 17,
+        "maxMs": 17.5
+      }
+    },
+    "main": {
+      "id": "region-abd199435c0b0e7d",
+      "name": "Synthetic grid \u00c2\u00b7 area 0, 0",
+      "status": "ready",
+      "renderer_freeze": "streaming-v13.2",
+      "world_cell": {
+        "frame": {
+          "origin": [
+            0,
+            0
+          ],
+          "fixture": "grid",
+          "projection": "fixed-local-tangent-v1",
+          "id": "02147de0c8ada156"
+        },
+        "x": 0,
+        "y": 0,
+        "metres": 384,
+        "tiles_per_side": 6
+      },
+      "lat": 0,
+      "lon": 0,
+      "submitted_unix": 1793753528.298684,
+      "requested_all_tiles": true,
+      "queue_priority": 0,
+      "worker_pid": 27164,
+      "content_identity": "13d0a7acbd75a1507772940ea4a305b751fe71d44686d19d81f316127fa5037c",
+      "preparation_seconds": 0.7970000000204891,
+      "prepared_unix": 1793753529.3486848,
+      "preparation_runs": 1,
+      "geometry_ready": true,
+      "ready_tiles": 6,
+      "tile_count": 36,
+      "manifest_version": 6,
+      "render_status": "queued",
+      "detail_error": null,
+      "first_tile_seconds": 23.96451687812805,
+      "completed_seconds": null,
+      "render_geometry_ready": true,
+      "mesh_status": "ready"
+    },
+    "frontierDetailedBeforeMainCompletion": true
+  },
+  "kernel_parity": {
+    "input": "Retained actual San Francisco v11 inputs; kernel replay, not cold acquisition",
+    "kernels": {
+      "v9_furniture": {
+        "equivalent": true,
+        "baseline_seconds": 3.9530000000086147,
+        "optimized_seconds": 0.15599999998812564
+      },
+      "v9_access": {
+        "equivalent": true,
+        "baseline_seconds": 0.375,
+        "optimized_seconds": 0.14000000001396984
+      },
+      "bridge_sources": {
+        "equivalent": true,
+        "baseline_seconds": 2.0789999999979045,
+        "optimized_seconds": 0.014999999984866008
+      },
+      "road_geometry": {
+        "equivalent": true,
+        "baseline_seconds": 0.01600000000325963,
+        "optimized_seconds": 0.0159999999741558
+      }
+    }
+  },
+  "accepted_regions": [
+    {
+      "id": "region-1281ca84ac2f8002",
+      "tiles": 4,
+      "world_cell": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "region-38d8d3c069855ac5",
+      "tiles": 9,
+      "world_cell": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "region-921ed72947661f5c",
+      "tiles": 1,
+      "world_cell": [
+        3,
+        0
+      ]
+    },
+    {
+      "id": "region-abd199435c0b0e7d",
+      "tiles": 20,
+      "world_cell": [
+        0,
+        0
+      ]
+    }
+  ],
+  "mapped": {
+    "started": "2026-11-04T00:57:52.454Z",
+    "scope": "Actual Berlin source geometry reused explicitly after scheduler-only update; fresh v13.2 rendered image packages",
+    "errors": [],
+    "requested": 1793753872455,
+    "initial": {
+      "state": {
+        "loading": false,
+        "paused": false,
+        "fps": 58.06077027288563,
+        "epoch": 1,
+        "surface": {
+          "onRoad": true,
+          "surfaceType": "concrete-oval"
+        },
+        "details": {
+          "ready": 0,
+          "total": 36,
+          "cached": 0,
+          "preview": true,
+          "failed": 0,
+          "error": null
+        },
+        "streaming": {
+          "enabled": false,
+          "active": {
+            "frame": {
+              "origin": [
+                52.504367,
+                13.467609
+              ],
+              "fixture": null,
+              "projection": "fixed-local-tangent-v1",
+              "id": "dfbd4b296bf8e15d"
+            },
+            "x": 0,
+            "y": 0,
+            "metres": 384,
+            "tiles_per_side": 6
+          },
+          "loaded": 1,
+          "pending": 0,
+          "decodedBytes": 18014720,
+          "tileCacheBytes": 0,
+          "tileCacheBudget": 402653184,
+          "tileEvictions": 0,
+          "busy": false,
+          "handoffs": 0,
+          "evictions": 0,
+          "errors": []
+        },
+        "rendererFreeze": "streaming-v13.2",
+        "renderedTiles": 0,
+        "parkedCars": 80,
+        "parkedDecodedBytes": 18014720,
+        "bridgePatches": 0,
+        "decodedBytes": 0,
+        "bridgeCount": 1,
+        "collisionFixtures": 2039,
+        "recoveries": 0,
+        "activeSurface": "osm-1101906942-0",
+        "height": -0.0008846065393420125,
+        "grade": 0.0029988892869582287,
+        "origin": [
+          52.504367,
+          13.467609
+        ]
+      },
+      "pos": [
+        0.1710447014209393,
+        1.313561410408477
+      ]
+    },
+    "appearance": {
+      "state": {
+        "loading": false,
+        "paused": false,
+        "fps": 59.99612928198172,
+        "epoch": 1,
+        "surface": {
+          "onRoad": true,
+          "surfaceType": "concrete-oval"
+        },
+        "details": {
+          "ready": 1,
+          "total": 36,
+          "cached": 1,
+          "preview": true,
+          "failed": 0,
+          "error": null
+        },
+        "streaming": {
+          "enabled": false,
+          "active": {
+            "frame": {
+              "origin": [
+                52.504367,
+                13.467609
+              ],
+              "fixture": null,
+              "projection": "fixed-local-tangent-v1",
+              "id": "dfbd4b296bf8e15d"
+            },
+            "x": 0,
+            "y": 0,
+            "metres": 384,
+            "tiles_per_side": 6
+          },
+          "loaded": 1,
+          "pending": 0,
+          "decodedBytes": 34857536,
+          "tileCacheBytes": 16842816,
+          "tileCacheBudget": 402653184,
+          "tileEvictions": 0,
+          "busy": false,
+          "handoffs": 0,
+          "evictions": 0,
+          "errors": []
+        },
+        "rendererFreeze": "streaming-v13.2",
+        "renderedTiles": 1,
+        "parkedCars": 80,
+        "parkedDecodedBytes": 18014720,
+        "bridgePatches": 0,
+        "decodedBytes": 16842816,
+        "bridgeCount": 1,
+        "collisionFixtures": 2039,
+        "recoveries": 0,
+        "activeSurface": "terrain",
+        "height": -0.03032788663635237,
+        "grade": 0.010525807835442873,
+        "origin": [
+          52.504367,
+          13.467609
+        ]
+      },
+      "bodySame": true,
+      "pos": [
+        1487.806428671743,
+        -116.99590719690462
+      ]
+    },
+    "firstVisibleAfterRequestMs": 22032,
+    "job": {
+      "id": "region-63136f2fedd6af50",
+      "name": "52.50437, 13.46761 \u00c2\u00b7 area 0, 0",
+      "status": "built",
+      "renderer_freeze": "streaming-v13.2",
+      "world_cell": {
+        "frame": {
+          "origin": [
+            52.504367,
+            13.467609
+          ],
+          "fixture": null,
+          "projection": "fixed-local-tangent-v1",
+          "id": "dfbd4b296bf8e15d"
+        },
+        "x": 0,
+        "y": 0,
+        "metres": 384,
+        "tiles_per_side": 6
+      },
+      "lat": 52.504367,
+      "lon": 13.467609,
+      "submitted_unix": 1793753537.3891933,
+      "requested_all_tiles": true,
+      "queue_priority": 0,
+      "worker_pid": 18252,
+      "content_identity": "e2a476fa9cc1e426ab1a4b8ad21595ca98fe36fd4734022a6d5d5ac4d05ac3cb",
+      "preparation_seconds": 0,
+      "prepared_unix": 1793752989.0589757,
+      "preparation_runs": 0,
+      "geometry_ready": true,
+      "preparation_cache_hit": true,
+      "reuse_provenance": "preparation-reuse.json",
+      "ready_tiles": 36,
+      "tile_count": 36,
+      "manifest_version": 36,
+      "render_status": "idle",
+      "detail_error": null,
+      "first_tile_seconds": 355.74739360809326,
+      "completed_seconds": 735.9399366378784,
+      "render_geometry_ready": true,
+      "mesh_status": "ready"
+    },
+    "final": {
+      "loading": false,
+      "paused": false,
+      "fps": 59.98800239952289,
+      "epoch": 1,
+      "surface": {
+        "onRoad": true,
+        "surfaceType": "tarmac-pro"
+      },
+      "details": {
+        "ready": 36,
+        "total": 36,
+        "cached": 11,
+        "preview": false,
+        "failed": 0,
+        "error": null
+      },
+      "streaming": {
+        "enabled": false,
+        "active": {
+          "frame": {
+            "origin": [
+              52.504367,
+              13.467609
+            ],
+            "fixture": null,
+            "projection": "fixed-local-tangent-v1",
+            "id": "dfbd4b296bf8e15d"
+          },
+          "x": 0,
+          "y": 0,
+          "metres": 384,
+          "tiles_per_side": 6
+        },
+        "loaded": 1,
+        "pending": 0,
+        "decodedBytes": 203285696,
+        "tileCacheBytes": 185270976,
+        "tileCacheBudget": 402653184,
+        "tileEvictions": 0,
+        "busy": false,
+        "handoffs": 0,
+        "evictions": 0,
+        "errors": []
+      },
+      "rendererFreeze": "streaming-v13.2",
+      "renderedTiles": 11,
+      "parkedCars": 80,
+      "parkedDecodedBytes": 18014720,
+      "bridgePatches": 0,
+      "decodedBytes": 185270976,
+      "bridgeCount": 1,
+      "collisionFixtures": 2039,
+      "recoveries": 0,
+      "activeSurface": "osm-875458334-0",
+      "height": -0.02164759341018573,
+      "grade": 0.00307189168841132,
+      "origin": [
+        52.504367,
+        13.467609
+      ]
+    }
+  },
+  "retry": {
+    "checked": "2026-11-04T00:56:41.005Z",
+    "controlledCorruptImage": true,
+    "previewAndCarRetained": true,
+    "retryRestoredImage": true,
+    "bodyPreserved": true,
+    "driving": true,
+    "state": {
+      "loading": false,
+      "paused": false,
+      "fps": 60.007742934572164,
+      "epoch": 1,
+      "surface": {
+        "onRoad": true,
+        "surfaceType": "tarmac-pro"
+      },
+      "details": {
+        "ready": 30,
+        "total": 36,
+        "cached": 11,
+        "preview": false,
+        "failed": 0,
+        "error": null
+      },
+      "streaming": {
+        "enabled": false,
+        "active": {
+          "frame": {
+            "origin": [
+              0,
+              0
+            ],
+            "fixture": "grid",
+            "projection": "fixed-local-tangent-v1",
+            "id": "02147de0c8ada156"
+          },
+          "x": 0,
+          "y": 0,
+          "metres": 384,
+          "tiles_per_side": 6
+        },
+        "loaded": 1,
+        "pending": 0,
+        "decodedBytes": 185270976,
+        "tileCacheBytes": 185270976,
+        "tileCacheBudget": 402653184,
+        "tileEvictions": 0,
+        "busy": false,
+        "handoffs": 0,
+        "evictions": 0,
+        "errors": []
+      },
+      "rendererFreeze": "streaming-v13.2",
+      "renderedTiles": 11,
+      "parkedCars": 0,
+      "parkedDecodedBytes": 0,
+      "bridgePatches": 0,
+      "decodedBytes": 185270976,
+      "bridgeCount": 0,
+      "collisionFixtures": 0,
+      "recoveries": 0,
+      "activeSurface": "osm-100-1",
+      "height": 0,
+      "grade": 0,
+      "origin": [
+        0,
+        0
+      ]
+    },
+    "errors": []
+  },
+  "full_builds": [
+    {
+      "id": "region-abd199435c0b0e7d",
+      "packages": 36,
+      "passes": 0,
+      "accepted": true
+    },
+    {
+      "id": "region-63136f2fedd6af50",
+      "packages": 36,
+      "passes": 2,
+      "accepted": true
+    }
+  ]
+}

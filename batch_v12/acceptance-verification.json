@@ -1,0 +1,56 @@
+{
+  "checked_unix": 1793624941.5039043,
+  "renderer": "incremental-v12.2",
+  "regions": [
+    {
+      "id": "region-4674557e4e42f202",
+      "status": "built",
+      "accepted_packages": 36,
+      "passes": 0,
+      "preparation_seconds": 11.75,
+      "first_tile_seconds": 20.57607936859131,
+      "completed_seconds": 389.1948153972626
+    },
+    {
+      "id": "region-3e49b6cd500e8edb",
+      "status": "built",
+      "accepted_packages": 36,
+      "passes": 2,
+      "preparation_seconds": 450.4850000000006,
+      "first_tile_seconds": 569.3939957618713,
+      "completed_seconds": 875.6294317245483
+    }
+  ],
+  "synthetic_full_edge_seam": {
+    "status": "passed",
+    "max_ground_step_m": 0.0,
+    "max_ground_grade_difference": 0.0,
+    "grade_tolerance": 0.025,
+    "geometry_difference_m2": {
+      "roads": 0.0,
+      "pavements": 0.0,
+      "water": 0.0,
+      "buildings": 0.0,
+      "boundaries": 0.0
+    },
+    "elevated_crossings": [],
+    "vegetation_differences": {
+      "trees": 0,
+      "shrubs": 0
+    },
+    "base_materials_match": true,
+    "samples": 193,
+    "height_tolerance_m": 0.1,
+    "geometry_tolerance_m2": 0.1,
+    "scope": "Shared edge acceptance; inferred terrain and bridge profiles, not surveyed continuity"
+  },
+  "current_renderer": "incremental-v12.4",
+  "current_build": {
+    "id": "region-ede888e8534015e2",
+    "checked_unix": 1793625854.965622,
+    "all_36_packages_passed": true,
+    "preparation_seconds": 12.04699999999957,
+    "first_tile_seconds": 21.13852024078369,
+    "completed_seconds": 201.30795907974243
+  }
+}

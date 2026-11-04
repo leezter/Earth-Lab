@@ -1,5 +1,18 @@
 # RacingVibes rendered district study
 
+Continuous map-generation prototype: http://127.0.0.1:47855/, or run
+`batch_v13/launch.py`. It prepares a driving corridor, publishes accepted playable
+geometry before detailed meshes, and prioritises visible/frontier tile packages
+across regions. See [batch_v13/README.md](batch_v13/README.md) for measured results,
+preview/detailed-image readiness and current throughput limits. V12 is preserved.
+
+Incremental larger-area prototype: http://127.0.0.1:47854/, or run
+`batch_v12/launch.py`. One shared preparation covers a 384 m square region with
+36 individual 2048-square tile cores. Validated map previews become playable
+before detailed rendering finishes; accepted tile packages load under a bounded
+image cache. See [batch_v12/README.md](batch_v12/README.md) for measurements,
+preview limits, background preparation and seam acceptance. V11 is preserved.
+
 Generation-performance and experimental connected-area edition: http://127.0.0.1:47853/
 (gallery: http://127.0.0.1:47853/gallery.html), or run `batch_v11/launch.py`.
 It retains nine 2048-square tiles per generation cell, adds measured performance

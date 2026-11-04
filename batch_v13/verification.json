@@ -1,0 +1,594 @@
+{
+  "renderer": "streaming-v13.10",
+  "checked_unix": 1793820912.1334412,
+  "freezes": {
+    "batch_v11": {
+      "id": "performance-v11.9",
+      "files": 236,
+      "status": "passed"
+    },
+    "batch_v12": {
+      "id": "incremental-v12.4",
+      "files": 245,
+      "status": "passed"
+    },
+    "batch_v13": {
+      "id": "streaming-v13.10",
+      "files": 252,
+      "status": "passed"
+    }
+  },
+  "scope": "Fresh models/meshes/Blender/images from cached downloaded map facts; bounded local acceptance, not cold acquisition or worldwide visual acceptance",
+  "north_bridge": {
+    "id": "region-42456827fbabf68e",
+    "packages": 36,
+    "transparent_passes": 27,
+    "status": "passed",
+    "preparation": {
+      "id": "region-42456827fbabf68e",
+      "name": "53.72630, -1.85991 \u00b7 area 0, 0",
+      "status": "ready",
+      "renderer_freeze": "streaming-v13.10",
+      "world_cell": {
+        "frame": {
+          "origin": [
+            53.726298,
+            -1.859909
+          ],
+          "fixture": null,
+          "projection": "fixed-local-tangent-v1",
+          "id": "5d97a89d1af08ffe"
+        },
+        "x": 0,
+        "y": 0,
+        "metres": 384,
+        "tiles_per_side": 6
+      },
+      "lat": 53.726298,
+      "lon": -1.859909,
+      "submitted_unix": 1793820166.6977634,
+      "requested_all_tiles": true,
+      "queue_priority": 0,
+      "worker_pid": 31508,
+      "content_identity": "46d83c9f111bf5635b0b246b3a5fc29be807b8d0c31dbde0d9e992a8876e14aa",
+      "preparation_seconds": 60.60899999999674,
+      "prepared_unix": 1793820227.656843,
+      "preparation_runs": 1,
+      "geometry_ready": true
+    },
+    "mesh": {
+      "status": "passed",
+      "seconds": 75.04699999999139
+    }
+  },
+  "corrected_berlin_seam": {
+    "status": "passed",
+    "max_ground_step_m": 8.5697694508724e-05,
+    "max_ground_grade_difference": 1.8856364973182018e-05,
+    "grade_tolerance": 0.025,
+    "geometry_difference_m2": {
+      "roads": 0.0007730246913563166,
+      "pavements": 0.0004739999999917449,
+      "water": 0.0,
+      "buildings": 0.0,
+      "boundaries": 0.0
+    },
+    "elevated_crossings": [],
+    "vegetation_differences": {
+      "trees": 0,
+      "shrubs": 0
+    },
+    "base_materials_match": true,
+    "samples": 193,
+    "height_tolerance_m": 0.1,
+    "geometry_tolerance_m2": 0.1,
+    "scope": "Shared edge acceptance; inferred terrain and bridge profiles, not surveyed continuity"
+  },
+  "search": {
+    "renderer": "streaming-v13.10",
+    "scope": "Live Photon search plus controlled timeout/outage; retained v13.6 driving scene",
+    "errors": [],
+    "keyboardTyping": "passed",
+    "results": "North Bridge, Burdock Way, Calderdale, England, United Kingdom\nNorth Bridge, Calderdale, England, United Kingdom\nNorth Bridge Street, Calderdale, England, United Kingdom\nNorth Bridge Leisure Centre, North Bridge Street, Calderdale, England, United Kingdom\nNorth Bridge Car Park, Burdock Way, Calderdale, England, United Kingdom\nNorth Bridge Leisure Centre, Charlestown Road, Calderdale, England, United Kingdom",
+    "outage": "Search unavailable: Location search temporarily unavailable",
+    "timeout": "Search timed out. Try again, or enter latitude, longitude.",
+    "editingAndSelection": "passed",
+    "status": "passed"
+  },
+  "temporary_source_recovery": {
+    "scope": "Controlled temporary source failure, automatic retry into actual accepted v13.6 Berlin neighbour using current v13.10 viewer; explicit initial ground placement",
+    "attempts": 2,
+    "errors": [],
+    "lastRetry": true,
+    "blockedMessage": "Boundary blocked: Controlled temporary map-source outage Retrying automatically.",
+    "recovered": {
+      "bodySame": true,
+      "state": {
+        "loading": false,
+        "paused": true,
+        "fps": 60.007742934572164,
+        "epoch": 1,
+        "surface": {
+          "onRoad": true,
+          "surfaceType": "gravel-rally"
+        },
+        "details": {
+          "ready": 36,
+          "total": 36,
+          "cached": 3,
+          "preview": true,
+          "failed": 0,
+          "error": null
+        },
+        "streaming": {
+          "enabled": true,
+          "active": {
+            "frame": {
+              "origin": [
+                52.504367,
+                13.467609
+              ],
+              "fixture": null,
+              "projection": "fixed-local-tangent-v1",
+              "id": "dfbd4b296bf8e15d"
+            },
+            "x": 1,
+            "y": 0,
+            "metres": 384,
+            "tiles_per_side": 6
+          },
+          "loaded": 2,
+          "pending": 0,
+          "decodedBytes": 242889468,
+          "tileCacheBytes": 223900412,
+          "tileCacheBudget": 402653184,
+          "tileEvictions": 0,
+          "busy": false,
+          "handoffs": 1,
+          "evictions": 0,
+          "errors": [
+            "Controlled temporary map-source outage",
+            "Outside controlled recovery route",
+            "Outside controlled recovery route"
+          ]
+        },
+        "rendererFreeze": "streaming-v13.6",
+        "renderedTiles": 3,
+        "parkedCars": 3,
+        "parkedDecodedBytes": 974336,
+        "bridgePatches": 0,
+        "decodedBytes": 223900412,
+        "bridgeCount": 1,
+        "collisionFixtures": 1223,
+        "recoveries": 0,
+        "activeSurface": "terrain",
+        "height": 6.505763773037252,
+        "grade": 0.20915667170741115,
+        "origin": [
+          52.504367,
+          13.473276036727857
+        ]
+      }
+    },
+    "status": "passed"
+  },
+  "mapped_edge_drive": {
+    "renderer": "streaming-v13.10",
+    "scope": "Explicit initial offroad ground placement; no pose edits during crossing",
+    "errors": [],
+    "handoff": {
+      "bodySame": true,
+      "state": {
+        "loading": false,
+        "paused": true,
+        "fps": 29.129540781357075,
+        "epoch": 1,
+        "surface": {
+          "onRoad": false,
+          "surfaceType": "gravel-rally"
+        },
+        "details": {
+          "ready": 0,
+          "total": 36,
+          "cached": 0,
+          "preview": true,
+          "failed": 0,
+          "error": null
+        },
+        "streaming": {
+          "enabled": true,
+          "active": {
+            "frame": {
+              "origin": [
+                52.504367,
+                13.467609
+              ],
+              "fixture": null,
+              "projection": "fixed-local-tangent-v1",
+              "id": "dfbd4b296bf8e15d"
+            },
+            "x": 0,
+            "y": -3,
+            "metres": 384,
+            "tiles_per_side": 6
+          },
+          "loaded": 2,
+          "pending": 0,
+          "decodedBytes": 123232128,
+          "tileCacheBytes": 101056896,
+          "tileCacheBudget": 402653184,
+          "tileEvictions": 0,
+          "busy": false,
+          "handoffs": 1,
+          "evictions": 0,
+          "errors": [
+            "Outside bounded corrected-edge check",
+            "Outside bounded corrected-edge check",
+            "Outside bounded corrected-edge check"
+          ]
+        },
+        "rendererFreeze": "streaming-v13.10",
+        "renderedTiles": 0,
+        "parkedCars": 25,
+        "parkedDecodedBytes": 6495744,
+        "bridgePatches": 0,
+        "decodedBytes": 101056896,
+        "bridgeCount": 0,
+        "collisionFixtures": 2326,
+        "recoveries": 0,
+        "activeSurface": "terrain",
+        "height": -0.2717669691638309,
+        "grade": 0.006827391848938887,
+        "origin": [
+          52.51471559207308,
+          13.467609
+        ]
+      },
+      "bounds": {
+        "x0": -192,
+        "y0": -192,
+        "x1": 192,
+        "y1": 576
+      }
+    },
+    "status": "passed"
+  },
+  "north_bridge_drive": {
+    "renderer": "streaming-v13.10",
+    "scope": "Actual North Bridge region; fresh preparation/mesh/Blender/images, cached downloaded map inputs; bounded driving check with surrounding requests disabled",
+    "errors": [],
+    "before": {
+      "state": {
+        "loading": false,
+        "paused": false,
+        "fps": 37.49531308586426,
+        "epoch": 1,
+        "surface": {
+          "onRoad": true,
+          "surfaceType": "tarmac-pro"
+        },
+        "details": {
+          "ready": 0,
+          "total": 36,
+          "cached": 0,
+          "preview": true,
+          "failed": 0,
+          "error": null
+        },
+        "streaming": {
+          "enabled": true,
+          "active": {
+            "frame": {
+              "origin": [
+                53.726298,
+                -1.859909
+              ],
+              "fixture": null,
+              "projection": "fixed-local-tangent-v1",
+              "id": "5d97a89d1af08ffe"
+            },
+            "x": 0,
+            "y": 0,
+            "metres": 384,
+            "tiles_per_side": 6
+          },
+          "loaded": 1,
+          "pending": 0,
+          "decodedBytes": 0,
+          "tileCacheBytes": 0,
+          "tileCacheBudget": 402653184,
+          "tileEvictions": 0,
+          "busy": false,
+          "handoffs": 0,
+          "evictions": 0,
+          "errors": [
+            "Surroundings disabled for bounded bridge acceptance"
+          ]
+        },
+        "rendererFreeze": "streaming-v13.10",
+        "renderedTiles": 0,
+        "parkedCars": 0,
+        "parkedDecodedBytes": 0,
+        "bridgePatches": 0,
+        "decodedBytes": 0,
+        "bridgeCount": 24,
+        "collisionFixtures": 1917,
+        "recoveries": 0,
+        "activeSurface": "bridge-22817576-0",
+        "height": -3.274015991650586,
+        "grade": 0,
+        "origin": [
+          53.726298,
+          -1.859909
+        ]
+      },
+      "x": 4.261118853256389,
+      "y": -71.31183655491675
+    },
+    "after": {
+      "bodySame": true,
+      "state": {
+        "loading": false,
+        "paused": true,
+        "fps": 60.03098373353983,
+        "epoch": 1,
+        "surface": {
+          "onRoad": true,
+          "surfaceType": "tarmac-pro"
+        },
+        "details": {
+          "ready": 0,
+          "total": 36,
+          "cached": 0,
+          "preview": true,
+          "failed": 0,
+          "error": null
+        },
+        "streaming": {
+          "enabled": true,
+          "active": {
+            "frame": {
+              "origin": [
+                53.726298,
+                -1.859909
+              ],
+              "fixture": null,
+              "projection": "fixed-local-tangent-v1",
+              "id": "5d97a89d1af08ffe"
+            },
+            "x": 0,
+            "y": 0,
+            "metres": 384,
+            "tiles_per_side": 6
+          },
+          "loaded": 1,
+          "pending": 0,
+          "decodedBytes": 0,
+          "tileCacheBytes": 0,
+          "tileCacheBudget": 402653184,
+          "tileEvictions": 0,
+          "busy": false,
+          "handoffs": 0,
+          "evictions": 0,
+          "errors": [
+            "Surroundings disabled for bounded bridge acceptance",
+            "Surroundings disabled for bounded bridge acceptance",
+            "Surroundings disabled for bounded bridge acceptance"
+          ]
+        },
+        "rendererFreeze": "streaming-v13.10",
+        "renderedTiles": 0,
+        "parkedCars": 0,
+        "parkedDecodedBytes": 0,
+        "bridgePatches": 0,
+        "decodedBytes": 0,
+        "bridgeCount": 24,
+        "collisionFixtures": 1917,
+        "recoveries": 0,
+        "activeSurface": "bridge-22817576-0",
+        "height": -5.649046080277411,
+        "grade": 0.16000000000000014,
+        "origin": [
+          53.726298,
+          -1.859909
+        ]
+      },
+      "x": 11.333449788123145,
+      "y": -88.76811308638511
+    },
+    "job": {
+      "id": "region-42456827fbabf68e",
+      "name": "53.72630, -1.85991 \u00c2\u00b7 area 0, 0",
+      "status": "built",
+      "renderer_freeze": "streaming-v13.10",
+      "world_cell": {
+        "frame": {
+          "origin": [
+            53.726298,
+            -1.859909
+          ],
+          "fixture": null,
+          "projection": "fixed-local-tangent-v1",
+          "id": "5d97a89d1af08ffe"
+        },
+        "x": 0,
+        "y": 0,
+        "metres": 384,
+        "tiles_per_side": 6
+      },
+      "lat": 53.726298,
+      "lon": -1.859909,
+      "submitted_unix": 1793820166.6977634,
+      "requested_all_tiles": true,
+      "queue_priority": 0,
+      "worker_pid": 31508,
+      "content_identity": "46d83c9f111bf5635b0b246b3a5fc29be807b8d0c31dbde0d9e992a8876e14aa",
+      "preparation_seconds": 60.60899999999674,
+      "prepared_unix": 1793820227.656843,
+      "preparation_runs": 1,
+      "geometry_ready": true,
+      "ready_tiles": 36,
+      "tile_count": 36,
+      "manifest_version": 36,
+      "render_status": "idle",
+      "detail_error": null,
+      "first_tile_seconds": 169.69430828094482,
+      "completed_seconds": 555.0274314880371,
+      "render_geometry_ready": true,
+      "mesh_status": "ready"
+    },
+    "status": "passed"
+  },
+  "north_bridge_reload": {
+    "renderer": "streaming-v13.10",
+    "errors": [],
+    "initial": {
+      "loading": false,
+      "paused": false,
+      "fps": 58.0495356037152,
+      "epoch": 1,
+      "surface": {
+        "onRoad": true,
+        "surfaceType": "tarmac-pro"
+      },
+      "details": {
+        "ready": 36,
+        "total": 36,
+        "cached": 8,
+        "preview": false,
+        "failed": 0,
+        "error": null
+      },
+      "streaming": {
+        "enabled": true,
+        "active": {
+          "frame": {
+            "origin": [
+              53.726298,
+              -1.859909
+            ],
+            "fixture": null,
+            "projection": "fixed-local-tangent-v1",
+            "id": "5d97a89d1af08ffe"
+          },
+          "x": 0,
+          "y": 0,
+          "metres": 384,
+          "tiles_per_side": 6
+        },
+        "loaded": 1,
+        "pending": 0,
+        "decodedBytes": 181506044,
+        "tileCacheBytes": 181506044,
+        "tileCacheBudget": 402653184,
+        "tileEvictions": 0,
+        "busy": false,
+        "handoffs": 0,
+        "evictions": 0,
+        "errors": [
+          "Bounded visual/reload check",
+          "Bounded visual/reload check",
+          "Bounded visual/reload check"
+        ]
+      },
+      "rendererFreeze": "streaming-v13.10",
+      "renderedTiles": 8,
+      "parkedCars": 0,
+      "parkedDecodedBytes": 0,
+      "bridgePatches": 11,
+      "decodedBytes": 181506044,
+      "bridgeCount": 24,
+      "collisionFixtures": 1917,
+      "recoveries": 0,
+      "activeSurface": "bridge-22817576-0",
+      "height": -3.274015991650586,
+      "grade": 0,
+      "origin": [
+        53.726298,
+        -1.859909
+      ]
+    },
+    "reload": {
+      "loading": false,
+      "paused": true,
+      "fps": 58.072009291521496,
+      "epoch": 1,
+      "surface": {
+        "onRoad": true,
+        "surfaceType": "tarmac-pro"
+      },
+      "details": {
+        "ready": 36,
+        "total": 36,
+        "cached": 10,
+        "preview": false,
+        "failed": 0,
+        "error": null
+      },
+      "streaming": {
+        "enabled": true,
+        "active": {
+          "frame": {
+            "origin": [
+              53.726298,
+              -1.859909
+            ],
+            "fixture": null,
+            "projection": "fixed-local-tangent-v1",
+            "id": "5d97a89d1af08ffe"
+          },
+          "x": 0,
+          "y": 0,
+          "metres": 384,
+          "tiles_per_side": 6
+        },
+        "loaded": 1,
+        "pending": 0,
+        "decodedBytes": 251795828,
+        "tileCacheBytes": 251795828,
+        "tileCacheBudget": 402653184,
+        "tileEvictions": 0,
+        "busy": false,
+        "handoffs": 0,
+        "evictions": 0,
+        "errors": [
+          "Bounded visual/reload check",
+          "Bounded visual/reload check",
+          "Bounded visual/reload check"
+        ]
+      },
+      "rendererFreeze": "streaming-v13.10",
+      "renderedTiles": 10,
+      "parkedCars": 0,
+      "parkedDecodedBytes": 0,
+      "bridgePatches": 22,
+      "decodedBytes": 251795828,
+      "bridgeCount": 24,
+      "collisionFixtures": 1917,
+      "recoveries": 0,
+      "activeSurface": "bridge-22817576-0",
+      "height": -3.274015991650586,
+      "grade": 0,
+      "origin": [
+        53.726298,
+        -1.859909
+      ]
+    },
+    "status": "passed"
+  },
+  "checks_run": {
+    "python_tests": 183,
+    "javascript": [
+      "test_stream_retry.cjs",
+      "test_stream_handoff.cjs",
+      "test_tile_cache.cjs",
+      "test_terrain_endpoints.cjs"
+    ]
+  },
+  "limits": [
+    "Generation may lag driving; unvalidated/rejected edges remain closed.",
+    "North Bridge check is bounded and uses inferred profiles, not all-route or surveyed acceptance.",
+    "The Berlin handoff uses explicit initial offroad ground placement; detailed imagery is a separate phase.",
+    "Cached cells with the earlier survey projection must be regenerated together."
+  ]
+}
