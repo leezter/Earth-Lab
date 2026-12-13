@@ -25,6 +25,12 @@ def data(identifier,stamp):
  result['scene']['bake']['region_id']=identifier
  return result
 
+@lru_cache(maxsize=256)
+def validated_edge(left,right,left_digest,right_digest,version):
+    from world_grid import seam
+    # Called only after both certificates and their referenced files have been verified.
+    return seam(jobs.read(left/'district-data.json'),jobs.read(right/'district-data.json'))
+
 class Handler(baseline.Handler):
  def __init__(self,*args,**kwargs):SimpleHTTPRequestHandler.__init__(self,*args,directory=str(ROOT/'web'),**kwargs)
  def translate_path(self,path):
@@ -55,6 +61,7 @@ class Handler(baseline.Handler):
    if route=='/api/tiles/request':return self.reply(jobs.request_tiles(body['id'],body['tiles'],bool(body.get('retry')),body.get('client'),body.get('rank',0)))
    if route=='/api/world/interest':return self.reply(jobs.interest(body['frame'],body['cells']))
    return self.reply(jobs.submit(lat=body.get('lat'),lon=body.get('lon'),frame=body.get('frame'),x=body.get('x',0),y=body.get('y',0),fixture=body.get('fixture'),retry=bool(body.get('retry')),all_tiles=bool(body.get('all_tiles',False)),priority=body.get('priority',10 if body.get('background')else 0)))
+  except PermissionError:return self.reply({'error':'Region data temporarily busy','retryable':True},503)
   except(ValueError,TypeError,KeyError,FileNotFoundError)as error:
    busy=str(error).startswith('Preparation queue is full')
    return self.reply({'error':str(error),'retryable':busy},503 if busy else 400)
@@ -75,18 +82,22 @@ class Handler(baseline.Handler):
     manifest=jobs.read(path)if path.exists()else{'tiles':{},'version':0}
     return self.reply({**manifest,'job':jobs.snapshot(folder.name)})
    if route=='/api/world/seam':
-    from world_grid import seam
-    first=jobs.folder(query['a'][0]);second=jobs.folder(query['b'][0]);playable(first);playable(second)
-    result=seam(jobs.read(first/'district-data.json'),jobs.read(second/'district-data.json'))
-    target=ROOT/'custom/seams';target.mkdir(exist_ok=True);jobs.save(target/(first.name+'-'+second.name+'.json'),result)
+    first=jobs.folder(query['a'][0]);second=jobs.folder(query['b'][0])
+    left,right=playable(first),playable(second)
+    result=validated_edge(first,second,left['files']['district-data.json'],right['files']['district-data.json'],jobs.read(ROOT/'freeze.json')['id'])
+    target=ROOT/'custom/seams';target.mkdir(exist_ok=True)
+    evidence=target/(first.name+'-'+second.name+'.json')
+    if not evidence.exists():jobs.save(evidence,result)
     return self.reply(result)
    if route=='/api/search':return self.reply(place_search.search(query.get('q',[''])[0]))
    if route=='/api/credits':return self.reply({'map':'Overture and OpenStreetMap contributors, ODbL; see https://www.openstreetmap.org/copyright','materials':'Poly Haven CC0; source manifest retains authors and licences','terrain':'Mapterhorn / upstream providers and AWS Terrain Tiles; relative local datum','vegetation':'ESA WorldCover / Meta-WRI canopy; positions inferred','preview':'Mapped/inferred geometry preview; not a Cycles render or surveyed visual reconstruction','details':'See batch_v13/README.md and retained source evidence'})
    return SimpleHTTPRequestHandler.do_GET(self)
+  except PermissionError:return self.reply({'error':'Region data temporarily busy','retryable':True},503)
   except SourceUnavailable as error:return self.reply({'error':str(error),'retryable':True},503)
   except(FileNotFoundError,KeyError,ValueError)as error:return self.reply({'error':str(error)},400)
 
 if __name__=='__main__':
+ jobs.SERVER_ACTIVE=True
  server=baseline.Server(('127.0.0.1',47855),Handler);(ROOT/'server-token.txt').write_text(baseline.STOP_TOKEN)
  print('Earth Lab incremental regions: http://127.0.0.1:47855',flush=True)
  if '--no-browser'not in sys.argv:webbrowser.open('http://127.0.0.1:47855/')

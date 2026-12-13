@@ -6,7 +6,7 @@ const map=worldMap(choose);
 async function request(url,options){const r=await fetch(url,options),d=await r.json();if(!r.ok)throw Error(d.error||r.statusText);return d;}
 function choose(p,focus=true){
  clearTimeout(poll);selection++;searchVersion++;sessionStorage.removeItem('earth-region-pending');
- if(!Number.isFinite(+p.lat)||!Number.isFinite(+p.lon)||Math.abs(+p.lat)>83||Math.abs(+p.lon)>179){selected=null;button.hidden=true;message.textContent='Choose coordinates within 83 degrees latitude and 179 degrees longitude.';return;}
+ if(!Number.isFinite(+p.lat)||!Number.isFinite(+p.lon)||Math.abs(+p.lat)>84||Math.abs(+p.lon)>180){selected=null;button.hidden=true;message.textContent='Choose coordinates within 84 degrees latitude and 180 degrees longitude.';return;}
  selected={...p,lat:+p.lat,lon:+p.lon};map.select(selected,focus);button.hidden=false;button.disabled=false;button.textContent='Generate 384 m area';button.onclick=generate;
  message.textContent=`Selected: ${p.label}. The outlined area stays centred here. Driving becomes available after geometry validation; detailed scenery follows tile by tile.`;
 }

@@ -57,7 +57,9 @@ class Reader:
         import os
         scale=111319.490793*math.cos(math.radians(float(os.environ.get('EARTH_WORLD_LAT',lat))))
         bounds=(lat-612/111319.490793,lon-612/scale,lat+612/111319.490793,lon+612/scale)
-        keys=sorted(mapcells.cells_for_bbox(*bounds))
+        from world_grid import longitude_ranges
+        ranges=longitude_ranges(bounds[1],bounds[3])
+        keys=sorted({key for west,east in ranges for key in mapcells.cells_for_bbox(bounds[0],west,bounds[2],east)})
         self.md=mapdata.MapData(str(backend.CACHE),backend.FETCH)
         merged={name:{}for name in ('roads','buildings','land_use','water')}
         credits=[];provenance=[];duplicates={name:0 for name in merged}
@@ -69,6 +71,10 @@ class Reader:
                 if features is None:continue
                 for index,fid in enumerate(features.ids):
                     parts=[[ring.round(8).tolist()for ring in part]for part in features.parts(index)]
+                    if len(ranges)>1:
+                        for part in parts:
+                            for ring in part:
+                                for point in ring:point[0]+=round((lon-point[0])/360)*360
                     points=[point for part in parts for ring in part for point in ring]
                     if not points:continue
                     xs,ys=zip(*points)

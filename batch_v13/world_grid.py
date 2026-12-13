@@ -14,20 +14,33 @@ TILE_METRES=64
 
 def frame(lat,lon,fixture=None):
     lat,lon=float(lat),float(lon)
-    if not math.isfinite(lat+lon)or abs(lat)>83 or abs(lon)>179:
-        raise ValueError('Connected areas support latitudes within 83 degrees and longitudes within 179 degrees')
+    if not math.isfinite(lat+lon)or abs(lat)>84 or abs(lon)>180:
+        raise ValueError('Connected areas support latitudes within 84 degrees and longitudes within 180 degrees')
     record={'origin':[round(lat,6),round(lon,6)],'projection':'fixed-local-tangent-v1','fixture':fixture}
     record['id']=hashlib.sha256(json.dumps(record,sort_keys=True).encode()).hexdigest()[:16]
     return record
 
 
+def wrap(lon):
+    return lon if -180<=lon<180 else (lon+180)%360-180
+
+
+def longitude_ranges(west,east):
+    """Split an acquisition window at the antimeridian before querying providers."""
+    if east>180:return [(west,180.),(-180.,east-360)]
+    if west< -180:return [(west+360,180.),(-180.,east)]
+    return [(west,east)]
+
+
 def coordinates(frame,x,y):
-    if type(x)is not int or type(y)is not int or max(abs(x),abs(y))>10000:
+    # Local positions stay within one cell. World addresses are signed integers.
+    if type(x)is not int or type(y)is not int or max(abs(x),abs(y))>=2**53:
         raise ValueError('Invalid world cell')
     lat,lon=frame['origin']
-    result=lat-y*CELL_METRES/METRES_PER_DEGREE,lon+x*CELL_METRES/(METRES_PER_DEGREE*math.cos(math.radians(lat)))
-    if abs(result[0])>84 or abs(result[1])>180:raise ValueError('World cell outside supported coordinates')
-    return result
+    latitude=lat-y*CELL_METRES/METRES_PER_DEGREE
+    if abs(latitude)>84:raise ValueError('Polar source coverage ends at 84 degrees')
+    scale=METRES_PER_DEGREE*math.cos(math.radians(lat))
+    return latitude,wrap(lon+math.remainder(x*CELL_METRES,360*scale)/scale)
 
 
 def descriptor(frame,x,y):

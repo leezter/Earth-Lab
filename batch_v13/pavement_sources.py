@@ -134,6 +134,19 @@ def parse_osm(payload):
 def osm(lat, lon, half=612):
     scale = math.cos(math.radians(lat))*111319.490793
     bounds = [lat-half/111319.490793, lon-half/scale, lat+half/111319.490793, lon+half/scale]
+    from world_grid import longitude_ranges
+    ranges=longitude_ranges(bounds[1],bounds[3])
+    if len(ranges)==1:return osm_box(bounds)
+    merged={};sources=[]
+    for west,east in ranges:
+        result,info=osm_box([bounds[0],west,bounds[2],east])
+        if info['status']!='available':return result,info
+        sources.append(info)
+        for e in result['elements']:merged[(e['type'],e['id'])]=e
+    return {'elements':list(merged.values())},{'status':'available','parts':sources,'cache_reused':all(s['cache_reused']for s in sources)}
+
+
+def osm_box(bounds):
     bbox = ','.join(f'{bounds[i]:.7f}' for i in (1,0,3,2))
     endpoint = 'https://www.openstreetmap.org/api/0.6/map?bbox='+bbox
     cache = ROOT/'cache/osm';cache.mkdir(parents=True, exist_ok=True)

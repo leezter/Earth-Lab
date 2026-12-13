@@ -7,20 +7,26 @@ STORE=ROOT/'custom';STORE.mkdir(exist_ok=True)
 LOCK=threading.RLock();PREPARING=set();RENDERING=set()
 PREPARE_ACTIVE=None;RENDER_ACTIVE=None;RENDER_DISPATCHING=False
 MESHING=set();MESH_ACTIVE=None
+SERVER_ACTIVE=False
 LAST_SERVED={}
 PREPARE_POOL=ThreadPoolExecutor(max_workers=1,thread_name_prefix='region-preparation')
 RENDER_POOL=ThreadPoolExecutor(max_workers=1,thread_name_prefix='region-render')
 MESH_POOL=ThreadPoolExecutor(max_workers=1,thread_name_prefix='region-mesh')
 
 
-def read(path):return json.loads(Path(path).read_text(encoding='utf-8'))
+def read(path):
+    for delay in (.01,.02,.04,.08,.16,None):
+        try:return json.loads(Path(path).read_bytes())
+        except PermissionError:
+            if delay is None:raise
+            time.sleep(delay)
 
 
 def save(path,data):
     path=Path(path)
     temporary=path.with_name(path.name+'.'+uuid.uuid4().hex+'.tmp')
     try:
-        temporary.write_text(json.dumps(data,indent=2),encoding='utf-8')
+        temporary.write_text(json.dumps(data,separators=(',',':'),allow_nan=False),encoding='utf-8')
         for attempt in range(8):
             try:temporary.replace(path);return
             except PermissionError:
@@ -37,8 +43,14 @@ def folder(identifier):
 def snapshot(identifier):
     path=folder(identifier);job=read(path/'job.json')
     ready=(path/'playable-acceptance.json').exists()and job['status']not in {'failed','queued','preparing'}
-    manifest=read(path/'tile-manifest.json')if(path/'tile-manifest.json').exists()else{'tiles':{},'version':0}
-    render=read(path/'render-state.json')if(path/'render-state.json').exists()else{}
+    if job['status'] in {'queued','preparing'} and identifier not in PREPARING and __name__=='region_jobs' and SERVER_ACTIVE:
+        job={**job,'status':'failed','retryable':True,'error':'Previous preparation was interrupted. Retry to start a new attempt.'}
+    manifest={'tiles':{},'version':0}
+    try:
+        if (path/'tile-manifest.json').exists():manifest=read(path/'tile-manifest.json')
+        render=read(path/'render-state.json')if(path/'render-state.json').exists()else{}
+    except PermissionError:
+        render={'status':'busy','error':'Detail files are temporarily busy'}
     status=job['status']
     if ready:status='built'if len(manifest['tiles'])==36 else'rendering'if identifier==RENDER_ACTIVE else'ready'
     return {**job,'status':status,'geometry_ready':ready,'ready_tiles':len(manifest['tiles']),
@@ -51,28 +63,42 @@ def snapshot(identifier):
 
 def catalog():
     current=read(ROOT/'freeze.json')['id']
-    return [snapshot(p.parent.name)for p in STORE.glob('region-*/job.json')if read(p)['renderer_freeze']==current]
+    recent=sorted(STORE.glob('region-*/job.json'),key=lambda p:p.stat().st_mtime_ns,reverse=True)
+    results=[]
+    for p in recent:
+        if read(p)['renderer_freeze']==current:
+            results.append(snapshot(p.parent.name))
+            if len(results)>=80:break
+    return results
 
 
 def submit(lat=None,lon=None,frame=None,x=0,y=0,fixture=None,retry=False,all_tiles=False,priority=0):
-    if type(x)is not int or type(y)is not int or max(abs(x),abs(y))>10000:raise ValueError('Invalid region coordinates')
+    from world_grid import coordinates
     frames=STORE/'frames';frames.mkdir(exist_ok=True)
     if frame:
         if not re.fullmatch('[0-9a-f]{16}',frame):raise ValueError('Invalid world frame')
         world=read(frames/(frame+'.json'))
     else:
         lat,lon=float(lat),float(lon)
-        if not math.isfinite(lat+lon)or abs(lat)>83 or abs(lon)>179:raise ValueError('Choose coordinates within supported latitudes and longitudes')
+        if not math.isfinite(lat+lon)or abs(lat)>84 or abs(lon)>180:raise ValueError('Choose coordinates within supported latitudes and longitudes')
         if fixture not in {None,'grid','bridge'}:raise ValueError('Invalid fixture')
         world={'origin':[round(lat,6),round(lon,6)],'fixture':fixture,'projection':'fixed-local-tangent-v1'}
         world['id']=hashlib.sha256(json.dumps(world,sort_keys=True).encode()).hexdigest()[:16]
         save(frames/(world['id']+'.json'),world)
+    lat,lon=coordinates(world,x,y)
     freeze=read(ROOT/'freeze.json')
     descriptor={'frame':world,'x':x,'y':y,'metres':384,'tiles_per_side':6}
     recipe={'frame':world,'x':x,'y':y,'freeze':freeze['id'],'attempt':time.time_ns()if retry else 0}
     identifier='region-'+hashlib.sha256(json.dumps(recipe,sort_keys=True).encode()).hexdigest()[:16]
-    path=folder(identifier)
+    # Resolve a successful retry on later visits without modifying the original evidence.
+    canonical={**recipe,'attempt':0}
+    key=hashlib.sha256(json.dumps(canonical,sort_keys=True).encode()).hexdigest()[:16]
+    pointer=frames/(key+'.attempt.json')
     with LOCK:
+        if not retry and pointer.exists():
+            candidate=read(pointer)['id']
+            if (folder(candidate)/'job.json').exists():identifier=candidate
+        path=folder(identifier)
         if(path/'job.json').exists():
             result=snapshot(identifier)
             if result['geometry_ready']:
@@ -88,14 +114,14 @@ def submit(lat=None,lon=None,frame=None,x=0,y=0,fixture=None,retry=False,all_til
         import shutil
         if shutil.disk_usage(ROOT).free<3*1024**3:raise ValueError('At least 3 GB free disk space is required')
         path.mkdir(exist_ok=True)
-        a,b=world['origin'];lat=a-y*384/111319.490793;lon=b+x*384/(111319.490793*math.cos(math.radians(a)))
-        if abs(lat)>84 or abs(lon)>180:raise ValueError('Region lies outside supported coordinates')
+        a,b=world['origin']
         job={'id':identifier,'name':('Synthetic grid'if world['fixture']else f'{a:.5f}, {b:.5f}')+f' · area {x}, {y}',
              'status':'queued','renderer_freeze':freeze['id'],'world_cell':descriptor,'lat':lat,'lon':lon,
              'submitted_unix':time.time(),'requested_all_tiles':all_tiles,'queue_priority':int(priority)}
         save(path/'job.json',job)
         order=sorted([(tx,ty)for ty in range(6)for tx in range(6)],key=lambda p:(p[0]-2.5)**2+(p[1]-2.5)**2)
         save(path/'tile-requests.json',{'version':1,'tiles':{f'{tx},{ty}':1000+i for i,(tx,ty)in enumerate(order if all_tiles else [])}})
+        if retry:save(pointer,{'id':identifier})
         PREPARING.add(identifier);dispatch_prepare()
         return snapshot(identifier)
 
@@ -132,7 +158,9 @@ def prepare(identifier):
             result=subprocess.run([sys.executable,str(ROOT/'region_prepare.py'),identifier],cwd=ROOT.parent,env=env,
                 stdout=log,stderr=subprocess.STDOUT,timeout=1800,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0)|getattr(subprocess,'BELOW_NORMAL_PRIORITY_CLASS',0))
         if result.returncode:raise RuntimeError('Shared preparation failed; see preparation.log')
-        ensure_render(identifier)
+        try:ensure_render(identifier)
+        except Exception as error:
+            save(path/'render-state.json',{'status':'failed','error':str(error)})
     except Exception as error:
         job=read(path/'job.json')
         if job['status']!='failed':job.update(status='failed',error=str(error));save(path/'job.json',job)
@@ -186,7 +214,9 @@ def mesh(identifier):
                 creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0)|getattr(subprocess,'BELOW_NORMAL_PRIORITY_CLASS',0))
         if result.returncode:raise RuntimeError('Detailed mesh acceptance failed; see mesh-'+attempt+'.log')
         save(path/'mesh-status.json',{'status':'passed','seconds':time.monotonic()-started})
-        ensure_render(identifier)
+        try:ensure_render(identifier)
+        except Exception as error:
+            save(path/'render-state.json',{'status':'failed','error':str(error)})
     except Exception as error:save(path/'render-state.json',{'status':'failed','error':str(error)})
     finally:
         with LOCK:MESHING.discard(identifier);MESH_ACTIVE=None

@@ -32,7 +32,7 @@ def enrich(data,osm,xy,terrain_input=None):
     finalize(terrain,network)
     checks=validate(network,terrain)
     additions=[g for g in network['surfaces']if g['kind']=='approach'or g.get('ordering_inferred')]
-    protected=unary_union([Polygon(p[0],p[1:]).buffer(0)for p in s['pavements']]+[Polygon(p[0],p[1:]).buffer(0)for b in s['buildings']for p in b['parts']])
+    if additions:protected=unary_union([Polygon(p[0],p[1:]).buffer(0)for p in s['pavements']]+[Polygon(p[0],p[1:]).buffer(0)for b in s['buildings']for p in b['parts']])
     for surface in additions:
         original=unary_union([Polygon(p[0],p[1:]).buffer(0)for p in surface['parts']])
         footprint=original.difference(protected).buffer(0)

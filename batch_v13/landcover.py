@@ -25,7 +25,11 @@ def read(lat,lon):
  X,Y=np.meshgrid(xs,ys)
  lons=lon+X/scale;lats=lat-Y/111319.490793
  cover=np.zeros(X.shape,dtype=np.uint8);height=np.full(X.shape,np.nan,dtype=np.float32)
- keys=mapcells.cells_for_bbox(float(lats.min()),float(lons.min()),float(lats.max()),float(lons.max()))
+ from world_grid import longitude_ranges
+ ranges=longitude_ranges(float(lons.min()),float(lons.max()))
+ keys=sorted({k for west,east in ranges for k in mapcells.cells_for_bbox(float(lats.min()),west,float(lats.max()),east)})
+ lons[lons>=180]-=360
+ lons[lons< -180]+=360
  md=backend.mapdata.MapData(str(backend.CACHE),backend.FETCH);warnings=[];files=[]
  def sample(r):
   if r.crs=='EPSG:4326':return r.sample(lons,lats)

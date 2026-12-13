@@ -75,7 +75,7 @@ def osm_shape(element, xy):
 
 
 def compile_pavements(raw, xy, driving, solid, context, osm_data, survey_rows):
-    extent = box(-612, -612, 612, 612)
+    extent = box(-320, -320, 320, 320) if 'world_sources' in raw else box(-612, -612, 612, 612)
     candidates = []; records = []; materials = {}
     def add(g, surface=None, color=None, source='inferred', fid='', priority=4, **extra):
         g = g.buffer(0).intersection(extent)

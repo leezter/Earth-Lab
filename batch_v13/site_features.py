@@ -138,6 +138,8 @@ def compile_sites(osm, survey, xy, solid, driving, pavement, water, pits):
             if extent.covers(point):
                 width,source=dimension(e['tags'].get('width'),1 if e['tags']['barrier']=='wicket_gate'else 3,.4,12)
                 nodes.append({'element':e,'point':point,'width':width,'width_source':source})
+    # Reuse the same building clearance geometry for every mapped barrier.
+    clearance=solid.buffer(.025)
     boundaries=[];gate_axes={};seen={};bands=[]
     for e in elements:
         t=e.get('tags',{});kind=t.get('barrier')
@@ -146,7 +148,7 @@ def compile_sites(osm, survey, xy, solid, driving, pavement, water, pits):
         pts=[xy((p['lon'],p['lat']))for p in e.get('geometry',[])]
         if len(pts)<2:
             continue
-        line=LineString(pts).intersection(extent).difference(solid.buffer(.025))
+        line=LineString(pts).intersection(extent).difference(clearance)
         if line.is_empty:
             continue
         height,hs=dimension(t.get('height'),1.2 if kind=='hedge'else 1.4,.25,5)

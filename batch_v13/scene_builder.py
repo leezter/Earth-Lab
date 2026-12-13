@@ -41,8 +41,15 @@ def scene(lat,lon):
    import performance_world_sources
   raw=measured('source map features',performance_world_sources.features if world else baseline.features,lat,lon)
   scale=math.cos(math.radians(float(os.environ.get('EARTH_WORLD_LAT',lat))))*111319.490793
-  def xy(p):return [(p[0]-lon)*scale,-(p[1]-lat)*111319.490793]
-  extent=box(-612,-612,612,612)
+  def xy(p):return [math.remainder(p[0]-lon,360)*scale,-(p[1]-lat)*111319.490793]
+  # Retain the full 612 m topology and DEM context. Limit expensive surface
+  # booleans to the output, vegetation halo and an extra 58 m of neighbours.
+  extent=box(-320,-320,320,320)
+  def nearby(element):
+   points=[xy((p['lon'],p['lat'])) for p in element.get('geometry',[]) if p and 'lon' in p]
+   if not points or element.get('type')=='relation':return True
+   xs,ys=zip(*points)
+   return min(xs)<=360 and max(xs)>=-360 and min(ys)<=360 and max(ys)>=-360
   def clean(p):
    if not p.is_valid:p=p.buffer(0)
    return p.intersection(extent)
@@ -85,7 +92,9 @@ def scene(lat,lon):
   if osm_info.get('status')!='available':raise SourceUnavailable('OpenStreetMap topology',osm_info.get('warnings',[]))
   raw,bridge_matches=strip_elevated(raw,osm_data,xy,allow_closures=True)
   survey_rows,survey_info=measured('pavement survey source',pavement_sources.survey,lat,lon)
-  width_records=apply_widths(raw,osm_data,xy)
+  surface_osm={**osm_data,'elements':[e for e in osm_data.get('elements',[]) if nearby(e)]}
+  survey_surface=[r for r in survey_rows if r['geometry'].intersects(extent)]
+  width_records=apply_widths(raw,surface_osm,xy)
   lanes={k:[]for k in FAMILIES};paths=[];streets=[];roadout=[]
   for r in raw['roads']:
    cls=r['class'];ped=cls in ['footway','path','cycleway','steps','pedestrian','bridleway'];surface=r['surface'].lower()
@@ -100,15 +109,15 @@ def scene(lat,lon):
      lanes[mat].append(line.buffer(width/2,cap_style=2,join_style=1))
      streets.extend({'points':list(piece.coords),'width':width,'name':r['name'],'class':cls,'surface_family':mat}for piece in ([line]if line.geom_type=='LineString'else line.geoms)if piece.geom_type=='LineString')
    if touched:roadout.append(r)
-  driving=unary_union([p for group in lanes.values()for p in group]).difference(solid.buffer(.1))
-  driving,lanes,geometry_report=compile_roads(osm_data,survey_rows,xy,lanes,solid)
+  visual_raw={**raw,'roads':roadout}
+  driving,lanes,geometry_report=measured('road footprints',compile_roads,surface_osm,survey_surface,xy,lanes,solid)
   geometry_report['width_records']=width_records
   geometry_report['sources']={'osm':osm_info,'survey':survey_info}
   pavement_context={'building_share':building_share,'regional_guess':'mediterranean'if mediterranean else 'british'if uk else 'temperate'}
-  driving,pedestrian,pavement_surfaces,pavement_report,kerbs,driveways,tree_pits=compile_pavements(raw,xy,driving,solid,pavement_context,osm_data,[r for r in survey_rows if r['layer']!='ck_parkflaeche'])
+  driving,pedestrian,pavement_surfaces,pavement_report,kerbs,driveways,tree_pits=measured('pavements',compile_pavements,visual_raw,xy,driving,solid,pavement_context,surface_osm,[r for r in survey_surface if r['layer']!='ck_parkflaeche'])
   pavement_report['sources']={'osm':osm_info,'survey':survey_info}
   road_context=road_contexts(osm_data,raw,xy)
-  driving,pedestrian,refuges,ramps,kerb_cuts,tactile,access_report=compile_access(osm_data,xy,road_context,driving,solid,pedestrian,tree_pits)
+  driving,pedestrian,refuges,ramps,kerb_cuts,tactile,access_report=compile_access(surface_osm,xy,road_context,driving,solid,pedestrian,tree_pits)
   walk_domain=source_shape(export(pedestrian))
   ramp_area=align_ramps(ramps,walk_domain)
   new_refuges=refuges.difference(unary_union(list(pavement_surfaces.values())))
@@ -150,10 +159,10 @@ def scene(lat,lon):
   ras=measured('landcover and canopy sources',landcover.read,lat,lon)
   raster_forest=landcover.mask(ras,[10,95]);raster_grass=landcover.mask(ras,[30,100]);raster_crop=landcover.mask(ras,[40]);raster_bare=landcover.mask(ras,[60]);raster_shrub=landcover.mask(ras,[20]);raster_wet=landcover.mask(ras,[90]);raster_snow=landcover.mask(ras,[70])
   if water.is_empty:water=landcover.mask(ras,[80])
-  site_area,site_surfaces,boundaries,gates,boundary_solid,site_report=compile_sites(osm_data,survey_rows,xy,solid,driving,pedestrian,water,tree_pits)
+  site_area,site_surfaces,boundaries,gates,boundary_solid,site_report=measured('site boundaries',compile_sites,surface_osm,survey_surface,xy,solid,driving,pedestrian,water,tree_pits)
   site_report['sources']={'osm':osm_info,'survey':survey_info}
   green=green.difference(site_area);gardens=gardens.difference(site_area)
-  furniture,furniture_solids,furniture_report=compile_furniture(osm_data,xy,road_context,driving,unary_union([solid,boundary_solid,*[Point(g['point']).buffer(.8)for g in gates]]),pedestrian,ramps,tactile)
+  furniture,furniture_solids,furniture_report=measured('street furniture',compile_furniture,surface_osm,xy,road_context,driving,unary_union([solid,boundary_solid,*[Point(g['point']).buffer(.8)for g in gates]]),pedestrian,ramps,tactile)
   boundary_solid=boundary_solid.union(furniture_solids)
   blocked=unary_union([solid.buffer(.35),driving.buffer(.5),pedestrian.buffer(.15),water.buffer(.5),site_area,boundary_solid.buffer(.2)])
   ground_masks={name:g.difference(blocked)for name,g in {'landcover_forest':raster_forest,'landcover_grass':raster_grass,'landcover_crop':raster_crop,'landcover_bare':raster_bare,'landcover_shrub':raster_shrub,'landcover_wetland':raster_wet,'landcover_snow':raster_snow}.items()}
@@ -193,23 +202,23 @@ def scene(lat,lon):
    if not cell and(close(shrubs,x,y,6,shrub_index)if policy()['fast_mesh']else any((x-a['x'])**2+(y-a['y'])**2<36 for a in shrubs)):continue
    shrubs.append({'x':round(float(x),2),'y':round(float(y),2),'r':round(float(rng.uniform(.45,1)),2),'height':round(float(rng.uniform(.6,1.6)),2),'is_shrub':True,'seed':int(rng.integers(0,2**30))})
    if not cell and len(shrubs)>=450:break
-  result={**raw,'roads':roadout,'buildings':[b for b in raw['buildings']if b['id']in {b['id']for b in structures}], 'scene':{'context':context,'origin':[lat,lon],'version':VERSION,'extent':[-612,-612,612,612],'buildings':structures,'roads':export(driving),'surfaces':road_finishes,'path_surfaces':path_finishes,'pavements':export(pedestrian),'green':export(green),'gardens':export(gardens),'water':export(water),'trees':trees,'shrubs':shrubs,'landcover':{name:export(g)for name,g in ground_masks.items()},'streets':streets,'notes':['Footprints and road centre lines are mapped.','Roof fittings, missing roof styles and tree positions are inferred. Raster cover and canopy heights guide vegetation; this is not a tree survey.','Unmapped urban pavement widths are inferred. No claim of surveyed street furniture.']}}
+  result={**raw,'roads':roadout,'buildings':[b for b in raw['buildings']if b['id']in {b['id']for b in structures}], 'scene':{'context':context,'origin':[lat,lon],'version':VERSION,'extent':[-320,-320,320,320],'buildings':structures,'roads':export(driving),'surfaces':road_finishes,'path_surfaces':path_finishes,'pavements':export(pedestrian),'green':export(green),'gardens':export(gardens),'water':export(water),'trees':trees,'shrubs':shrubs,'landcover':{name:export(g)for name,g in ground_masks.items()},'streets':streets,'notes':['Footprints and road centre lines are mapped.','Roof fittings, missing roof styles and tree positions are inferred. Raster cover and canopy heights guide vegetation; this is not a tree survey.','Unmapped urban pavement widths are inferred. No claim of surveyed street furniture.']}}
   def line_export(g):
    if g.geom_type=='LineString':return [list(g.coords)]
    return [coords for part in getattr(g,'geoms',[])for coords in line_export(part)]
   result['scene'].update(pavement_surfaces={k:export(g)for k,g in pavement_surfaces.items()},pavement_report=pavement_report,kerbs=line_export(kerbs),driveways=export(driveways),tree_pits=export(tree_pits))
   result['scene'].update(site_areas=export(site_area),site_surfaces={k:export(g)for k,g in site_surfaces.items()},boundaries=boundaries,gates=gates,boundary_solids=export(boundary_solid),site_report=site_report)
-  road_paint,traffic_hardware,street_report=compile_streets(osm_data,raw,xy,driving,solid,lat,lon)
-  mobility_surfaces,mobility_paint,reserved,mobility_report=compile_mobility(osm_data,road_context,driving,solid,{'controls':unary_union([Polygon(p[0],p[1:])for p in street_report['control_paint_parts']])},lat,lon)
+  road_paint,traffic_hardware,street_report=compile_streets(surface_osm,visual_raw,xy,driving,solid,lat,lon)
+  mobility_surfaces,mobility_paint,reserved,mobility_report=compile_mobility(surface_osm,road_context,driving,solid,{'controls':unary_union([Polygon(p[0],p[1:])for p in street_report['control_paint_parts']])},lat,lon)
   # Recompile longitudinal paint outside reserved lanes; control/crossing paint
   # continues across the full carriageway as in the prior edition.
-  road_paint,traffic_hardware,street_report=compile_streets(osm_data,raw,xy,driving,solid,lat,lon,reserved)
+  road_paint,traffic_hardware,street_report=compile_streets(surface_osm,visual_raw,xy,driving,solid,lat,lon,reserved)
   result['scene'].update(refuges=export(refuges),ramps=ramps,tactile=export(tactile),access_report=access_report,
                          furniture=furniture,furniture_solids=export(furniture_solids),furniture_report=furniture_report,
                          mobility_surfaces={k:export(g)for k,g in mobility_surfaces.items()},mobility_paint=export(mobility_paint),
                          reserved_lanes=export(reserved),mobility_report=mobility_report)
   result['scene']['boundary_solids']=export(boundary_solid)
-  parking_surfaces,parking_paint,parking_report=compile_parking(osm_data,xy,driving,solid,pedestrian,driveways,{**road_paint,'reserved':reserved})
+  parking_surfaces,parking_paint,parking_report=measured('parking',compile_parking,surface_osm,xy,driving,solid,pedestrian,driveways,{**road_paint,'reserved':reserved})
   result['scene'].update(parking_surfaces={k:export(g)for k,g in parking_surfaces.items()},parking_report=parking_report,parking_paint=export(parking_paint),geometry_report=geometry_report)
   result['scene'].update(road_paint={k:export(g)for k,g in road_paint.items()},traffic_hardware=traffic_hardware,street_report=street_report)
   result['scene']['notes'].append('Pavement polygons and material codes use historical Berlin survey where available, otherwise OSM geometry/tags then labelled inference. Exact colours are generally unknown.')
@@ -221,5 +230,5 @@ def scene(lat,lon):
   attach_closures(result['scene'],[m for m in bridge_matches if m.get('closure')]+result['scene'].get('road_closures',[]))
   SCENES[key]=result
   while len(SCENES)>3:SCENES.pop(next(iter(SCENES)))
-  (ROOT/'scene-summary.json').write_text(json.dumps({'origin':[lat,lon],'buildings':len(structures),'trees':len(trees),'roads':len(roadout),'road_area':driving.area,'pavement_area':pedestrian.area,'road_building_overlap':driving.intersection(solid).area,'notes':result['scene']['notes']},indent=2))
+  if not world:(ROOT/'scene-summary.json').write_text(json.dumps({'origin':[lat,lon],'buildings':len(structures),'trees':len(trees),'roads':len(roadout),'road_area':driving.area,'pavement_area':pedestrian.area,'road_building_overlap':driving.intersection(solid).area,'notes':result['scene']['notes']},indent=2))
   return result

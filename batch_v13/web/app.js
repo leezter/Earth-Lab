@@ -29,7 +29,7 @@ const stream=new WorldStream({
  message:text=>$('stream-status').textContent=text,
  async load(nextScene){
   const district=new DistrictRenderer(nextScene),parked=new ParkedCars(nextScene);
-  try{await Promise.all([district.ready,parked.ready]);return {district,parked};}
+  try{await Promise.all([district.ready,parked.ready]);return {district,parked,elevation:new ElevationSystem(nextScene)};}
   catch(error){district.dispose();parked.dispose();throw error;}
  },
  activate:activateNeighbour
@@ -37,7 +37,7 @@ const stream=new WorldStream({
 $('background-generation').onchange=()=>{stream.enabled=$('background-generation').checked;};
 $('retry-surroundings').onclick=()=>stream.retry();
 function activateNeighbour(entry,ox,oy){
- const nextElevation=new ElevationSystem(entry.scene),oldSurface=elevation.surfaces.get(car.surfaceId);
+ const nextElevation=entry.elevation||new ElevationSystem(entry.scene),oldSurface=elevation.surfaces.get(car.surfaceId);
  if(oldSurface&&oldSurface.kind!=='ground'&&!nextElevation.surfaces.has(oldSurface.id))return false;
  const probe={...car,x:car.x-ox*U,y:car.y-oy*U};
  if(!nextElevation.supportFootprint(probe,U))return false;
@@ -125,7 +125,6 @@ function spawn(at=null,requestedSurface=null){
 async function json(url,signal){const r=await fetch(url,{signal});const d=await r.json();if(!r.ok)throw Error(d.error||r.statusText);return d;}
 async function open(lat,lon,label){
  cameraPose=null;
- stream.reset(null);
  aborter?.abort();aborter=new AbortController();const mine=++epoch;loading=true;keys.clear();status('Loading '+(label||'area')+'â€¦');
  let next=null,nextParked=null;
  try{
@@ -136,7 +135,7 @@ async function open(lat,lon,label){
   const old={scene,elevation,district,signals,car,origin,parked};
   scene=data.scene;elevation=new ElevationSystem(scene);signals=new SignalLayer(scene.traffic_hardware||[]);district=next;origin=scene.origin;car=null;
   try{spawn();}catch(e){scene=old.scene;elevation=old.elevation;district=old.district;signals=old.signals;car=old.car;origin=old.origin;next.dispose();throw e;}
-  parked=nextParked;old.parked?.dispose();old.district?.dispose();loading=false;routeOptions();activeId=$('presets').value;
+  stream.reset(null);parked=nextParked;old.parked?.dispose();old.district?.dispose();loading=false;routeOptions();activeId=$('presets').value;
   stream.reset({id:activeId,scene,district,parked});
   const count=scene.surface_network.surfaces.filter(s=>s.kind==='deck').length;
   status(`${label||'Area'} · 384 m · ${count} fixed bridge${count===1?'':'s'} · ${scene.terrain.source.status==='available'?'relative terrain heights':'flat terrain fallback'}`);
@@ -147,7 +146,7 @@ async function open(lat,lon,label){
  }catch(e){
   next?.dispose();nextParked?.dispose();if(mine!==epoch)return;loading=false;
   status('Area unavailable: '+e.message+' â€” press Explore to retry.');
-  if(scene)stream.reset({id:activeId,scene,district,parked});
+  if(scene)$('presets').value=activeId;
  }
 }
 function groundAt(x,y){
@@ -180,8 +179,10 @@ function render(now){
   acc-=1/60;
  }
  if(steps>=4)acc=0;
- if(car&&!paused&&!loading)stream.update(car,now);
+ if(car&&!loading)stream.update(car,now);
+ if(car&&scene?.world_cell&&Math.max(Math.abs(car.x/U),Math.abs(car.y/U))<185)stream.blocked=false;
  if(car&&!paused&&!loading&&scene.world_cell&&(Math.abs(car.x/U)>186||Math.abs(car.y/U)>186)&&!stream.edgeReady(car.x/U,car.y/U)){
+  if(!stream.blocked){stream.blocked=true;stream.stops++;stream.record('boundary',activeId,{x:car.x/U,y:car.y/U});}
   car.x=Math.max(-186*U,Math.min(186*U,car.x));car.y=Math.max(-186*U,Math.min(186*U,car.y));
   car.vx=car.vy=car.speed=0;car.physics.vx=car.physics.vy=car.physics.r=0;
   const body=car.physics.planckBody;body.setTransform(window.planck.Vec2(car.x/30,car.y/30),car.angle);body.setLinearVelocity(window.planck.Vec2(0,0));body.setAngularVelocity(0);

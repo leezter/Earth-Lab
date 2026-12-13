@@ -48,7 +48,8 @@ def compile_roads(osm, survey, xy, lanes, solid):
             groups[key]=[p.difference(g) for p in groups[key]]
         groups[family(t.get('surface'))].append(g)
         records.append({'id':str(e['id']),'source':'OpenStreetMap road polygon', 'geometry_inferred':False})
-    groups={k:[unary_union(v).intersection(extent).difference(solid.buffer(.1)).buffer(0)] for k,v in groups.items()}
+    clearance=solid.buffer(.1)
+    groups={k:[unary_union(v).intersection(extent).difference(clearance).buffer(0)] for k,v in groups.items()}
     driving=unary_union([g for parts in groups.values() for g in parts])
     return driving, groups, {'records':records,'skipped':dict(skipped), 'area_m2':round(driving.area,3),
                             'limitations':['Offsets from tagged widths approximate kerb shapes.',
