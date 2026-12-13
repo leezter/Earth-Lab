@@ -70,8 +70,13 @@ def model_height(terrain,x,y):
         if distance >= half+8 or ((station <= 1e-7 or station >= ramp['profile'][-1][0]-1e-7) and endpoint > half):
             continue
         z, _, _ = profile_at(ramp, x, y)
-        blend = max(0, min(1, (half+8-distance)/8))
-        base += (z-base)*blend
+        # A fitted road already blends into the bank over six metres.
+        # Apply only the change in its profile within that same footprint.
+        sources=ramp.get('source_ids',())
+        shoulder=6 if sources else 8
+        blend=max(0,min(1,(half+shoulder-distance)/shoulder))
+        reference=profile_at(road,x,y)[0] if best and sources and road['id'] in sources else base
+        base += (z-reference)*blend
     return base
 
 

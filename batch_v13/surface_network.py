@@ -220,7 +220,7 @@ def compile_network(osm,xy,terrain,water_parts=(),allow_closures=False,branched=
             ramp['source_ids']=[g['id']for g in consumed];ramp['bridge_id']=sid
             if ramp_line.buffer(width/2).intersection(water.buffer(-1)).area>2:
                 raise ValueError('Inferred approach would fill mapped water: '+sid)
-            terrain['embankments'].append({k:ramp[k]for k in ('id','points','width','profile')})
+            terrain['embankments'].append({k:ramp[k]for k in ('id','points','width','profile','source_ids')})
             approaches.append(ramp);record['approaches'].append(ramp['id'])
         for other in decks[:-1]:
             if LineString(other['points']).buffer(other['width']/2).intersection(line.buffer(width/2)).area>.05:

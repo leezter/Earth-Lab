@@ -113,6 +113,21 @@ class Travel(unittest.TestCase):
             self.assertEqual(resumed['status'],'queued')
             self.assertEqual(len(jobs.PREPARING),6)
 
+    def test_ordinary_road_grading_is_not_a_bridge_approach(self):
+        # Two independent centre lines touch in plan. A trough at the
+        # crossing is smoothed along the east-west road only.
+        t=terrain()
+        for row in t['heights']:
+            row[len(row)//2]=-2
+        osm=source()
+        osm['elements'].extend([way(10,[(0,170),(0,190)],[10,11]),
+                                way(11,[(-60,180),(60,180)],[12,13])])
+        from surface_network import compile_network
+        network=compile_network(osm,lambda p:p,t,branched=True)
+        road=next(s for s in network['surfaces'] if s['id']=='osm-11-0')
+        self.assertEqual(road['kind'],'ground')
+        self.assertNotIn(road['id'],[r['id'] for r in t['embankments']])
+
     def test_branching_bridge_endpoint(self):
         osm=source()
         osm['elements'].append(way(5,[(-20,0),(-100,90)],[1,7]))

@@ -1,6 +1,6 @@
 # Free drive on Windows
 
-Build `streaming-v13.29` runs the top-down game in `batch_v13/` on port 47855.
+Build `streaming-v13.30` runs the top-down game in `batch_v13/` on port 47855.
 [Play and controls](../README.md) · [Original plan](implementation-plan.md) ·
 [Development notes](development.md)
 

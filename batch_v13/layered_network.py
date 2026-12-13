@@ -191,13 +191,16 @@ def compile_layered(roads,terrain,local,water,omitted):
             if v not in queued:queue.append(v);queued.add(v)
     records=[]
     for s in surfaces:
+        # Compare with this road's own fitted bed. At a junction height_at
+        # can sample a different ribbon and classify normal grading as a ramp.
+        original=s['profile']
         s['profile']=[[st,values[u]]for st,u in samples[s['id']]]
         s['connections']=sorted({g['id']for n in s['nodes']for g in endpoints[n]if g is not s})
         if s['kind']=='deck':
             s['parts']=export(shapes[s['id']]);s['junction_nodes']=[n for n in s['nodes']if n in junctions]
             records.append({'id':s['id'],'source_ids':s['source_ids'],'crossings':crossings[s['id']],
                             'height_inferred':True,'approaches':[g['id']for n in s['nodes']for g in endpoints[n]if g['kind']=='ground']})
-        elif any(values[u]>height_at(terrain,*positions[u])+.05 for _,u in samples[s['id']]):
+        elif any(values[u]>row[1]+.05 for row,(_,u) in zip(original,samples[s['id']])):
             s['kind']='approach';s['bridge_id']=s['id'];s['height_source']='connected graph inferred approach'
             terrain['embankments'].append({k:s[k]for k in ('id','points','width','profile')})
     profiles={s['id']:s['profile']for s in surfaces}

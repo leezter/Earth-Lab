@@ -53,7 +53,10 @@ export function terrainHeight(terrain,x,y){
   const p=projectLine(ramp.points,x,y),half=ramp.width/2;
   const endpoint=Math.min(Math.hypot(x-ramp.points[0][0],y-ramp.points[0][1]),Math.hypot(x-ramp.points.at(-1)[0],y-ramp.points.at(-1)[1]));
   if(p.distance>=half+8||((p.station<=1e-7||p.station>=ramp.profile.at(-1)[0]-1e-7)&&endpoint>half))continue;
-  const blend=Math.max(0,Math.min(1,(half+8-p.distance)/8));base+=(profileAt(ramp,x,y).z-base)*blend;
+  const shoulder=ramp.source_ids?.length?6:8;
+  const blend=Math.max(0,Math.min(1,(half+shoulder-p.distance)/shoulder));
+  const reference=best&&ramp.source_ids?.includes(best.road.id)?profileAt(best.road,x,y).z:base;
+  base+=(profileAt(ramp,x,y).z-reference)*blend;
  }
  return base;
 }
