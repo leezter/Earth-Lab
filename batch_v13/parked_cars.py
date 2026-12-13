@@ -99,7 +99,7 @@ def attach(scene, osm=None):
                  'reserved':shape(scene.get('reserved_lanes', []))})
             records = report['records']
     catalog = json.loads((ROOT/'web/parked-assets/manifest.json').read_text())['vehicles']
-    blocked = unary_union([shape(scene.get(k, [])) for k in
+    blocked = unary_union([shape([p for c in scene.get('road_closures',[])for p in c['parts']])]+[shape(scene.get(k, [])) for k in
         ('pavements','water','driveways','tree_pits','boundary_solids','reserved_lanes','refuges','tactile')]+
         [shape(b['parts']) for b in scene['buildings']]+
         [shape(s['parts']).buffer(.5) for s in scene['surface_network']['surfaces'] if s['kind'] in {'approach','deck'}]+

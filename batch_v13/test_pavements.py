@@ -91,5 +91,15 @@ class PavementTests(unittest.TestCase):
         self.assertEqual(set(surfaces), {'paving_blocks'})
 
 
+class SharedInferenceTests(unittest.TestCase):
+    def test_same_road_does_not_change_with_cell_density(self):
+        raw={'roads':[{'id':'road','class':'residential','width':8,'parts':[[[[0,0],[100,0]]]]}]}
+        results=[]
+        for density in (0,.9):
+            results.append(compile_pavements(raw,lambda p:p,box(0,-4,100,4),Polygon(),
+                {'building_share':density,'regional_guess':'british'},{'elements':[]},[])[1])
+        self.assertGreater(results[0].area,0)
+        self.assertLess(results[0].symmetric_difference(results[1]).area,1e-8)
+
 if __name__ == '__main__':
     unittest.main()

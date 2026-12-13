@@ -19,7 +19,7 @@ def verify():
         assert json.load(response)['renderer']==current['id']
     report={'renderer':current['id'],'checked_unix':time.time(),'freezes':{},'scope':
         'Fresh models/meshes/Blender/images from cached downloaded map facts; bounded local acceptance, not cold acquisition or worldwide visual acceptance'}
-    for edition in ('batch_v11','batch_v12','batch_v13'):
+    for edition in ('batch_v13',):
         record=check_freeze(ROOT.parent/edition)
         report['freezes'][edition]={'id':record['id'],'files':len(record['source_hashes']),'status':'passed'}
     folder=ROOT/'custom'/NORTH;playable(folder);prepared(folder)

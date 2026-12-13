@@ -58,7 +58,7 @@ def roof_surface(poly, points, height):
     # triangulation at the footprint, then constrain every clipped piece;
     # discarding crossing triangles loses whole roof wedges and courtyard edges.
     def fitted():
-        for triangle in triangulate(MultiPoint(points)):
+        for triangle in triangulate(set_precision(MultiPoint(points),1e-9)):
             # Shared clipped edges can differ at machine precision, confusing
             # subsequent triangulation/union. Retain the footprint on a 1 nm
             # grid, well inside the unchanged independent coverage tolerance.

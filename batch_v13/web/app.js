@@ -7,6 +7,7 @@ import {ElevationSystem,profileAt,projectLine,vehicleHeights} from './elevation.
 import {installCollision,obstacleInterval,verticalOverlap} from './bridge-collision.js';
 import {ParkedCars} from './parked-cars.js';
 import {WorldStream} from './streaming.js';
+import {closureSummary} from './closures.js';
 import './rv/physics.js';
 
 const $=id=>document.getElementById(id),P=window.RacerPhysics,C=$('world'),ctx=C.getContext('2d'),U=30;
@@ -53,6 +54,7 @@ function activateNeighbour(entry,ox,oy){
 const route=document.createElement('select');route.id='start-route';route.setAttribute('aria-label','Start on bridge or road below');route.hidden=true;
 $('vehicle').after(route);
 function routeOptions(){
+ let notice=$('road-closures-status');if(!notice){notice=document.createElement('p');notice.id='road-closures-status';notice.setAttribute('aria-live','polite');$('status').after(notice);}notice.textContent=closureSummary(scene);notice.hidden=!notice.textContent;
  route.replaceChildren();const seen=new Set();
  for(const record of scene.bridge_report.records){
   for(const [id,label]of [[record.id,'Bridge'],...(record.crossings||[]).map(c=>[c.surface_id,'Road below'])]){
@@ -174,7 +176,7 @@ function render(now){
   const input={throttle:keys.has('KeyW')||keys.has('ArrowUp')?1:0,brake:keys.has('KeyS')||keys.has('ArrowDown')||keys.has('Space')?1:0,
    steer:(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)};
   elevation.sample(car,U);sample();P.planckBeginStep(1/75,[car]);P.updateCar(car,input,surface,1/75);elevation.applyGrade(car,U);P.planckStep();
-  if(!elevation.afterStep(car,previous,U)){previous={...car.safePose};status('Unsupported edge â€” returned to the last safe position on this level.');}
+  if(!elevation.afterStep(car,previous,U)){previous={...car.safePose};status(elevation.lastClosure?'Road closed: '+elevation.lastClosure.reason:'Unsupported edge — returned to the last safe position on this level.');}
   acc-=1/60;
  }
  if(steps>=4)acc=0;
@@ -210,6 +212,7 @@ function render(now){
  const view={x0:cx-innerWidth/zoom/2,x1:cx+innerWidth/zoom/2,y0:cy-innerHeight/zoom/2,y1:cy+innerHeight/zoom/2};
  if(car)district?.requestView(view,car);district?.draw(ctx);if(car)stream.draw(ctx,'draw',car,view);parked?.draw(ctx);if($('signals').checked)signals?.draw(ctx);
  if(pose){district.drawDecks(ctx,car,false);stream.draw(ctx,'drawDecks',car,false);drawCar(pose);district.drawRails(ctx,car);stream.draw(ctx,'drawRails',car);district.drawDecks(ctx,car,true);stream.draw(ctx,'drawDecks',car,true);}
+ district?.drawClosures(ctx);if(car)stream.draw(ctx,'drawClosures',car);
  frames++;
  if(now-clock>500){
   fps=frames*1000/(now-clock);frames=0;clock=now;

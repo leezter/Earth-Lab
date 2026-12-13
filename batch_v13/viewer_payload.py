@@ -1,7 +1,8 @@
 """Send runtime inputs, retaining complete generation/provenance evidence on disk."""
 FIELDS={'origin','version','extent','context','buildings','roads','terrain',
         'surface_network','bridge_report','spawn','bake','renderer_freeze','world_cell',
-        'parked_cars','boundary_solids','traffic_hardware','notes','site_surfaces','site_report'}
+        'surfaces','path_surfaces','pavements','green','gardens','water','landcover',
+        'parked_cars','boundary_solids','traffic_hardware','notes','site_surfaces','site_report','road_closures'}
 
 
 def compact(data):

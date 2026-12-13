@@ -1,196 +1,191 @@
 # Continuous generation while driving
 
-Independent prototype on port **47855**. V11 (47853) and V12 (47854) retain their
-frozen renderers and output. V13 keeps 384 m cells, 36 detailed tile cores of
-2048 square, 32 pixels/metre, 48 Cycles samples and full transparent bridge passes.
+The maintained Earth Lab game runs on **port 47855**, with renderer identity
+**streaming-v13.17**. Root `launch.py`/`stop.py` are the normal entry points;
+the same scripts here remain available. Setup, controls and quick checks are in
+the [root README](../README.md). Earlier games and duplicate source snapshots
+are retained through Git history rather than parallel working trees.
 
-Playable source geometry is accepted and hashed before detailed mesh preparation.
-The browser can connect a map preview while a separate bounded mesh worker builds
-and independently validates the detailed meshes. Only accepted complete ground /
+## Streaming-first changes (V13.16 / V13.17)
+
+V13.17 adds independent temporary files for concurrent atomic state writes.
+Repeated seam checks no longer race on one shared temporary filename.
+
+New areas prepare playable geometry without automatically scheduling Blender.
+Runtime scenery includes road materials, pavement, spatial land-cover colours,
+footprints, inferred building shadows and material grain. Each region caches one
+1536-square runtime canvas (9 MiB RGBA, at most six regions / 54 MiB, excluding
+browser copies); disposal releases it. Baked scenery upgrades are optional in
+the driving menu; Retry scenery also explicitly requests detailed tiles.
+
+Pavement fallback presence now follows road class rather than a cell-wide
+building-density threshold. Mapped presence, absence, widths and surfaces still
+win; inferred pavement remains inferred. Spatial land-cover masks supply mapped
+variation over one common unclassified substrate, avoiding dominant-class seams.
+Boundary validation remains strict. These changes do not guarantee that all
+other source/topology discrepancies have disappeared.
+
+Lookahead spans three to six cells according to speed (90-second prediction),
+with a lateral candidate while turning. Queued preparations outside the current
+corridor, including other locations, have lower priority. Saturated preparation
+queues are retryable. Active source work is still indivisible; one source worker
+can still lag fast driving. Runtime rendering is Canvas, not a new 3D engine. The root stop command also
+terminates the verified launcher process tree after HTTP shutdown, preventing
+retired queues from continuing to render in the background.
+
+## Runtime and readiness
+
+V13.14 uses explicit partial road coverage. Unsupported road levels, underground
+routes and existing access/building-passage exclusions are retained as source-
+attributed closures, with conservative inferred footprints. Known unsolved
+structure constraints close the affected connected structure pieces and their
+incident approaches, while the solver retries the remaining supported network.
+Unexpected exceptions, source failures and independent geometry/height acceptance
+are not bypassed. No replacement height or flat bridge is invented.
+
+Closed corridors are removed from drivable material/support ownership. Runtime
+collision edges and swept footprint checks block them at every driving level.
+Red/yellow hatching remains visible over previews and completed imagery; the
+menu gives local counts and reasons, and the picker discloses partial coverage.
+These markings indicate unavailable routes, not surveyed physical barriers.
+The same closure masks participate in seam acceptance, and moving-car identity
+is retained through recovery/handoffs. Source tags and versions remain in
+`road_closures[].source` and the immutable input evidence.
+
+This does not implement tunnel interiors or full interchange support. A location
+can still fail for unavailable/corrupt facts, unrelated validation errors or lack
+of any safe spawn. No navigation/pathfinding system is added. Generate a fresh
+area to use closure masks; accepted earlier caches retain their original identity.
+
+The reported Berlin location completed as `region-551822affcf47ab8`, with 36
+independently accepted ground packages and one transparent bridge pass. The
+reported OSM way 1375681154 remains in closure evidence with its original tags,
+version and geometry. Browser checks covered ordinary driving with the same
+body, closure support/collision rejection, preview and completed-image hatching,
+warnings and reload. A translated-mask seam check accepts matching exclusions
+and rejects mismatched ones. Results are in
+`custom/closure-output-verification-v13.14.json` and
+`custom/closure-browser-verification.json`. Models, meshes, Blender scene and
+images were fresh builds using cached downloaded facts; this is not cold-network
+or worldwide acceptance.
+
+V13.13 fixes rejection of the reported Brooklyn location (40.691052,
+-73.986525) by irrelevant outer-context features. An unmatched elevated
+baseline road outside the mesh plus vegetation halo is omitted with provenance,
+never flattened. Its width is included in the reach test; crossings and roads
+reaching the output halo still require matched OSM evidence. Material coverage
+is required over the full ground/vegetation output halo, while unused outer
+planning context is not treated as rendered pavement. Coverage tolerances are
+unchanged. Roof sample points now share the existing 1 nm precision model before
+Delaunay triangulation as well as after clipping, avoiding a reproduced GEOS
+vertex-location failure. These were pre-existing data/geometry failures, not
+dependencies on the removed editions. Failed jobs remain preserved.
+
+The reported coordinates completed as `region-7246f215967673dd`: all 36 ground
+packages were independently checked (no transparent passes declared in this
+crop). Fresh models/meshes/Blender/images used cached downloaded map facts.
+Driving, pause and full-detail reload passed in a fresh browser. Records are
+`custom/outer-context-verification.json` and `custom/brooklyn-browser.json`.
+
+Each 384 m region has 36 detailed 64 m tile cores, 2048 square at 32 pixels/metre,
+48 Cycles samples and two-pixel sampling gutters (2052-square stored textures).
+Transparent bridge/overhead passes accompany each ground tile where required.
+
+Playable source geometry is independently accepted and hashed before detailed
+meshing. The browser can connect this labelled map preview while a separate
+bounded worker builds and validates meshes. Only complete accepted ground /
 bridge / overhead packages enter the detail manifest. A mesh or image failure
-retains the already accepted playable geometry and existing car.
+retains accepted playable geometry and the existing car. Corrupt preparations
+fail explicitly; a damaged image package can be retried under its original
+current identity without silently accepting changed inputs.
 
-A shared renderer reconsiders every region after at most two complete tile
-packages, remaining resident when it still has the most urgent work. It yields
-at a package boundary when another region needs the GPU. Camera demand expires after eight seconds and refreshes
-while visible. Visible tiles and predicted entry tiles outrank offscreen completion; old camera positions
-do not keep permanent priority. A running tile and all of its transparent passes
-finish atomically before yielding. Saved Blender scenes avoid rebuilding scenery
-when a cell returns to the renderer. Initial scene construction still takes time.
+One preparation worker, one mesh worker and one GPU worker bound concurrency.
+The dispatcher reconsiders regions after at most two complete tile packages,
+keeping a useful Blender scene resident while it has the most urgent work.
+Camera demand expires after eight seconds and refreshes while visible. Visible
+and predicted-entry tiles outrank offscreen completion. A running package and
+all its transparent passes finish atomically before yielding. Initial Blender
+scene construction is indivisible and may still delay newly urgent work.
 
-The driving client prepares up to three cells along the driving corridor, tracks
-concurrent preparation independently from rendering, and validates all available
-cardinal seams before exposing a new area. Direction changes reprioritise queued
-preparation. Six region metadata sets and a 384 MiB decoded tile-package cache
-bound the window. This budget excludes sprites, geometry, transient buffers,
-canvas/GPU copies, the Python workers and Blender.
+The client prepares up to three cells along the driving corridor, reprioritises
+queued preparation after direction changes and validates all available cardinal
+seams before exposing an area. Six region metadata sets and a 384 MiB decoded
+tile-package LRU bound the window. That budget excludes sprites, geometry,
+transient buffers, canvas/GPU copies, Python workers and Blender. Generation can
+lag driving and unvalidated boundaries stay closed. Fixed local frames do not
+establish worldwide/datum acceptance.
 
-Geometry acceleration caches unchanged exclusion buffers, uses spatial indexes
-for bridge/width matching and memoises deterministic plant candidates. It retains
-mapped evidence, inferred fallbacks, conservative unsupported-layout rejections,
-spatial checks and final mesh/plane acceptance. Underground roads remain explicit
-surface-only omissions. A preview is labelled as a map preview, not final imagery.
+Source/network failures retain diagnostics and are retryable rather than empty
+successful maps. Temporary surrounding-source failures get three automatic
+retries with backoff. Permanent geometry failures remain closed with a reason
+and manual retry. Search has a 15-second browser deadline and supports stale-query
+cancellation. `network_runtime.py` clears an inaccessible optional `SSLKEYLOGFILE`
+pipe only in Earth Lab processes; TLS validation stays on.
 
-Continuous background processing does not guarantee that detailed images or even
-new playable cells keep up at every driving speed and location. Unvalidated
-boundaries stay closed. The fixed local frame is not worldwide/datum acceptance.
-No traffic, live lighting, tunnel interiors or new vehicle dynamics are added.
+## Verification and evidence
 
-Use the established Earth Python, installed adapters and existing portable Blender:
+The Python suite has 203 tests, plus ten JavaScript checks in the root README.
+Tests use retained real geometry regressions and authored fixtures. `testdata/`
+is regression input, not another playable edition.
+
+Integration scripts use accepted local jobs under ignored `custom/` and the
+existing Playwright/desktop Edge installation. Set `PLAYWRIGHT_MODULE` to the
+installed module directory if Node cannot resolve it; `EDGE_EXECUTABLE` can
+override the browser path. No second dependency stack is installed.
 
 ```powershell
-& $earthPython batch_v13/launch.py
-& $earthPython -m unittest discover -s batch_v13 -p 'test_*.py'
-& $earthPython batch_v13/stop.py
+node batch_v13/verify_browser.cjs
+node batch_v13/verify_search_fix.cjs
+node batch_v13/verify_stream_recovery.cjs
+node batch_v13/verify_corrected_edge.cjs
+node batch_v13/verify_north_bridge.cjs
+node batch_v13/verify_full_north_scene.cjs
+& $earthPython batch_v13/verify_reported_issues.py
 ```
 
-Custom attempts, phase logs, certificates and output stay under ignored `custom/`.
-Source snapshots and explicit renderer identities remain separate. Retained-input
-replays and cached source reads are not cold-acquisition benchmarks. Licences and
-source inference limits remain as documented in [v12](../batch_v12/README.md).
+`verify_browser.cjs [region-id]` checks assets, driving, pause/resume, recovery,
+vehicle/scene switching, a controlled data failure/retry and reload. It suppresses
+new surrounding generation. Mapped scripts target current North Bridge region
+`region-42456827fbabf68e` and Berlin pair `region-69552d4b7510103c` /
+`region-6d48ff82da32ffc1`; caches are local, not bundled samples. Adapt IDs and
+initial placement for new jobs. North Bridge's full-output script may request
+missing packages. `verify_reported_issues.py` rechecks stored certificates, all
+North Bridge packages and the seam, then collects separately executed browser
+reports; it does not rerun those browser checks. Fresh cleanup results go to
+`custom/cleanup-verification.json`; cleanup does not rewrite historical
+`verification.json`.
 
-## Development evidence, 4 November 2026
+Recorded v13.10 acceptance on 4 November 2026: North Bridge had all 36 packages
+and 27 transparent passes, normal-key driving on its supporting surface,
+full-detail display and reload. Both Berlin seam cells passed playable and mesh
+acceptance. Road-edge difference was 0.000773 mÂ² and pavement difference was
+0.000474 mÂ², with matching vegetation and unchanged thresholds. A keyboard
+crossing after explicit initial clear-ground placement retained the same body
+without recovery. These used cached downloaded map facts and new models,
+meshes, Blender scenes and images. This is bounded local acceptance, not
+all-route or surveyed accuracy. Original records remain in `verification.json`
+and local `custom/reported-issues-v13.10.json`.
 
-The retained-input kernel comparison used actual San Francisco map inputs:
-furniture 3.95 -> 0.16 s, access features 0.38 -> 0.14 s, bridge matching
-2.08 -> 0.015 s. Records and geometry were compared for equivalence. A separate
-profile of the larger SF source assembly fell from 206.85 to 56.97 s, but both
-attempts rejected the same ambiguous bridge approach (way 28843606). Those
-failed diagnostics establish neither successful generation nor geographic
-acceptance of the larger SF crop, and their acquisition cache states differ.
+Earlier synthetic streaming checks established corridor requests and handoffs.
+Earlier mapped runs also exposed timeouts behind offscreen scene construction;
+those failures remain failures. Corrections, recovery, source licences and
+inference limits are in [development notes](../docs/development.md). No traffic,
+live lighting, tunnel interiors or full 3D suspension are implied.
 
-The fresh v13.1 real Berlin preparation reached independently accepted playable
-geometry in 159.22 s, compared with the retained v12.2 total preparation of
-450.49 s. Source reads reused downloaded caches; this is not a cold-network
-comparison. The new acceptance point deliberately precedes detailed mesh
-construction. Detailed geometry and full imagery have separate timing records.
+Streaming-first verification: V13.16 completed six fresh mapped preparations
+(four Bradford and two Berlin), four strict seams, two consecutive Bradford
+physical handoffs and one Berlin handoff using controlled near-boundary starts.
+Car bodies were retained, recoveries and runtime image requests were zero.
+All 36 Bradford baked packages were independently checked (no elevated passes
+in this crop); optional upgrade and reload passed. Model/mesh/images were fresh
+using cached source facts. Timing was affected by overlapping retired workers;
+these are not cold-network throughput or uninterrupted exploration benchmarks.
+V13.17 is a persistence-race correction over that geometry/rendering behavior.
+Reports: custom/streaming-v16-{seams,browser,packages,optional-bake}.json.
 
-The mixed-workload v13.1 driving experiment retained the car and map handoffs but
-exposed a long wait behind offscreen Blender construction. Its failed detail-
-latency assertion remains in `custom/automatic-streaming-v13.1-contention.json`.
-V13.2 adds predicted-entry demand, waits for urgent mesh work before starting an
-offscreen scene and keeps a useful Blender scene resident between priority
-checks. This is a measured correction, not a relabelled successful v13.1 test.
-
-`reuse_preparation.py` supports an explicit scheduler-only preparation upgrade.
-It refuses changes to geometry, materials, physics or validation inputs, checks
-the retained certificates and Blender hash, and repeats full mesh acceptance
-under a new content identity. It copies no accepted images. Such runs are clearly
-marked as retained preparation / Blender-scene reuse, never fresh acquisition,
-mesh construction or scene construction. Earlier source, output and failures
-remain intact. The v13.2 Berlin demonstration uses this v13.1 preparation reuse;
-its new image packages are rendered and accepted by the current dispatcher.
-
-The current identity is **streaming-v13.10**. A real mapped Berlin seam exposed
-floating-point projection differences at approach-embankment endpoints. Python
-and browser sampling now use the same 0.1 micrometre endpoint tolerance rather
-than exact equality. The height, grade and geometry acceptance thresholds are
-unchanged. Across the first Berlin edge, the resulting maximum ground step is
-0.096 mm and grade difference is 0.00001675. Three consecutive edges across four
-real cells pass geometry, terrain, material and vegetation checks; this is edge
-acceptance, not driving acceptance of every road or bridge route.
-
-`rebuild_support.py` explicitly rebuilds supporting terrain/network geometry
-from retained map/DEM facts. It retains compatible XY tessellations and repeats
-full geometry acceptance. Compatible cached Blender objects are reprojected
-under a bound old/new terrain model before any new rendering; the maximum
-numeric error is recorded separately from the intended height change. Accepted
-images are never copied. The Berlin demonstration uses these retained inputs
-and scene objects, so its timings are not cold acquisition or scene construction.
-The v13.5 helper also checks the actual clipped building scope rather than
-requiring roof meshes for unrendered buildings in the wider source context.
-
-The fresh synthetic v13.4 browser test automatically requested five surrounding
-cells and completed two handoffs in 120.24 s, retaining the same physics body,
-with zero recoveries or edge waits. Frontier imagery appeared before the first
-region finished (5/36 packages then). Six region metadata sets were retained;
-peak decoded tile imagery was 252,642,240 bytes. These are synthetic driving
-results, separate from the mapped Berlin checks. V13.5 changes the replay helper;
-the cold generation and browser source match v13.4.
-
-A subsequent mapped test crossed into the neighbouring Berlin cell using normal
-keyboard input after an explicit initial placement on a collision-clear ground
-corridor. The car rolled back while braking, so that run demonstrates a round
-trip, not neighbour-detail latency. A stricter paused-on-arrival test exceeded
-120 s waiting behind an already running offscreen Blender scene construction.
-Both records remain in `custom/`. Scene construction is still indivisible; once
-an offscreen build has started, a new camera request cannot immediately preempt
-it. The two-package yield policy applies after that construction completes.
-That particular fresh Blender construction took 368.32 s; after one complete
-package it yielded to the active neighbouring cell. A longer v13.5 test then
-confirmed actual neighbour imagery, pause/resume and preservation of the car
-without recovery. It does not turn the earlier timeout into a latency pass.
-
-V13.6 fixes an additional browser handoff issue: the initial cell has no incoming
-seam record, so checking that record alone hid its scenery and excluded it from
-camera bounds after departure. Visibility now follows the validated connections
-among loaded cells, excluding disconnected remnants after eviction. A browser
-test crosses the actual mapped edge and returns using ordinary keys, checks both
-camera bounds and that the starting cell is drawn after departure, and retains
-the same car body without recovery. This test uses retained accepted preparation
-and Blender scenes with newly rendered image packages; prior images remain under
-their original identities. Screenshots are under `custom/mapped-handoff.png`
-and `custom/mapped-round-trip.png`; the final browser report and independent
-output check are `custom/final-mapped-verification.json` and
-`custom/current-acceptance.json`. The 177 Python tests plus the tile-cache,
-terrain-endpoint and reciprocal-handoff JavaScript checks pass.
-
-## Source/search and boundary fixes, 4 November 2026
-
-V13.7 fixes an inherited, inaccessible `SSLKEYLOGFILE` diagnostic pipe that
-prevented Python HTTPS requests before contacting Photon/OSM. Earth Lab clears
-this optional setting only in its own server/worker processes; certificate and
-hostname validation remain enabled. Source failures retain diagnostics, are
-reported as retryable failures, and never become an empty successful map.
-Search returns bounded JSON failures, permits editing/cancelling stale queries,
-and has a 15-second browser deadline. Temporary surrounding-source failures get
-three automatic retries with backoff. Permanent geometry failures remain closed
-with an explicit reason and manual retry control. Accepted cells keep playing.
-
-North Bridge at 53.726298, -1.859909 passed fresh source/geometry preparation in
-63.06 s using downloaded caches, fresh meshing in 65.92 s, and a fresh Blender
-construction in 12.16 s under v13.7. All 36 packages and 27 transparent passes
-were independently rechecked. A keyboard driving test retained the body and
-North Bridge supporting surface with no recovery. This is bounded local
-acceptance with inferred bridge profiles, not surveyed accuracy or acceptance
-of all routes through the wider interchange.
-
-The real Berlin extension at cell (0, -3) then exposed a separate seam failure:
-survey coordinates used each cell's latitude scale while OSM used the fixed
-world scale. V13.9 applies that same fixed scale to survey geometry. A mapped
-polygon regression reproduces a 0.314 m2 mismatch before correction and checks
-shared-edge identity afterwards. Existing acceptance tolerances are unchanged;
-cached cells compiled with the old projection must be generated afresh together.
-
-The extension also exposed near-coincident clipped roof edges that confused
-triangulation/union and failed independent coverage by 0.763 m2. V13.9 stabilises
-those edges on a 1 nm grid while retaining the original coverage test and roof
-height function. The real-footprint regression passes. The unsuccessful v13.8
-experimental snapshot is preserved; it was not used for accepted generation.
-Current checks include 182 Python tests and JavaScript checks for retries,
-permanent boundary rejection, reciprocal handoffs, image-cache bounds and
-terrain endpoints. v13.7 evidence remains separately identified in `custom/`.
-
-V13.10 additionally nodes the road material boundaries together on the same
-millimetre grid before assigning ownership. Sequential differences followed by
-independent export rounding could reintroduce overlaps and reject otherwise
-playable extensions. Material priority and the original spatial validation
-thresholds are retained. The new regression checks actual retained road geometry
-after export; it eliminates its 0.055 m2 material overlap. The full Python suite
-now contains 183 tests. Earlier successful North Bridge generations, failed
-Berlin attempts and the unsuccessful v13.8 experiment remain separately stored.
-
-The final v13.10 North Bridge build has all 36 accepted packages and 27 declared
-transparent passes; the actual North Bridge route, full-detail display and reload
-were checked in the browser. Its models, meshes, Blender scene and images were
-new builds from cached downloaded map facts. Both rebuilt Berlin cells passed
-playable and detailed-mesh acceptance. Their shared-edge road difference fell
-from 0.30199 to 0.000773 m2 and pavement difference from 0.40788 to 0.000474 m2,
-with matching vegetation and unchanged acceptance limits. An ordinary keyboard
-crossing from an explicit initial clear ground position retained the same moving
-body with zero recovery; this is not acceptance of every road route. Search
-typing, live North Bridge results, timeout/cancellation/retry, and a controlled
-temporary source failure followed by automatic mapped-cell recovery were checked.
-Records are in `custom/reported-issues-v13.10.json` and `verification.json`.
-Preparation and rendering can still lag driving; the finite cache is a moving
-window, not a fixed end of the map.
+Final V13.17 checks: 203 Python tests, frozen/dependency checks and twelve
+concurrent HTTP seam requests passed. The three controlled handoffs passed
+again using the retained V13.16 mapped inputs with the V13.17 server/viewer.
+A fresh V13.17 Bradford preparation completed in 34.3 seconds from cached facts;
+no detailed mesh or image work was requested for it. Source latency and abrupt
+turns can still outrun preparation; larger-scale continuous acceptance is pending.

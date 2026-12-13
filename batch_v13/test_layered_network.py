@@ -106,7 +106,7 @@ class LayeredNetworkTests(unittest.TestCase):
         from shapely.geometry import box
         d=scene('overpass');s=d['scene'];network=copy.deepcopy(s['surface_network']);terrain=copy.deepcopy(s['terrain'])
         building=box(-1,-7,1,7);s['buildings']=[{'parts':export(building),'height':12}]
-        with patch('bridge_system.terrain_sources.read',return_value=terrain),patch('bridge_system.compile_network',return_value=network):
+        with patch('bridge_system.terrain_sources.read',return_value=terrain),patch('road_closures.supported_network',return_value=(network,[])):
             enrich(d,{},lambda p:p)
         deck=next(g for g in s['surface_network']['surfaces']if g['kind']=='deck')
         self.assertLess(source_shape(deck['parts']).intersection(building).area,.001)

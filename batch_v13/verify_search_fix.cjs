@@ -1,12 +1,12 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
-const {chromium}=require('C:/Users/leezt/AppData/Local/npm-cache/_npx/420ff84f11983ee5/node_modules/playwright');
+const {chromium,executablePath}=require('../tools/browser.cjs');
 (async()=>{
- const browser=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true});
- const report={renderer:'streaming-v13.10',scope:'Live Photon search plus controlled timeout/outage; retained v13.6 driving scene',errors:[]};
+ const browser=await chromium.launch({executablePath,headless:true});
+ const report={renderer:'streaming-v13.10',scope:'Live Photon search plus controlled timeout/outage; retained current North Bridge scene',errors:[]};
  try{
   const p=await browser.newPage({viewport:{width:1440,height:1000}});p.on('pageerror',e=>report.errors.push(e.message));
   await p.route('**/api/world/generate',r=>r.fulfill({json:{status:'failed',error:'Background preparation disabled in search check',retryable:false}}));
-  await p.goto('http://127.0.0.1:47855/?site=region-e70fbdb8ff5a51bc');await p.waitForFunction(()=>window.earthLab?.car&&!earthLab.state.loading);
+  await p.goto('http://127.0.0.1:47855/?site=region-42456827fbabf68e');await p.waitForFunction(()=>window.earthLab?.car&&!earthLab.state.loading);
   const q=p.locator('#query');await q.fill('');await q.pressSequentially('North Bridge Halifax West Yorkshire',{delay:8});report.keyboardTyping='passed';await q.press('Enter');await p.waitForFunction(()=>document.querySelectorAll('#results button').length>0);
   report.results=await p.locator('#results').innerText();assert.match(report.results,/North Bridge/);assert.equal(await q.inputValue(),'North Bridge Halifax West Yorkshire');
   await p.screenshot({path:'batch_v13/custom/search-fixed-v13.10.png'});

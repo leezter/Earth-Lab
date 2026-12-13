@@ -1,148 +1,76 @@
 # Working in Earth Lab
 
-## Purpose and current edition
+Read `README.md`, `batch_v13/README.md` and `docs/development.md` before changing
+behavior. `batch_v13/` is the only maintained game, on localhost port 47855.
+Root `launch.py` and `stop.py` delegate to it. Older editions are recoverable
+from Git; do not recreate them as parallel maintained games.
 
-Earth Lab turns map data into bounded, top-down driving scenes using a copied
-RacingVibes vehicle/gearbox/Planck physics snapshot. Blender renders the environment
-offline; the browser drives a dynamic car over baked tiles. This is a desktop
-visual-generation prototype, not a complete world simulator.
+## Boundaries and reproducibility
 
-Read `README.md` and the relevant edition's README before changing behavior.
-`batch_v13/` is the continuous-generation prototype (localhost port 47855); read
-its README. Playable, detailed-mesh and tile-package acceptance are separate.
-Its expiring camera/frontier requests prioritise one GPU worker across cells;
-preparation and detailed meshing each have one bounded worker.
-`batch_v12/` is the shared-preparation/incremental-tile prototype (localhost port 47854);
-read its README. Its validated geometry preview and individually accepted detailed
-tile packages have separate readiness states; a preparation or first tile is not
-a completed 36-tile render.
-`batch_v11/` is the performance/connected-area prototype (localhost port 47853);
-read its README for timing policies, fixed local frames and seam acceptance.
-`batch_v10/` is the current bridges/terrain edition (localhost port 47852); read its README.
-`batch_v9/` preserves the street-details edition (localhost port 47851).
-`batch_v8/` preserves the road-geometry/parking edition (localhost port 47850).
-`batch_v7/` preserves the road-markings/signals edition (localhost port 47849).
-`batch_v6/` preserves the sites/boundaries edition (localhost port 47848).
-`batch_v5/` preserves the pavement edition (localhost port 47847).
-`batch_v4/` preserves the road-material edition (localhost port 47846).
-`batch_v3/` preserves the roof edition (47845), `batch_v2/` the land-cover/canopy
-edition (47844), `batch/` the original six-location trial (47843), and `study/`
-the fixed Blender street study (47842). The root Canvas district uses 47841.
+- Inspect Git status and diffs first; preserve existing user work.
+- `batch_v13/freeze.json` binds renderer, viewer, isolated driving runtime,
+  shared adapter and material manifest. Never refactor or format frozen files
+  as cleanup, or refresh hashes in place. Behavior changes require an explicit
+  new `streaming-v13.N` identity with `freeze_renderer.py --id ...` and separate
+  cache/output identity. Preserve prior inputs in Git before replacement.
+- Historical `development-*` snapshots are recoverable as described in
+  `docs/development.md`. Do not commit duplicate historical trees routinely.
+  Keep an exact snapshot locally when a retained-input replay requires it.
+- Generated jobs, provenance, logs, certificates and tiles belong under ignored
+  `batch_v13/custom/`. Never overwrite failed evidence to imply success, copy
+  accepted images between identities, or treat a submission as completion.
+- Keep shared `assets/materials/`, editable
+  `assets/materials/reference/road-materials.blend`, `web/rv/` dependencies and
+  `racingvibes-source-snapshot.json`. Preserve licences and attribution.
+- Do not bulk-delete caches, renders, tools or local evidence. Do not commit
+  server tokens, environments, downloaded Blender binaries or numbered Blender
+  backups. The completed edition cleanup intentionally superseded the old
+  requirement to retain every edition in the active checkout.
+- `earth_backend.py` uses installed Earth adapters and the shared downloaded
+  cache. Do not modify that installation, start BeamNG, or change the separate
+  RacingVibes repository as incidental cleanup.
 
-## Code and data boundaries
+## Implementation and acceptance
 
-- Python servers expose local APIs and serve browser assets. Edition-specific
-  `web/` directories contain the viewer and location picker; `web/rv/` holds the
-  shared copied vehicle runtime and assets.
-- `custom_places.py` manages persistent jobs, caching and serial generation.
-  `custom_worker.py` finds a road, fetches data, prepares geometry, runs Blender,
-  optimises tiles and checks their hashes. Keep the current scene playable while
-  a new job runs; submission is not completion.
-- `scene_builder.py`, `landcover.py`, `prepare.py`, `bake.py` and `tiles.py`
-  implement generation. Current roof and road modules select appearance from
-  mapped attributes with explicit inferred fallbacks.
-- `earth_backend.py` bridges to installed Earth adapters under
-  `%LOCALAPPDATA%/Programs/BeamNG.Earth.Landmark.Exploration/server` and reuses
-  `%LOCALAPPDATA%/beamng-earth/cache`. Do not modify that installation, start
-  BeamNG, or change the separate RacingVibes repository as incidental cleanup.
+- The active server is `batch_server.py`; `region_jobs.py` coordinates one
+  preparation worker, one detailed-mesh worker and one GPU worker. Keep the
+  current scene playable while another cell builds or fails.
+- Playable source geometry, detailed meshes and atomic ground/bridge/overhead
+  tile packages have independent acceptance. A preparation or first tile is
+  not completion of all 36 packages. Keep content hashes and rejection gates.
+- Cells use a fixed local frame. Connect only after full-edge geometry, height,
+  grade, material and vegetation checks. Keep the same moving physics body
+  through handoffs; do not rebuild its world to switch scenery.
+- Maintain shared canonical ground planes, reciprocal surface connections,
+  clearance/profile acceptance, height-aware collision and separate deck/ground
+  support. OSM layer numbers are never heights in metres.
+- Retain mapped evidence and label inferred roofs, widths, plants, wear, bridge
+  profiles and regional defaults. Do not invent markings from absent data.
+- The six-region metadata window and 384 MiB decoded tile cache are distinct
+  from total application/GPU memory. Camera/frontier demand expires; an already
+  running Blender scene construction is not immediately preemptible.
 
-## Preserve reproducibility
+## Run and check
 
-- Inspect `git status` and diffs first. Preserve existing user work.
-- Check an edition's `freeze.json` before editing renderer code. Files listed in
-  `source_hashes` are frozen inputs, including material manifests. Do not format,
-  deduplicate or refactor them as routine cleanup: even whitespace changes break
-  their hashes. Rendering changes need an explicit new renderer version and
-  separate output/cache identity; do not silently refresh hashes to pass checks.
-- Preserve earlier editions and development snapshots such as
-  `initial-material-study/`, `photographic-material-study/` and
-  `junction-material-study/`; their duplication is intentional historical evidence.
-- Custom jobs belong in each edition's ignored `custom/` directory. Do not mix
-  them into the frozen six-site reports or rewrite saved evidence to imply that
-  a new check passed. Keep provenance, logs, tile manifests and playable tiles.
-- Avoid bulk deletion of caches, renders, material assets or local tools. Retain
-  the editable `road-materials.blend`; new numbered Blender backups are ignored.
-  Do not delete existing tracked backups without inspecting their purpose.
-  Never commit local server tokens, environments or downloaded Blender binaries.
-
-## Running and checking changes
-
-Run commands from the repository root in PowerShell with the existing Python
-environment. The local road-edition shortcut uses the environment below; plain
-`python` may select another interpreter without Shapely. The installed Earth
-adapter dependencies are required for generation;
-portable Blender is expected at `tools/blender-4.5.14-windows-x64/blender.exe`.
-Do not introduce a new dependency stack merely to work around a missing local setup.
+Run from the repository root in PowerShell with the existing environment:
 
 ```powershell
 $earthPython = "$env:LOCALAPPDATA\Programs\BeamNG.Earth.Berlin.Realism\.venv\Scripts\python.exe"
-& $earthPython batch_v13/launch.py
-& $earthPython batch_v13/stop.py
+& $earthPython launch.py
+& $earthPython tools/check_project.py
 & $earthPython -m unittest discover -s batch_v13 -p 'test_*.py'
-& $earthPython batch_v12/launch.py
-& $earthPython batch_v12/stop.py
-& $earthPython -m unittest discover -s batch_v12 -p 'test_*.py'
-& $earthPython batch_v11/launch.py
-& $earthPython batch_v11/stop.py
-& $earthPython -m unittest discover -s batch_v11 -p 'test_*.py'
-& $earthPython batch_v10/launch.py
-& $earthPython batch_v10/stop.py
-& $earthPython -m unittest discover -s batch_v10 -p 'test_*.py'
-& $earthPython batch_v9/launch.py
-& $earthPython batch_v9/stop.py
-& $earthPython batch_v9/test_streets.py
-& $earthPython batch_v9/test_sites.py
-& $earthPython batch_v9/test_pavements.py
-& $earthPython batch_v9/test_road_types.py
-& $earthPython batch_v3/test_roof_styles.py
+foreach ($check in Get-ChildItem batch_v13/test_*.cjs) {
+    node $check.FullName
+    if ($LASTEXITCODE) { throw "Failed: $($check.Name)" }
+}
+& $earthPython stop.py
 ```
 
-The launch script opens the gallery. Use `/` for driving. Launch/stop scripts are
-edition-specific; closing a browser does not stop its server. Confirm the actual
-HTTP response and rendered page when changing server or viewer behavior.
-
-Choose verification that exercises the change:
-
-- Run the existing road or roof tests when their behavior is relevant. Do not
-  trigger expensive Blender builds for documentation or diagnostic-text edits.
-- Check frozen source hashes after cleanup. `python batch_v4/audit.py` additionally
-  needs retained v3/v4 custom scenes and writes `batch_v4/audit.json`; it is a
-  local evidence tool, not a dependency-free test for a fresh checkout.
-- For generation changes, wait for a terminal job status and verify all nine
-  output tiles. Distinguish first-build time, cached reuse and browser loading.
-- V11 keeps baseline/fast policies explicit, profiles each stage and retains A/B
-  inputs. Replayed inputs do not measure cold acquisition. Connect fixed-grid
-  cells only after full-edge geometry/height/grade/vegetation checks; keep the
-  moving car body through handoffs. Its 512 MiB image-window budget is distinct
-  from per-cell acceptance and total process/GPU memory. Earlier editions remain
-  bounded; local-frame streaming is not worldwide acceptance.
-- V10 also requires every declared transparent bridge pass, shared ground-plane
-  validation, reciprocal surface connections and profile/clearance checks. Keep
-  deck/ground contact separate; OSM layer numbers are never heights in metres.
-  Check upper/lower routes, slopes, barrier filtering and recovery without a
-  moving-car physics-world rebuild. Keep the isolated v10 runtime separate from
-  the shared snapshot used by earlier editions.
-- For viewer changes, check actual driving, pause, recovery, scene switching,
-  cache/reload and failure/retry where affected. Existing browser checks include
-  `verify.cjs`, `study/verify.cjs`, `batch/verify.cjs` and `batch_v2/verify.cjs`;
-  inspect their ports and dependencies before running against another edition.
-- Report checks actually run and their limits. Saved verification JSON is prior
-  evidence, not proof of a newly executed test. Desktop success is not Android
-  acceptance, and build success does not establish real-world visual accuracy.
-
-## Accuracy and scope
-
-Preserve source attribution and material licences. Keep mapped facts distinct
-from inferred roofs, pavement widths, trees, wear and regional defaults. Do not
-invent surveyed markings or street details from absent data. V11 and earlier areas are
-192 m square with nine baked 2048-square ground tiles (about 144 MiB decoded).
-V12 and V13 prepare 384 m regions with 36 such tile cores and two-pixel sampling gutters;
-their 384 MiB decoded tile caches are separate from all other memory.
-V10 adds sparse bridge passes, relative terrain and constrained surface driving;
-its metric bridge profiles and structures are inferred. Earlier editions remain
-flat. V10 supports connected branches and fixed deck crossings with unambiguous mapped
-ordering and feasible inferred profiles. Full 3D suspension/falling, ambiguous or
-infeasible interchanges, tunnels, traffic,
-audio, live lighting and continuous streaming remain outside the implementation.
-Do not claim worldwide visual acceptance from a material sheet, a single reviewed
-location or source/network probes without rendered and driving acceptance.
+Choose checks that exercise the change. Confirm actual HTTP and rendered-page
+behavior for server/viewer changes, including driving, pause, recovery, switching,
+reload and failure/retry where affected. Generation changes require terminal job
+status and independent checks of all 36 ground packages and every declared
+transparent pass. Do not trigger Blender for documentation-only changes.
+Separate fresh acquisition, cached source reads, retained mesh/scene reuse,
+first tile, complete output and browser loading in reports. Saved verification
+JSON is prior evidence. Desktop success is not Android or worldwide acceptance.

@@ -1,9 +1,9 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
-const {chromium}=require('C:/Users/leezt/AppData/Local/npm-cache/_npx/420ff84f11983ee5/node_modules/playwright');
+const {chromium,executablePath}=require('../tools/browser.cjs');
 const url='http://127.0.0.1:47855',id='region-42456827fbabf68e';
 (async()=>{
- const browser=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true});let timer;
- const report={renderer:'streaming-v13.10',scope:'Actual North Bridge region; fresh preparation/mesh/Blender/images, cached downloaded map inputs; bounded driving check with surrounding requests disabled',errors:[]};
+ const browser=await chromium.launch({executablePath,headless:true});let timer;
+ const report={renderer:'streaming-v13.10',scope:'Browser replay of retained current North Bridge output; bounded driving with surroundings disabled; missing image packages may render, no fresh preparation claim',errors:[]};
  try{
   const p=await browser.newPage({viewport:{width:1440,height:1000}});p.on('pageerror',e=>report.errors.push(e.message));
   await p.route('**/api/world/generate',r=>r.fulfill({json:{status:'failed',error:'Surroundings disabled for bounded bridge acceptance',retryable:false}}));

@@ -12,52 +12,13 @@ node_modules/
 /tools/blender*/
 /tools/*.zip
 /assets/materials/**/*.exr
-/study/*.blend*
-/study/baked/*
-!/study/baked/manifest.json
-!/study/baked/tiles/
-/study/*.log
 
-/batch/report.tmp
-/batch/scene-summary.json
-/batch/runs/*/baked/*
-!/batch/runs/*/baked/manifest.json
-!/batch/runs/*/baked/tiles/
+# Generated scenes, attempts, certificates and local verification output.
+/batch_v13/custom/
+/batch_v13/scene-summary.json
 
-/batch_v2/report.tmp
-/batch_v2/scene-summary.json
-/batch_v2/runs/*/baked/*
-!/batch_v2/runs/*/baked/manifest.json
-!/batch_v2/runs/*/baked/tiles/
-/batch_v2/custom/
-/batch_v3/custom/
-/batch_v3/scene-summary.json
-/batch_v4/custom/
-/batch_v4/scene-summary.json
-/batch_v5/custom/
-/batch_v5/scene-summary.json
-/batch_v6/custom/
-/batch_v6/scene-summary.json
-/batch_v7/custom/
-/batch_v7/scene-summary.json
+# Exact local snapshots for explicit input replays; Git retains older sources.
+/batch_v13/development-*/
 
 # Numbered Blender autosave backups; keep authored .blend sources.
 *.blend[0-9]*
-
-/batch_v8/custom/
-/batch_v8/scene-summary.json
-
-/batch_v9/custom/
-/batch_v9/scene-summary.json
-
-/batch_v10/custom/
-/batch_v10/scene-summary.json
-
-/batch_v11/custom/
-/batch_v11/scene-summary.json
-
-/batch_v12/custom/
-/batch_v12/scene-summary.json
-
-/batch_v13/custom/
-/batch_v13/scene-summary.json

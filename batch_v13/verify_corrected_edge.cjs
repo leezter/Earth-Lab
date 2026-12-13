@@ -1,10 +1,10 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
-const {chromium}=require('C:/Users/leezt/AppData/Local/npm-cache/_npx/420ff84f11983ee5/node_modules/playwright');
+const {chromium,executablePath}=require('../tools/browser.cjs');
 (async()=>{
  const url='http://127.0.0.1:47855',first='region-69552d4b7510103c',second='region-6d48ff82da32ffc1',setup=JSON.parse(fs.readFileSync('batch_v13/custom/corrected-edge-setup-v13.10.json'));
  const report={renderer:'streaming-v13.10',scope:setup.scope,errors:[]};
  const next=await(await fetch(url+'/api/job?id='+second)).json();assert(next.geometry_ready);
- const browser=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true});
+ const browser=await chromium.launch({executablePath,headless:true});
  try{
   const p=await browser.newPage({viewport:{width:1440,height:1000}});p.on('pageerror',e=>report.errors.push(e.message));
   await p.route('**/api/world/generate',r=>{const cell=r.request().postDataJSON();return r.fulfill({json:cell.x===0&&cell.y===-3?next:{status:'failed',error:'Outside bounded corrected-edge check',retryable:false}});});

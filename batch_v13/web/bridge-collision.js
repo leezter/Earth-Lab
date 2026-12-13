@@ -14,6 +14,7 @@ export function obstacleInterval(obstacle,x,y,terrain){
 export function installCollision(car,elevation,buildings,boundarySolids,units=10,parkedCars=[]){
  const pl=window.planck,world=car.physics.planckBody.getWorld(),body=world.createBody({type:'static'});
  const obstacles=[...elevation.network.obstacles];
+ for(const c of elevation.scene.road_closures||[])obstacles.push({kind:'closure',parts:c.parts,zmin:-1e9,zmax:1e9,reason:c.reason});
  for(const car of parkedCars)obstacles.push({kind:'parked-car',parts:car.parts,zmin:car.zmin,zmax:car.zmax});
  for(const b of buildings)obstacles.push({kind:'ground',parts:b.collision_parts||b.parts,height:Math.min(26,Math.max(5,b.height||12))});
  for(const b of boundarySolids)obstacles.push({kind:'ground',parts:b.parts,height:b.height||3.5});

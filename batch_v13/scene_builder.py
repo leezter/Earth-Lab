@@ -83,7 +83,7 @@ def scene(lat,lon):
   uk=49<lat<60 and -9<lon<3
   osm_data,osm_info=measured('OSM source',pavement_sources.osm,lat,lon)
   if osm_info.get('status')!='available':raise SourceUnavailable('OpenStreetMap topology',osm_info.get('warnings',[]))
-  raw,bridge_matches=strip_elevated(raw,osm_data,xy)
+  raw,bridge_matches=strip_elevated(raw,osm_data,xy,allow_closures=True)
   survey_rows,survey_info=measured('pavement survey source',pavement_sources.survey,lat,lon)
   width_records=apply_widths(raw,osm_data,xy)
   lanes={k:[]for k in FAMILIES};paths=[];streets=[];roadout=[]
@@ -162,6 +162,9 @@ def scene(lat,lon):
   forest_share=raster_forest.intersection(local).area/local.area;green_share=unary_union([green,raster_grass]).intersection(local).area/local.area
   stats=ras['meta']['class_fractions'];dominant=max(stats,key=stats.get)
   base={'tree cover':'forest_floor','mangroves':'forest_floor','grassland':'aerial_grass_rock','cropland':'brown_mud_dry','shrubland':'brown_mud_dry','bare / sparse vegetation':'dry_ground_rocks','built-up':'concrete_pavement','herbaceous wetland':'forest_floor'}.get(dominant,'brown_mud_dry')
+  # Spatial landcover masks carry mapped variation; a cell-wide dominant class
+  # must not change the unclassified substrate across a shared boundary.
+  if world:base='brown_mud_dry'
   context={'building_share':building_share,'forest_share':forest_share,'green_share':green_share,'regional_guess':'mediterranean'if mediterranean else 'british'if uk else 'temperate','ground':base,'roof_default':'clay_roof_tiles_02'if mediterranean else 'roof_slates_02','inference':'Ground uses WorldCover classification, clipped by mapped geometry; roof styles still use regional fallbacks.','raster':ras['meta']}
   rng=np.random.default_rng(72431);trees=[];shrubs=[];spacing=4.8 if forest_share>.2 else 6.
   vegetation_mask=prep(vegetation)
@@ -214,6 +217,8 @@ def scene(lat,lon):
   if world:result['pavement_inputs']['world_sources']=raw['world_sources']
   result=measured('terrain and connected surface solution',enrich,result,osm_data,xy)
   result['scene']['bridge_report']['baseline_matches']=bridge_matches
+  from road_closures import attach as attach_closures
+  attach_closures(result['scene'],[m for m in bridge_matches if m.get('closure')]+result['scene'].get('road_closures',[]))
   SCENES[key]=result
   while len(SCENES)>3:SCENES.pop(next(iter(SCENES)))
   (ROOT/'scene-summary.json').write_text(json.dumps({'origin':[lat,lon],'buildings':len(structures),'trees':len(trees),'roads':len(roadout),'road_area':driving.area,'pavement_area':pedestrian.area,'road_building_overlap':driving.intersection(solid).area,'notes':result['scene']['notes']},indent=2))

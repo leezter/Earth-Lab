@@ -167,7 +167,7 @@ def compile_pavements(raw, xy, driving, solid, context, osm_data, survey_rows):
             road_width = metres(tags.get('width')) or near[1]['width']
             osm_corridors.append(piece.buffer(road_width/2+12, cap_style=2))
             for side in ('left', 'right'):
-                spec = side_spec(tags, side, cls in URBAN and context['building_share']>.12, default_width)
+                spec = side_spec(tags, side, cls in URBAN, default_width)
                 if spec['present']:
                     g = side_polygon(list(piece.coords), road_width, spec['width'], side)
                     add(g, spec['surface'], spec['colour'], 'OpenStreetMap', fid, 3,
@@ -189,7 +189,7 @@ def compile_pavements(raw, xy, driving, solid, context, osm_data, survey_rows):
                 else:
                     for side in ('left', 'right'):
                         spec = side_spec({'sidewalk': road.get('sidewalk', '')}, side,
-                                         road['class'] in URBAN and context['building_share']>.12, default_width)
+                                         road['class'] in URBAN, default_width)
                         if spec['present']:
                             g = side_polygon(pts, road['width'], spec['width'], side).difference(osm_domain)
                             add(g, source='baseline sidewalk tag / inferred fallback', fid=road['id'], priority=5,

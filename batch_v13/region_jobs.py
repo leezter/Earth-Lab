@@ -1,7 +1,7 @@
 """Persistent shared-region preparation and a separate serial GPU-render queue."""
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
-import hashlib,json,math,os,re,subprocess,sys,threading,time
+import hashlib,json,math,os,re,subprocess,sys,threading,time,uuid
 ROOT=Path(__file__).resolve().parent
 STORE=ROOT/'custom';STORE.mkdir(exist_ok=True)
 LOCK=threading.RLock();PREPARING=set();RENDERING=set()
@@ -17,13 +17,16 @@ def read(path):return json.loads(Path(path).read_text(encoding='utf-8'))
 
 
 def save(path,data):
-    path=Path(path);temporary=path.with_suffix('.tmp')
-    temporary.write_text(json.dumps(data,indent=2),encoding='utf-8')
-    for attempt in range(8):
-        try:temporary.replace(path);return
-        except PermissionError:
-            if attempt==7:raise
-            time.sleep(.02*(attempt+1))
+    path=Path(path)
+    temporary=path.with_name(path.name+'.'+uuid.uuid4().hex+'.tmp')
+    try:
+        temporary.write_text(json.dumps(data,indent=2),encoding='utf-8')
+        for attempt in range(8):
+            try:temporary.replace(path);return
+            except PermissionError:
+                if attempt==7:raise
+                time.sleep(.02*(attempt+1))
+    finally:temporary.unlink(missing_ok=True)
 
 
 def folder(identifier):
@@ -51,7 +54,7 @@ def catalog():
     return [snapshot(p.parent.name)for p in STORE.glob('region-*/job.json')if read(p)['renderer_freeze']==current]
 
 
-def submit(lat=None,lon=None,frame=None,x=0,y=0,fixture=None,retry=False,all_tiles=True,priority=0):
+def submit(lat=None,lon=None,frame=None,x=0,y=0,fixture=None,retry=False,all_tiles=False,priority=0):
     if type(x)is not int or type(y)is not int or max(abs(x),abs(y))>10000:raise ValueError('Invalid region coordinates')
     frames=STORE/'frames';frames.mkdir(exist_ok=True)
     if frame:
@@ -92,7 +95,7 @@ def submit(lat=None,lon=None,frame=None,x=0,y=0,fixture=None,retry=False,all_til
              'submitted_unix':time.time(),'requested_all_tiles':all_tiles,'queue_priority':int(priority)}
         save(path/'job.json',job)
         order=sorted([(tx,ty)for ty in range(6)for tx in range(6)],key=lambda p:(p[0]-2.5)**2+(p[1]-2.5)**2)
-        save(path/'tile-requests.json',{'version':1,'tiles':{f'{tx},{ty}':1000+i for i,(tx,ty)in enumerate(order if all_tiles else order[:9])}})
+        save(path/'tile-requests.json',{'version':1,'tiles':{f'{tx},{ty}':1000+i for i,(tx,ty)in enumerate(order if all_tiles else [])}})
         PREPARING.add(identifier);dispatch_prepare()
         return snapshot(identifier)
 
@@ -115,8 +118,8 @@ def interest(frame,cells):
         for identifier in PREPARING:
             if identifier==PREPARE_ACTIVE:continue
             path=folder(identifier)/'job.json';job=read(path);cell=job['world_cell']
-            if cell['frame']['id']!=frame:continue
-            job['queue_priority']=10+rank.get((cell['x'],cell['y']),100);save(path,job)
+            job['queue_priority']=10+rank.get((cell['x'],cell['y']),100) if cell['frame']['id']==frame else 1000
+            save(path,job)
     return {'queued':len(PREPARING),'active':PREPARE_ACTIVE}
 
 

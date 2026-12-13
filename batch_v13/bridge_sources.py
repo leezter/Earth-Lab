@@ -2,6 +2,7 @@
 from shapely.geometry import LineString,box
 from shapely.ops import unary_union
 from shapely import STRtree
+from layout import MESH_HALF
 
 DRIVE = {'motorway','motorway_link','trunk','trunk_link','primary','primary_link','secondary','secondary_link',
          'tertiary','tertiary_link','residential','living_street','unclassified','service'}
@@ -23,7 +24,7 @@ def unsupported(tags):
     return None
 
 
-def strip_elevated(raw,osm,xy):
+def strip_elevated(raw,osm,xy,allow_closures=False):
     """Clip aligned elevated ribbons, never a crossing lower road at the same XY."""
     elevated=[]
     for e in osm.get('elements',[]):
@@ -39,7 +40,7 @@ def strip_elevated(raw,osm,xy):
     index=STRtree(corridors);extent=box(-612,-612,612,612)
     roads=[]; matches=[]
     for road in raw['roads']:
-        pieces=[]; matched=[];in_context=False
+        pieces=[]; matched=[];in_context=False;needed=False
         for part in road['parts']:
             for ring in part:
                 if len(ring)<2:continue
@@ -47,6 +48,7 @@ def strip_elevated(raw,osm,xy):
                 if not line.intersects(extent):
                     continue
                 in_context=True
+                needed=needed or line.buffer(float(road.get('width',40))/2).intersects(box(-MESH_HALF-10,-MESH_HALF-10,MESH_HALF+10,MESH_HALF+10))
                 # Compare individual baseline segments, so curves are supported.
                 for a,b in zip(line.coords,list(line.coords)[1:]):
                     segment=LineString([a,b]);dx,dy=b[0]-a[0],b[1]-a[1]
@@ -68,7 +70,14 @@ def strip_elevated(raw,osm,xy):
                         pieces.append([coords])
         if in_context and str(road.get('level',0)) not in {'','0','0.0','None'} and not matched:
             if road.get('class') in DRIVE:
-                raise ValueError('Non-ground baseline road lacks matched OSM evidence: '+road['id'])
+                if needed and allow_closures:
+                    from road_closures import record
+                    matches.append(record('baseline:'+road['id'],'Non-ground baseline road lacks matched OSM evidence',
+                        [LineString([xy(p)for p in ring])for part in road['parts']for ring in part if len(ring)>1],float(road.get('width',40)),road))
+                    continue
+                if needed:raise ValueError('Non-ground baseline road lacks matched OSM evidence: '+road['id'])
+                matches.append({'baseline_id':road['id'],'reason':'Unmatched non-ground road outside mesh and vegetation domain omitted'})
+                continue
             matches.append({'baseline_id':road['id'],'reason':'Unsupported non-ground pedestrian/cycle geometry omitted'})
             continue
         if pieces:roads.append({**road,'parts':pieces})

@@ -26,7 +26,9 @@ def enrich(data,osm,xy,terrain_input=None):
             level=float(np.percentile([z for _,_,z in water_cells],25))
             for iy,ix,_ in water_cells:terrain['heights'][iy][ix]=level
             terrain['water_level_local_m']=level
-    network=compile_network(osm,xy,terrain,s['water'])
+    from road_closures import supported_network
+    network,closures=supported_network(osm,xy,terrain,s['water'])
+    s['road_closures']=closures
     finalize(terrain,network)
     checks=validate(network,terrain)
     additions=[g for g in network['surfaces']if g['kind']=='approach'or g.get('ordering_inferred')]

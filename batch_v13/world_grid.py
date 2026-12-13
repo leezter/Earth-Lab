@@ -83,7 +83,8 @@ def seam(first,second):
         right=translate(source_shape(b.get(key,[])),ox,oy).intersection(strip)
         geometry[key]=left.symmetric_difference(right).area
     for key,parts in [('buildings',lambda s:[p for building in s.get('buildings',[])for p in building.get('collision_parts',building['parts'])]),
-                      ('boundaries',lambda s:s.get('boundary_solids',[]))]:
+                      ('boundaries',lambda s:s.get('boundary_solids',[])),
+                      ('road_closures',lambda s:[p for c in s.get('road_closures',[])for p in c['parts']])]:
         left=source_shape(parts(a)).intersection(strip)
         right=translate(source_shape(parts(b)),ox,oy).intersection(strip)
         geometry[key]=left.symmetric_difference(right).area

@@ -1,6 +1,7 @@
 import {profileAt} from './elevation.js';
 import {Preview} from './preview.js';
 import {tileCache} from './tile-cache.js';
+import {drawClosures} from './closures.js';
 const CLIENT=crypto.randomUUID();
 export class DistrictRenderer {
  constructor(scene){
@@ -31,6 +32,7 @@ export class DistrictRenderer {
   const pins=ordered.filter(t=>t.visible).map(t=>this.records.get(`${t.x},${t.y}`)).filter(Boolean).map(r=>this.token(r));tileCache.pin(this,pins);
   if(performance.now()-this.lastRequest<1250)return;this.lastRequest=performance.now();
   const order=document.hidden?[]:ordered.map(t=>[t.x,t.y]);
+  if(!document.getElementById('baked-details')?.checked)return;
   fetch('/api/tiles/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:this.scene.bake.region_id,tiles:order,client:CLIENT,rank})}).catch(()=>{});
   for(const point of ordered.filter(t=>t.visible).concat(ordered.filter(t=>!t.visible).slice(0,2))){
    const record=this.records.get(`${point.x},${point.y}`);if(!record)continue;const token=this.token(record);
@@ -39,7 +41,7 @@ export class DistrictRenderer {
   }
  }
  prefetch(view){
-  if(document.hidden||performance.now()-(this.lastPrefetch||0)<1250)return;this.lastPrefetch=performance.now();
+  if(!document.getElementById('baked-details')?.checked||document.hidden||performance.now()-(this.lastPrefetch||0)<1250)return;this.lastPrefetch=performance.now();
   const tiles=[];for(let y=0;y<6;y++)for(let x=0;x<6;x++){
    const x0=x*64-192,y0=y*64-192;if(x0<view.x1&&x0+64>view.x0&&y0<view.y1&&y0+64>view.y0)tiles.push([x,y]);
   }
@@ -84,5 +86,6 @@ export class DistrictRenderer {
    ctx.beginPath();ctx.moveTo(...ob.a);ctx.lineTo(...ob.b);ctx.lineWidth=.22;ctx.strokeStyle='#b3b3a5';ctx.stroke();
   }
  }
- dispose(){this.disposed=true;clearTimeout(this.timer);this.controller.abort();tileCache.unpin(this);this.cache.clear();this.patches.clear();}
+ dispose(){this.preview.dispose();this.disposed=true;clearTimeout(this.timer);this.controller.abort();tileCache.unpin(this);this.cache.clear();this.patches.clear();}
+ drawClosures(ctx){drawClosures(ctx,this.scene);}
 }

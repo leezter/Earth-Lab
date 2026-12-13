@@ -54,8 +54,10 @@ class Handler(baseline.Handler):
    body=json.loads(self.rfile.read(size))
    if route=='/api/tiles/request':return self.reply(jobs.request_tiles(body['id'],body['tiles'],bool(body.get('retry')),body.get('client'),body.get('rank',0)))
    if route=='/api/world/interest':return self.reply(jobs.interest(body['frame'],body['cells']))
-   return self.reply(jobs.submit(lat=body.get('lat'),lon=body.get('lon'),frame=body.get('frame'),x=body.get('x',0),y=body.get('y',0),fixture=body.get('fixture'),retry=bool(body.get('retry')),all_tiles=not body.get('background',False),priority=body.get('priority',10 if body.get('background')else 0)))
-  except(ValueError,TypeError,KeyError,FileNotFoundError)as error:return self.reply({'error':str(error)},400)
+   return self.reply(jobs.submit(lat=body.get('lat'),lon=body.get('lon'),frame=body.get('frame'),x=body.get('x',0),y=body.get('y',0),fixture=body.get('fixture'),retry=bool(body.get('retry')),all_tiles=bool(body.get('all_tiles',False)),priority=body.get('priority',10 if body.get('background')else 0)))
+  except(ValueError,TypeError,KeyError,FileNotFoundError)as error:
+   busy=str(error).startswith('Preparation queue is full')
+   return self.reply({'error':str(error),'retryable':busy},503 if busy else 400)
  def do_GET(self):
   uri=urlparse(self.path);query=parse_qs(uri.query);route=uri.path
   try:

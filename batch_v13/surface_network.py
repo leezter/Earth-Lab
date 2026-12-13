@@ -55,7 +55,7 @@ def road_width(tags):
     return {'motorway':12,'primary':10,'secondary':9,'tertiary':8,'service':4}.get(tags['highway'],7)
 
 
-def compile_network(osm,xy,terrain,water_parts=()):
+def compile_network(osm,xy,terrain,water_parts=(),allow_closures=False):
     roads=[];omitted=[]
     local=Polygon([[-192,-192],[192,-192],[192,192],[-192,192]])
     water=unary_union([Polygon(p[0],p[1:])for p in water_parts])
@@ -88,6 +88,10 @@ def compile_network(osm,xy,terrain,water_parts=()):
             underground=t.get('tunnel')not in {None,'','no','false','0','building_passage'}
             omitted.append({'id':str(e['id']),'reason':reason,'source_tags':t,
                             'surface_only_omission':underground})
+            if allow_closures:
+                from road_closures import record
+                omitted[-1].update(record('osm:'+str(e['id']),reason,[line],road_width(t),e))
+                continue
             if underground:continue
             if line.intersects(local) and reason!='Restricted motor access'and not reason.startswith('Building passage omitted'):
                 raise ValueError(reason+' (OSM way '+str(e['id'])+')')

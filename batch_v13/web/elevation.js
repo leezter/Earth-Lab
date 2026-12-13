@@ -109,6 +109,8 @@ export class ElevationSystem{
   return false;
  }
  resolve(x,y,id='terrain'){
+  const closure=this.scene.road_closures?.find(c=>c.parts.some(p=>containsPart([x,y],p)));
+  if(closure){this.lastClosure=closure;return {id,z:0,supported:false,closure};}
   const current=this.surfaces.get(id);
   // Structural footprints can extend beyond mapped road endpoints. Hand off
   // at the shared source portal, before the slab's larger footprint traps a car.
@@ -192,6 +194,7 @@ export class ElevationSystem{
   if(Math.hypot(c.gx,c.gy)>1e-7)body.applyForce(window.planck.Vec2(-9.80665*c.gx/denom*scale*body.getMass(),-9.80665*c.gy/denom*scale*body.getMass()),body.getWorldCenter(),true);
  }
  afterStep(car,before,units=10){
+  this.lastClosure=null;
   const dx=(car.x-before.x)/units,dy=(car.y-before.y)/units,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.5));let id=before.surfaceId;
   let ok=true;
   for(let i=1;i<=n;i++){

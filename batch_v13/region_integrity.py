@@ -33,6 +33,8 @@ def geometry(folder):
     folder=Path(folder);s=json.loads((folder/'district-data.json').read_text())['scene'];g=json.loads((folder/'geometry.json').read_text())
     from parked_cars import validate_cars
     validate_cars(s);validate(s['surface_network'],s['terrain'])
+    from road_closures import validate_closures
+    validate_closures(s)
     clip=box(-MESH_HALF,-MESH_HALF,MESH_HALF,MESH_HALF);maximum=0
     @lru_cache(maxsize=524288)
     def ground(x,y):return height_at(s['terrain'],x,y)

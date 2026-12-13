@@ -31,12 +31,13 @@ export class WorldStream {
   const cell=this.active.scene.world_cell;let vx=(car.vx||0)/30,vy=(car.vy||0)/30;
   if(Math.hypot(vx,vy)<1){vx=Math.cos(car.angle)*5;vy=Math.sin(car.angle)*5;}
   const primary=Math.abs(vx)>=Math.abs(vy)?[Math.sign(vx)||1,0]:[0,Math.sign(vy)||1];
-  const cells=[1,2,3].map(distance=>({x:cell.x+primary[0]*distance,y:cell.y+primary[1]*distance,distance}));
+  const depth=Math.max(3,Math.min(6,Math.ceil(Math.hypot(vx,vy)*90/384)));
+  const cells=Array.from({length:depth},(_,i)=>i+1).map(distance=>({x:cell.x+primary[0]*distance,y:cell.y+primary[1]*distance,distance}));
   // A second axis matters when steering towards a corner or approaching its edge.
   const side=primary[0]?[0,Math.sign(vy)||Math.sign(car.y)]:[Math.sign(vx)||Math.sign(car.x),0];
   const lateral=primary[0]?Math.abs(car.y/30):Math.abs(car.x/30),ratio=primary[0]?Math.abs(vy/vx):Math.abs(vx/vy);
   if(side.some(Boolean)&&(ratio>.45||lateral>150))cells.splice(1,0,{x:cell.x+side[0],y:cell.y+side[1],distance:1});
-  return cells.slice(0,4);
+  return cells.slice(0,7);
  }
  progress(){const ready=[...this.entries.values()].filter(e=>e.scene),failed=[...this.entries.values()].filter(e=>e.state==='failed'),tiles=ready.reduce((n,e)=>n+e.district.detailState.ready,0);this.message(`${ready.length} connected areas · ${tiles} detailed tiles · ${this.pending.size} areas preparing ahead${failed.length?' · '+failed.length+' blocked: '+failed[0].error+(failed[0].retryAt?' · retrying automatically':' · use Retry scenery / surroundings'):''}`);}
  boundaryStatus(x,y){const c=this.active.scene.world_cell,dx=Math.abs(x)>=186?Math.sign(x):0,dy=Math.abs(y)>=186?Math.sign(y):0,e=this.entries.get(`${c.x+dx},${c.y+(dx?0:dy)}`);return e?.state==='failed'?'Boundary blocked: '+e.error+(e.retryAt?' Retrying automatically.':' Use Retry scenery / surroundings.'):'Waiting at the area boundary for validated surrounding terrain.';}

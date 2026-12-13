@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
-const {chromium}=require('C:/Users/leezt/AppData/Local/npm-cache/_npx/420ff84f11983ee5/node_modules/playwright');
+const {chromium,executablePath}=require('../tools/browser.cjs');
 (async()=>{
- const b=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true});
+ const b=await chromium.launch({executablePath,headless:true});
  const report={renderer:'streaming-v13.10',errors:[]};
  try{
   const p=await b.newPage({viewport:{width:1440,height:1000}});p.on('pageerror',e=>report.errors.push(e.message));

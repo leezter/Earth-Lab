@@ -7,11 +7,28 @@ const colors={asphalt:'#44484a',concrete:'#99988d',sett:'#777970',cobble:'#77797
 export class Preview {
  constructor(scene){this.scene=scene;this.overheadIds=new Set((scene.bridge_overheads||[]).map(r=>r.building_id));}
  ground(ctx){
+  if(this.image){ctx.drawImage(this.image,-192,-192,384,384);return;}
+  if(typeof document!=='undefined'){
+   const image=document.createElement('canvas');image.width=image.height=1536;
+   const paint=image.getContext('2d');paint.scale(4,4);paint.translate(192,192);
+   this.paint(paint);this.image=image;ctx.drawImage(image,-192,-192,384,384);return;
+  }
+  this.paint(ctx);
+ }
+ dispose(){if(this.image){this.image.width=this.image.height=0;this.image=null;}}
+ paint(ctx){
   ctx.save();ctx.beginPath();ctx.rect(-192,-192,384,384);ctx.clip();ctx.fillStyle='#8c8b76';ctx.fillRect(-192,-192,384,384);
-  for(const polygons of Object.values(this.scene.landcover||{}))parts(ctx,polygons,'#66815b');
+  const cover={landcover_forest:'#4e6847',landcover_grass:'#758665',landcover_crop:'#9c956a',landcover_bare:'#a59b87',landcover_shrub:'#738067',landcover_wetland:'#617b70',landcover_snow:'#dddeda'};
+  for(const [key,polygons]of Object.entries(this.scene.landcover||{}))parts(ctx,polygons,cover[key]||'#758665');
   parts(ctx,this.scene.green,'#66815b');parts(ctx,this.scene.water,'#39706f');parts(ctx,this.scene.pavements,'#b0ac99');
   for(const [family,polygons]of Object.entries(this.scene.surfaces||{}))parts(ctx,polygons,colors[family]||'#77796c');
-  for(const building of this.scene.buildings||[])if(!this.overheadIds.has(building.id))parts(ctx,building.parts,/^#[0-9a-f]{6}$/i.test(building.color||'')?building.color:'#88877c');
+  // Stable material grain, independent of baking; cell origins are multiples of 384 m.
+  ctx.fillStyle='#0000000a';for(let y=-192;y<192;y+=2)for(let x=-192;x<192;x+=2)ctx.fillRect(x+(y%4?1:0),y,.35,.35);
+  for(const building of this.scene.buildings||[])if(!this.overheadIds.has(building.id)){
+   ctx.save();const h=Math.min(5,(building.height||10)*.15);ctx.translate(h,h);parts(ctx,building.parts,'#17211e55');ctx.restore();
+   parts(ctx,building.parts,/^#[0-9a-f]{6}$/i.test(building.color||'')?building.color:'#88877c');
+   ctx.strokeStyle='#353b36';ctx.lineWidth=.18;for(const polygon of building.parts||[])for(const ring of polygon){ctx.beginPath();ring.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.stroke();}
+  }
   ctx.restore();
  }
  decks(ctx,car,above){

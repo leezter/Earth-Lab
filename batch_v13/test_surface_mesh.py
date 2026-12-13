@@ -11,6 +11,12 @@ def parts(p):
 
 
 class SurfaceMeshTests(unittest.TestCase):
+    def test_real_nearly_coincident_samples_do_not_fail_vertex_location(self):
+        case=json.loads((Path(__file__).parent/'testdata/roof_locate_regression.json').read_text())
+        p=source_shape(case['parts'])
+        mesh=roof_surface(p,case['points'],lambda x,y:10)
+        self.assertLess(coverage(p,mesh)['missing_m2'],1e-7)
+
     def test_real_sampled_roof_boundary_wedge_is_retained(self):
         case=json.loads((Path(__file__).parent/'testdata/roof_gap_regression.json').read_text())
         p=source_shape(case['parts'])

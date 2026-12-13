@@ -15,7 +15,8 @@ def validate_parking(scene):
 
 def validate_spatial(scene):
     """Reject geometry conflicts before spending time on a Blender render."""
-    from shapely.geometry import Polygon,Point
+    from shapely.geometry import Polygon,Point,box
+    from layout import GROUND_HALF
     from shapely.ops import unary_union
     def shape(parts):return unary_union([Polygon(p[0],p[1:]).buffer(0)for p in parts])
     def require(ok,message):
@@ -30,7 +31,9 @@ def validate_spatial(scene):
     for name,domain,groups in [('pavement',walk,scene['pavement_surfaces']),('road',road,scene['surfaces'])]:
         materials=[shape(parts)for parts in groups.values()];joined=unary_union(materials)
         require(sum(g.area for g in materials)-joined.area<.15,name+' materials overlap')
-        gap=domain.difference(joined.buffer(.002))
+        # The wider source context is for planning, not rendered pavement.
+        # Keep full coverage acceptance over the ground/vegetation output halo.
+        gap=domain.difference(joined.buffer(.002)).intersection(box(-GROUND_HALF-2,-GROUND_HALF-2,GROUND_HALF+2,GROUND_HALF+2))
         pieces=[gap]if gap.geom_type=='Polygon'else list(getattr(gap,'geoms',[]))
         require(all(p.area<=.03+.002*p.length for p in pieces),name+' material coverage gap')
         require(joined.difference(domain.buffer(.002)).area<.01,name+' material outside source footprint')
