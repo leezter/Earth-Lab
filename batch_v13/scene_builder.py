@@ -29,7 +29,7 @@ from bridge_sources import strip_elevated
 from bridge_system import enrich
 from performance import measured
 from network_runtime import SourceUnavailable
-from material_partition import partition as partition_materials
+from material_partition import partition as partition_materials, export_owners
 SCENES={};LOCK=threading.Lock();VERSION=10
 
 def scene(lat,lon):
@@ -159,7 +159,7 @@ def scene(lat,lon):
   # Make junction surface ownership explicit; coplanar overlapping materials
   # otherwise flicker. This is an inferred transition, not a mapped kerb boundary.
   driving,road_owners=partition_materials(driving,lanes)
-  road_finishes={name:export(area)for name,area in road_owners.items()};path_finishes={}
+  road_finishes=export_owners(driving,road_owners,polygons);path_finishes={}
   green=unary_union(greens).difference(solid).difference(driving).difference(pedestrian)
   water=unary_union(waters)
   # Courtyard gardens and foliage are procedural, bounded by mapped geometry.
@@ -217,7 +217,7 @@ def scene(lat,lon):
   def line_export(g):
    if g.geom_type=='LineString':return [list(g.coords)]
    return [coords for part in getattr(g,'geoms',[])for coords in line_export(part)]
-  result['scene'].update(pavement_surfaces={k:export(g)for k,g in pavement_surfaces.items()},pavement_report=pavement_report,kerbs=line_export(kerbs),driveways=export(driveways),tree_pits=export(tree_pits))
+  result['scene'].update(pavement_surfaces=export_owners(pedestrian,pavement_surfaces,polygons),pavement_report=pavement_report,kerbs=line_export(kerbs),driveways=export(driveways),tree_pits=export(tree_pits))
   result['scene'].update(site_areas=export(site_area),site_surfaces={k:export(g)for k,g in site_surfaces.items()},boundaries=boundaries,gates=gates,boundary_solids=export(boundary_solid),site_report=site_report)
   road_paint,traffic_hardware,street_report=compile_streets(surface_osm,visual_raw,xy,driving,solid,lat,lon)
   mobility_surfaces,mobility_paint,reserved,mobility_report=compile_mobility(surface_osm,road_context,driving,solid,{'controls':unary_union([Polygon(p[0],p[1:])for p in street_report['control_paint_parts']])},lat,lon)

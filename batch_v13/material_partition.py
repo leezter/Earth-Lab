@@ -4,6 +4,17 @@ from shapely.ops import unary_union,polygonize
 from shapely.prepared import prep
 
 
+def export_owners(domain, owners, encode):
+    """Apply the scene's area cutoff to entire footprints, never individual finishes."""
+    from shapely import get_parts
+    kept = prep(union_all([p for p in get_parts(domain)
+                           if p.area > .03 or domain.geom_type == 'Polygon']))
+    return {key: [encode(p) for p in get_parts(geometry)
+                  if p.geom_type == 'Polygon' and not p.is_empty and
+                  (p.area > .03 or kept.covers(p.representative_point()))]
+            for key, geometry in owners.items()}
+
+
 def partition(domain,groups):
     domain=set_precision(domain.buffer(0),.001)
     shapes={name:set_precision(unary_union(parts).buffer(0),.001)for name,parts in groups.items()}

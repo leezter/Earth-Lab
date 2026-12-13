@@ -1,6 +1,6 @@
 # Free drive on Windows
 
-Build `streaming-v13.25` runs the top-down game in `batch_v13/` on port 47855.
+Build `streaming-v13.26` runs the top-down game in `batch_v13/` on port 47855.
 [Play and controls](../README.md) · [Original plan](implementation-plan.md) ·
 [Development notes](development.md)
 
@@ -36,6 +36,29 @@ Build `streaming-v13.25` runs the top-down game in `batch_v13/` on port 47855.
   Both live settings use the game coordinates, rounded to hundredths of a degree.
   Current readings are cached for ten minutes. When the reading gets too old,
   the HUD indicates fallback. Without time zone data, civil time is approximate.
+
+### Manhattan material coverage fix for v13.26
+
+At 40.712728, -74.006015 the west and south neighbours both failed the
+pavement coverage check on v13.25. Export discarded individual material
+polygons below the size cutoff even when the pavement they covered survived.
+The exporter now keeps those finishes on retained roads and pavements.
+The independent geometry and material acceptance limits are unchanged.
+
+On 13 December 2026 the centre and four neighbours took an average of
+16.29 s per playable model on a repeat visit with local source caches.
+All four shared edges passed. Two browser checks with controlled starts
+and traffic disabled drove across Murray Street westbound and Spruce Street
+southbound, each with one crossing, the original physics body, no slowdown,
+no stop and no recovery. Reload restored the destination in both cases.
+These checks cover the identified gaps. They do not measure cold downloads.
+For the western area, detailed mesh generation took 56.11 s and independent
+mesh acceptance took 22.16 s. A new Blender build delivered the first tile
+121.78 s after submission and all 36 in 381.35 s. The disk verifier passed
+all 36 packages. No transparent passes were declared. The browser reported
+36 available, three cached and the detailed view active without errors.
+The other four areas were checked at playable geometry level.
+The project check, 221 Python tests and 15 JavaScript test scripts passed.
 
 ### Streaming and driving checks for v13.25
 
@@ -247,7 +270,9 @@ seamless generation worldwide.
 ### Repeating the checks
 
 Use the [project checks](../README.md#development-and-verification) and start
-the server from the repository root. The following commands assume the v13.25
+the server from the repository root. For v13.26, use `verify_corridor.py 055578632c1c2a3d` for the Manhattan
+frame and `verify_packages.py region-1c22b93657dd6c3a` for its western area.
+The following historical commands assume the v13.25 checkout, the v13.25
 jobs above and a synthetic grid generated with latitude 0 and longitude 179.99.
 The drive and endurance checks can prepare new jobs. The feature check uses
 public map tiles and the live weather endpoint.

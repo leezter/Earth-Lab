@@ -1,5 +1,5 @@
 {
-  "id": "streaming-v13.25",
+  "id": "streaming-v13.26",
   "source_hashes": {
     "assets/materials/batch-manifest.json": "32b1603c9cc1608d7759af81a4ea947abec693a6e7527c58ebc4b8176afd8bf0",
     "batch_v13/bake.py": "c210867f857f8c779668889de7400517a4dac2eb0a345d36409bfe3db243b00a",
@@ -23,7 +23,7 @@
     "batch_v13/layout.py": "bb92a1405bef2da0c6a6be32d8d9050d08e586f3f9c4515a5120cc73900c28b8",
     "batch_v13/local_clip.py": "5c013d5893e96a667027803e9717cda9c12bd15f54b6b73b28fe892ee6e52d56",
     "batch_v13/map_release.py": "5cb65f9b0ea75082c4bc785d5abb1208f1f073446a50b95ea67859c20bedbbca",
-    "batch_v13/material_partition.py": "77050ed2833687637bc7740b022a4e36eaa69a83ff8bb2ed702733ec79479886",
+    "batch_v13/material_partition.py": "f4a5cd9a95639eb38a38c518778eca70163002be704ff0e6d32c1f5150679145",
     "batch_v13/nearby_places.py": "989c71ff3946ddb8d7ede51fdc5963677d9bff13d3c37421edac69bafbbcc871",
     "batch_v13/network_runtime.py": "5ba94c264ab0990e03fb979918ce4597f2be9d81a85ad9880c02489c754976b1",
     "batch_v13/parked_cars.py": "a948e2d3ac610534852e19e7abbac14299261cc1d61b531f28b4a7ff584931ad",
@@ -60,7 +60,7 @@
     "batch_v13/runtime/src/gearbox.js": "0898ddbce48cddc984604309a3fa4727a9069f0dea93d45bf0bfe0406dbccde0",
     "batch_v13/runtime/trackCollision.js": "49a4542d3be74f9b9f0d7781d5e173a9ae7ccf7c79e1c0bbcdea192fad5d1a38",
     "batch_v13/runtime/weather_conditions.js": "aead0d967a5748a54e362a7355ee8f58eaf7d751cf8761003d3e7b7badb5a383",
-    "batch_v13/scene_builder.py": "e4e3735b68b87ef3c3961849c503a0ca0a22693032ae32ab2282c80239f9bb9b",
+    "batch_v13/scene_builder.py": "4c9420caaae8c4215f02efce8d634cb509cc23c94daf8996c9e649d32e0c6c1b",
     "batch_v13/site_catalog.py": "c781abb23582d05294746aa88d432d672d0f8e47a8bfdda72ad0e33b5f5aa887",
     "batch_v13/site_features.py": "b5f03fdd87cf766807fcd7ad8ba0d9ac462a5eacb22d18b6b191b97a6a914349",
     "batch_v13/site_labels.py": "e15ff6bbc1b34aa23f49b9095ce989b576cd5b74f4b5014e298750eb77c95cef",
