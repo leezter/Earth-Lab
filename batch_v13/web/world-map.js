@@ -43,7 +43,6 @@ export function worldMap(onSelect) {
    for(const road of s.surface_network.surfaces){
     if(road.points.some(p=>Math.max(Math.abs(p[0]),Math.abs(p[1]))<200))L.polyline(road.points.map(geo),{color:'#228c8d',weight:2,opacity:.48,interactive:false}).addTo(overlay);
    }
-   for(const c of s.road_closures||[])for(const part of c.parts)L.polygon(part.map(r=>r.map(geo)),{color:'#ff6744',weight:2,interactive:false}).addTo(overlay);
   }
   const path=routeTo(lab,lab.waypoint);
   if(path)L.polyline(path.geo,{color:'#ff9a37',weight:5,interactive:false}).addTo(overlay);

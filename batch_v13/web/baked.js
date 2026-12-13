@@ -1,7 +1,6 @@
 import {profileAt} from './elevation.js';
 import {Preview} from './preview.js';
 import {tileCache} from './tile-cache.js';
-import {drawClosures} from './closures.js';
 const CLIENT=crypto.randomUUID();
 export class DistrictRenderer {
  constructor(scene){
@@ -87,5 +86,4 @@ export class DistrictRenderer {
   }
  }
  dispose(){this.preview.dispose();this.disposed=true;clearTimeout(this.timer);this.controller.abort();tileCache.unpin(this);this.cache.clear();this.patches.clear();}
- drawClosures(ctx){drawClosures(ctx,this.scene);}
 }

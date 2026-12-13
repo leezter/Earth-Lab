@@ -226,7 +226,7 @@ function render(now){
   }
   car.braking=!!input.brake;car.indicator=input.steer;
   elevation.sample(car,U);sample();traffic.step(car,stream,tick,env,+$('density').value);collisions.update(traffic.cars);P.planckBeginStep(tick,[car]);P.updateCar(car,input,surface,tick);elevation.applyGrade(car,U);P.planckStep();
-  if(!elevation.afterStep(car,previous,U)){previous={...car.safePose};status(elevation.lastClosure?'Road closed: '+elevation.lastClosure.reason:'Unsupported edge — returned to the last safe position on this level.');}
+  if(!elevation.afterStep(car,previous,U)){previous={...car.safePose};status('Unsupported edge — returned to the last safe position on this level.');}
   acc-=tick;
  }
  if(acc>=tick){missedSteps+=Math.floor(acc/tick);acc%=tick;}
@@ -272,7 +272,6 @@ function render(now){
   if(elevation.surfaces.get(car.surfaceId)?.kind!=='deck')traffic.draw(ctx,env,true);
   env.precipitation(ctx,C.width,C.height);
  }
- district?.drawClosures(ctx);if(car)stream.draw(ctx,'drawClosures',car);
  frames++;
  if(now-clock>500){
   fps=frames*1000/(now-clock);frames=0;clock=now;

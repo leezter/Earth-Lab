@@ -1,6 +1,6 @@
 # Free drive on Windows
 
-Build `streaming-v13.26` runs the top-down game in `batch_v13/` on port 47855.
+Build `streaming-v13.27` runs the top-down game in `batch_v13/` on port 47855.
 [Play and controls](../README.md) · [Original plan](implementation-plan.md) ·
 [Development notes](development.md)
 
@@ -29,13 +29,20 @@ Build `streaming-v13.26` runs the top-down game in `batch_v13/` on port 47855.
   right manually if the inferred driving side is wrong. The time of day affects
   demand. Weather changes speed, visibility and grip.
 - **M** pauses the drive and opens the atlas. Street and satellite layers,
-  bookmarks, car position, closure overlays and a waypoint are available.
+  bookmarks, car position, and a waypoint are available.
   Routing uses loaded connected roads. A direct bearing appears when a route
   cannot be verified. Satellite imagery is the 2016 EOX overview mosaic and
   enlarges past native zoom 14. Live weather is an Open-Meteo model reading.
   Both live settings use the game coordinates, rounded to hundredths of a degree.
   Current readings are cached for ten minutes. When the reading gets too old,
   the HUD indicates fallback. Without time zone data, civil time is approximate.
+
+### Free drive in v13.27
+
+Red exclusion overlays and artificial walls are removed from play and the
+atlas. The menu still describes route exclusions. Traffic avoids these areas.
+A missing tunnel or bridge has no new road surface. Building collisions,
+deck support, clearance and terrain acceptance still apply.
 
 ### Manhattan material coverage fix for v13.26
 

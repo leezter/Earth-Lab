@@ -1,12 +1,17 @@
 # Continuous generation while driving
 
 The maintained Earth Lab game runs on **port 47855**, with renderer identity
-**streaming-v13.26**. Root `launch.py`/`stop.py` are the normal entry points;
+**streaming-v13.27**. Root `launch.py`/`stop.py` are the normal entry points;
 the same scripts here remain available. Setup, controls and quick checks are in
 the [root README](../README.md). Earlier games and duplicate source snapshots
 are retained through Git history rather than parallel working trees.
 
-## Free drive (V13.18 through V13.26)
+## Free drive (V13.18 through V13.27)
+
+V13.27 removes the red road overlays from the drive and map. Restrictions
+still guide traffic and start selection. Players can cross an excluded route
+on existing terrain wherever the physical geometry allows. No extra tunnel
+or deck is created. The V13.14 collision and overlay notes below are historical.
 
 See [the current driving and rendering checks](../docs/free-drive.md).
 The viewer keeps up to six loaded scenes while the server can prepare further

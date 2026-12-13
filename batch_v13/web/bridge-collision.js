@@ -18,7 +18,7 @@ export function indexObstacles(elevation,buildings,boundarySolids,parkedCars=[])
  if(indices.has(elevation))return indices.get(elevation);
  const grid=new Map();
  const obstacles=[...elevation.network.obstacles];
- for(const c of elevation.scene.road_closures||[])obstacles.push({kind:'closure',parts:c.parts,zmin:-1e9,zmax:1e9,reason:c.reason});
+ // Route exclusions describe missing links, not physical walls at every height.
  for(const car of parkedCars)obstacles.push({kind:'parked-car',parts:car.parts,zmin:car.zmin,zmax:car.zmax});
  for(const b of buildings)obstacles.push({kind:'ground',parts:b.collision_parts||b.parts,height:Math.min(26,Math.max(5,b.height||12))});
  for(const b of boundarySolids)obstacles.push({kind:'ground',parts:b.parts,height:b.height||3.5});

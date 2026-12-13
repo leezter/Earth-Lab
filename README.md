@@ -5,7 +5,7 @@ environment as an optional quality upgrade; the browser draws runtime scenery
 and drives a dynamic car using the copied RacingVibes
 vehicle, gearbox and Planck physics runtime.
 
-**The maintained game is `batch_v13/`, renderer `streaming-v13.26`, on
+**The maintained game is `batch_v13/`, renderer `streaming-v13.27`, on
 http://127.0.0.1:47855/.** Earlier games and duplicate development snapshots
 have been removed from the working tree. The directory name stays unchanged
 because source paths participate in renderer and cache identities.
