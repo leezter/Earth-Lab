@@ -1,5 +1,5 @@
 import {projectLine} from './elevation.js';
-import {pointAt} from './traffic.js';
+import {pointAt,preparedGraph} from './traffic.js';
 
 // Search only the directed roads currently known to the player. A distant pin
 // stays a compass bearing until a connected route can be verified.
@@ -8,11 +8,26 @@ export function routeTo(lab,pin){
  const {car,scene,stream,traffic}=lab;
  const unit=111319.490793,scale=unit*Math.cos(scene.world_cell.frame.origin[0]*Math.PI/180);
  const x=((pin.lon-scene.origin[1]+540)%360-180)*scale,y=(scene.origin[0]-pin.lat)*unit;
- if(Math.max(Math.abs(x),Math.abs(y))>190)return null;
- const lanes=[...traffic.graph.lanes.values()].filter(l=>l.road.width>car.visualWidth+.3);
- function nearest(x,y){
+ const here=scene.world_cell;
+ const cellAt=(x,y)=>[Math.floor((x+192)/384),Math.floor((y+192)/384)];
+ const regions=new Map();
+ function region(dx,dy){
+  const key=dx+','+dy;
+  if(regions.has(key))return regions.get(key);
+  const local=!dx&&!dy;
+  const entry=local?stream.active:stream.entries?.get([here.x+dx,here.y+dy].join(','));
+  if(!local&&(!entry?.scene||!stream.connected(entry)))return null;
+  const graph=local?traffic.graph:preparedGraph(entry.scene,traffic.side);
+  const lanes=[...graph.lanes.values()].filter(l=>l.road.width>car.visualWidth+.3);
+  const r={dx,dy,ox:dx*384,oy:dy*384,lanes,entry};
+  regions.set(key,r);return r;
+ }
+ const start=region(0,0),target=region(...cellAt(x,y));
+ if(!target)return null;
+ function nearest(x,y,r){
+  x-=r.ox;y-=r.oy;
   let best=20,found=[];
-  for(const l of lanes){
+  for(const l of r.lanes){
    const p=projectLine(l.points,x,y);
    if(p.distance>best+.01)continue;
    if(p.distance<best-.01){best=p.distance;found=[];}
@@ -20,29 +35,47 @@ export function routeTo(lab,pin){
   }
   return found;
  }
- const source=nearest(car.x/30,car.y/30),goal=new Map(nearest(x,y).map(({l,p})=>[l,p]));
+ const source=nearest(car.x/30,car.y/30,start);
+ const goal=new Map(nearest(x,y,target).map(({l,p})=>[l,p]));
  if(!goal.size)return null;
- const pending=source.map(({l,p})=>({l,d:0,station:p.station,via:[]}));
- const seen=new Set(),usable=new Set(lanes);
+ const pending=source.map(({l,p})=>({l,d:0,station:p.station,via:[],r:start}));
+ const seen=new Set();
  while(pending.length){
   pending.sort((a,b)=>b.d-a.d);
-  const {l,d,station,via}=pending.pop();
+  const {l,d,station,via,r}=pending.pop();
   if(seen.has(l))continue;
   seen.add(l);
   const finish=goal.get(l),last=finish&&finish.station>=station;
   const end=last?finish.station:l.length,points=[];
+  let crossing;
   for(let m=station;m<end+3;m+=3){
-   const p=pointAt(l,Math.min(m,end));
-   if(Math.max(Math.abs(p.x),Math.abs(p.y))>192||!stream.edgeReady(p.x,p.y)){points.length=0;break;}
-   points.push([p.x,p.y]);
+   const p=pointAt(l,Math.min(m,end)),px=p.x+r.ox,py=p.y+r.oy;
+   if(Math.max(Math.abs(p.x),Math.abs(p.y))>192){
+    const dest=region(...cellAt(px,py)),key=dest?.entry&&stream.key(dest.entry.scene.world_cell);
+    if(!dest||!r.entry?.edges.has(key)){points.length=0;break;}
+    const candidates=dest.lanes.filter(other=>other.way===l.way&&other.sign===l.sign&&other.road.kind===l.road.kind);
+    let best=3;
+    for(const other of candidates){
+     const q=projectLine(other.points,px-dest.ox,py-dest.oy);
+     if(q.distance<best&&Math.cos(p.angle)*q.tx+Math.sin(p.angle)*q.ty>.75){
+      best=q.distance;crossing={l:other,station:q.station,r:dest,at:Math.min(m,end)};
+     }
+    }
+    if(!crossing){points.length=0;break;}
+    points.push([px,py]);break;
+   }
+   if(r===start&&!stream.edgeReady(p.x,p.y)){points.length=0;break;}
+   points.push([px,py]);
   }
   if(!points.length)continue;
-  const step={lane:l,points,metres:end-station};
+  const step={lane:l,points,metres:(crossing?.at??end)-station};
+  const onward={via:[...via,step],d:d+step.metres};
+  if(crossing){pending.push({...onward,...crossing});continue;}
   if(last){
-   const steps=[...via,step];
-   return {metres:d+step.metres,steps,geo:steps.flatMap(s=>s.points.map(([x,y])=>[scene.origin[0]-y/unit,scene.origin[1]+x/scale]))};
+   const steps=onward.via;
+   return {metres:onward.d,steps,geo:steps.flatMap(s=>s.points.map(([x,y])=>[scene.origin[0]-y/unit,scene.origin[1]+x/scale]))};
   }
-  for(const next of l.next)if(!seen.has(next)&&usable.has(next))pending.push({l:next,station:0,d:d+step.metres,via:[...via,step]});
+  for(const next of l.next)if(!seen.has(next)&&next.road.width>car.visualWidth+.3)pending.push({...onward,l:next,station:0,r});
  }
  return null;
 }

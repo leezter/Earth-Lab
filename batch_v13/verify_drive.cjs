@@ -10,7 +10,7 @@ const url='http://127.0.0.1:47855';
  try{
   const p=await browser.newPage({viewport:{width:1440,height:900}});
   p.on('pageerror',err=>report.errors.push(err.message));
-  const jobs=(await(await fetch(url+'/api/sites')).json()).filter(j=>j.geometry_ready&&j.world_cell.frame.id==='8b9baf04714dc39e'&&!j.world_cell.y);
+  const jobs=await require('./verify_sites.cjs').sitesFor(url,j=>j.geometry_ready&&j.world_cell.frame.id==='8b9baf04714dc39e'&&!j.world_cell.y);
   const at=x=>jobs.find(j=>j.world_cell.x===x);
   assert(at(0)&&at(-1)&&at(-2),'Need three accepted Bradford regions');
   let offline=true;

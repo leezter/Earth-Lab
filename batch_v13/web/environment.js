@@ -41,16 +41,24 @@ export class Environment{
    if(!r.ok)throw Error('Weather unavailable');
    const d=await r.json();
    if(!Number.isFinite(d.current.time))throw Error('Missing forecast');
+   if(this.distant(key,this.point))return;
    this.source=d;this.zone=d.timezone;this.origin=key;
    this.next=performance.now()+600000;this.failed=false;
    this.fmt=new Intl.DateTimeFormat('en-GB',{timeZone:this.zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   }catch{this.failed=true;this.next=performance.now()+60000;}
   finally{this.busy=false;}
  }
+ distant(a,b){
+  return Math.hypot(a[0]-b[0],((a[1]-b[1]+540)%360-180)*Math.cos(b[0]*D))>.045;
+ }
  step(dt,paused,point){
   const live=$('time-mode').value==='live',weather=$('weather').value,scale=+$('time-scale').value;
   const [lat,lon]=point;
-  if(this.origin&&Math.hypot(lat-this.origin[0],(lon-this.origin[1])*Math.cos(lat*D))>.045){
+  if(this.point&&this.distant(this.point,point)){
+   this.rain=0;this.wet=0;this.snow=0;this.next=0;this.failed=false;
+  }
+  this.point=point;
+  if(this.origin&&this.distant(this.origin,point)){
    this.origin=null;this.source=null;this.zone=null;this.next=0;this.fmt=null;
   }
   if(live||weather==='live')this.refresh(point);
@@ -65,9 +73,9 @@ export class Environment{
   const altitude=sun(new Date(stamp),lat,lon);
   this.night=clamp((6-altitude)/13);this.twilight=clamp(1-Math.abs(altitude-3)/10);
   const v=this.source?.current,age=v?(Date.now()/1000-v.time)/60:Infinity;
-  this.type=weather==='live'?(age<90?condition(v):'clear'):weather;
+  this.type=weather==='live'?(age>=-20&&age<90?condition(v):'clear'):weather;
   const water={drizzle:.25,rain:.58,'heavy-rain':1,storm:1}[this.type]||0;
-  this.wind=weather==='live'&&v?v.wind_speed_10m:14;
+  this.wind=weather==='live'&&v&&age<90&&Number.isFinite(v.wind_speed_10m)?v.wind_speed_10m:14;
   if(!paused){
    this.rain+=(water-this.rain)*Math.min(1,dt*1.5);
    this.wet+=(water-this.wet)*Math.min(1,dt*(water>.1?.45:.035));
@@ -79,7 +87,8 @@ export class Environment{
    const fmt=this.fmt||new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',hour:'2-digit',minute:'2-digit'});
    const offset=this.zone?0:Math.round(lon/15)*3600000;
    const clock=fmt.format(stamp+offset);
-   $('conditions').textContent=clock+' · '+this.type.replace('-',' ')+(weather==='live'&&v&&age<90?' · '+Math.round(v.temperature_2m)+'°C':'')+(weather==='live'&&age>30?' · '+(age<90?'stale':'fallback'):'');
+   this.hour=Number(clock.slice(0,2));
+   $('conditions').textContent=clock+(live&&!this.zone?' approx.':'')+' · '+this.type.replace('-',' ')+(weather==='live'&&v&&age<90?' · '+Math.round(v.temperature_2m)+'°C':'')+(weather==='live'&&age>30?' · '+(age<90?'stale':'fallback'):'');
    $('source').textContent=(this.zone||'Approximate solar time')+(weather==='live'?(v?' · Open-Meteo model '+fmt.format(v.time*1000)+' · '+Math.max(0,Math.round(age))+' min old':' · '+(this.failed?'Offline, clear fallback':'Updating weather…')):' · manual weather');
   }
  }

@@ -22,10 +22,51 @@ function strokes(ctx,lines,tint,width){
  for(const line of lines||[]){if(!line.length)continue;ctx.moveTo(...line[0]);for(let i=1;i<line.length;i++)ctx.lineTo(...line[i]);}
  ctx.stroke();
 }
+let painter,sequence=0;
+const scheduled=new Map();
+// Draw a new scene once, away from the driving thread. The synchronous path
+// below remains usable when module workers or transferable bitmaps fail.
+function prepare(view){
+ if(typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||typeof document==='undefined')return Promise.resolve();
+ return new Promise(resolve=>{
+  const id=++sequence;
+  const finish=image=>{
+   clearTimeout(timer);scheduled.delete(id);
+   if(view.disposed)image?.close();
+   else if(image){view.image=image;view.transferred=true;}
+   resolve();
+  };
+  const timer=setTimeout(()=>finish(null),6000);
+  scheduled.set(id,finish);
+  try{
+   if(!painter){
+    painter=new Worker(new URL('./scenery-worker.js',import.meta.url),{type:'module'});
+    painter.onmessage=({data})=>{
+     const done=scheduled.get(data.id);
+     if(done)done(data.image);else data.image?.close();
+    };
+    painter.onerror=()=>{
+     painter.terminate();painter=null;
+     for(const done of scheduled.values())done(null);
+    };
+   }
+   const scene={...view.scene};
+   // Ground drawing has no need for the collision and height graphs.
+   for(const k of ['surface_network','terrain','bridge_report','parked_cars','traffic_hardware','road_closures'])delete scene[k];
+   painter.postMessage({id,scene});
+  }catch{finish(null);}
+ });
+}
+export async function workerTextures(){
+ await Promise.allSettled(materials.map(async name=>{
+  const response=await fetch(new URL('./fleet/'+name+'.jpg',import.meta.url));
+  if(response.ok)textures.set(name,await createImageBitmap(await response.blob()));
+ }));
+}
 export class Preview {
- constructor(scene){this.scene=scene;this.overheadIds=new Set((scene.bridge_overheads||[]).map(r=>r.building_id));}
+ constructor(scene){this.scene=scene;this.overheadIds=new Set((scene.bridge_overheads||[]).map(r=>r.building_id));this.ready=prepare(this);}
  ground(ctx){
-  if(this.image&&revision!==this.revision)this.dispose();
+  if(this.image&&!this.transferred&&revision!==this.revision)this.release();
   if(this.image){ctx.drawImage(this.image,-192,-192,384,384);return;}
   if(typeof document!=='undefined'){
    const image=document.createElement('canvas');image.width=image.height=3072;
@@ -34,7 +75,12 @@ export class Preview {
   }
   this.paint(ctx);
  }
- dispose(){if(this.image){this.image.width=this.image.height=0;this.image=null;}}
+ release(){
+  if(!this.image)return;
+  if(this.transferred)this.image.close();else this.image.width=this.image.height=0;
+  this.image=null;
+ }
+ dispose(){this.disposed=true;this.release();}
  paint(ctx){
   const s=this.scene;
   ctx.save();ctx.beginPath();ctx.rect(-192,-192,384,384);ctx.clip();

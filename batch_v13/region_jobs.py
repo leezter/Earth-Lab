@@ -54,19 +54,25 @@ def snapshot(identifier):
     status=job['status']
     if ready:status='built'if len(manifest['tiles'])==36 else'rendering'if identifier==RENDER_ACTIVE else'ready'
     return {**job,'status':status,'geometry_ready':ready,'ready_tiles':len(manifest['tiles']),
-            'tile_count':36,'manifest_version':manifest['version'],'render_status':render.get('status'),
+            'tile_count':36,'manifest_version':manifest['version'],'render_status':('built' if status=='built' and not render.get('error') else render.get('status')),
             'detail_error':render.get('error'),'first_tile_seconds':manifest.get('first_tile_seconds'),
             'completed_seconds':manifest.get('completed_seconds'),
             'render_geometry_ready':(path/'preparation-acceptance.json').exists(),
             'mesh_status':'meshing'if identifier==MESH_ACTIVE else'queued'if identifier in MESHING else'ready'if(path/'preparation-acceptance.json').exists()else None}
 
 
-def catalog():
+def catalog(offset=0,places=False):
     current=read(ROOT/'freeze.json')['id']
     recent=sorted(STORE.glob('region-*/job.json'),key=lambda p:p.stat().st_mtime_ns,reverse=True)
     results=[]
     for p in recent:
-        if read(p)['renderer_freeze']==current:
+        job=read(p)
+        if job['renderer_freeze']==current:
+            cell=job['world_cell']
+            if places and (cell['x'] or cell['y'] or cell['frame']['fixture']):continue
+            if offset>0:
+                offset-=1
+                continue
             results.append(snapshot(p.parent.name))
             if len(results)>=80:break
     return results
@@ -146,7 +152,8 @@ def interest(frame,cells):
             path=folder(identifier)/'job.json';job=read(path);cell=job['world_cell']
             job['queue_priority']=10+rank.get((cell['x'],cell['y']),100) if cell['frame']['id']==frame else 1000
             save(path,job)
-    return {'queued':len(PREPARING),'active':PREPARE_ACTIVE}
+    import shutil
+    return {'queued':len(PREPARING),'active':PREPARE_ACTIVE,'free_bytes':shutil.disk_usage(ROOT).free}
 
 
 def prepare(identifier):
@@ -275,7 +282,12 @@ def render_loop():
                 RENDER_ACTIVE=None
                 state=read(folder(identifier)/'render-state.json')
                 if state.get('status')=='failed':RENDERING.discard(identifier)
-                elif identifier in RENDERING:save(folder(identifier)/'render-state.json',{'status':'queued'})
+                elif identifier in RENDERING:
+                    path=folder(identifier)
+                    if snapshot(identifier)['ready_tiles']==36:
+                        RENDERING.discard(identifier)
+                        save(path/'render-state.json',{**state,'status':'built'})
+                    else:save(path/'render-state.json',{**state,'status':'queued'})
     finally:
         with LOCK:
             RENDER_ACTIVE=None;RENDER_DISPATCHING=False

@@ -41,8 +41,15 @@ export function fitBody(car){
  car.colliderLength=l;car.colliderWidth=w;
  window.RacerPhysics.initCar(car,p?.mass?'GT':car.baseKind);
 }
-export function paintVehicle(ctx,p,brake,reverse,now,night,turn=0){
+export function paintVehicle(ctx,p,brake,reverse,now,night,turn=0,spray=0){
  const l=p.visualLength,w=p.visualWidth,im=artwork(p);
+ if(spray>.05)for(const side of [-1,1]){
+  const x=side*w*.4;
+  ctx.save();ctx.translate(x,l*.45);ctx.rotate(-side*.1);ctx.scale(.56,1+3*spray);
+  const g=ctx.createRadialGradient(0,.15,0,0,.7,1);
+  g.addColorStop(0,'rgba(189,211,218,'+Math.min(.6,spray*.48)+')');g.addColorStop(1,'#93b7c600');
+  ctx.fillStyle=g;ctx.fillRect(-1,0,2,2);ctx.restore();
+ }
  ctx.fillStyle='#06172555';ctx.beginPath();ctx.roundRect(-w/2+.11,-l/2+.16,w,l,.26);ctx.fill();
  if(im.complete&&im.naturalWidth){
   const h=p.model?.scale||l,b=p.model?.scale?h/2:w;

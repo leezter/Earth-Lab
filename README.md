@@ -5,7 +5,7 @@ environment as an optional quality upgrade; the browser draws runtime scenery
 and drives a dynamic car using the copied RacingVibes
 vehicle, gearbox and Planck physics runtime.
 
-**The maintained game is `batch_v13/`, renderer `streaming-v13.17`, on
+**The maintained game is `batch_v13/`, renderer `streaming-v13.21`, on
 http://127.0.0.1:47855/.** Earlier games and duplicate development snapshots
 have been removed from the working tree. The directory name stays unchanged
 because source paths participate in renderer and cache identities.
@@ -21,11 +21,36 @@ $earthPython = "$env:LOCALAPPDATA\Programs\BeamNG.Earth.Berlin.Realism\.venv\Scr
 & $earthPython stop.py
 ```
 
-Launch opens the gallery; follow its driving link, or open `/` directly.
-Closing the browser leaves the server running. **Stop Earth Lab.cmd** stops it.
-Search or click the map, select a location and generate it. Existing accepted
-areas remain playable during generation. WASD/arrows drive, S brakes then
-reverses, Space brakes, P pauses and R recovers.
+Launch opens the driving menu. Closing the browser leaves the server running.
+**Stop Earth Lab.cmd** stops it. Open the Gallery from the footer to see earlier
+outputs. Try `53.768121, -1.849015` for Bradford or `53.726298, -1.859909`
+for Halifax. Select a point, generate the area, then drive when its roads are
+accepted. Blender scenery is an optional upgrade under Streaming & diagnostics.
+It can take several minutes to finish a detailed district.
+
+| Control | Action |
+| --- | --- |
+| W / S or up / down | Accelerate, brake and reverse |
+| A / D or left / right | Steer |
+| Space / P / R | Brake, pause or recover |
+| M / Escape | Open the world map or return to the car |
+| L | Toggle beacons in a police car or ambulance |
+| Earth Lab menu | Switch vehicles, adjust time, weather and traffic, save or continue |
+
+The atlas switches between street maps and satellite imagery. Click to choose a
+destination and set a waypoint or bookmark. A route appears on connected roads
+when available. Distant targets show a direct bearing. Switching locations is
+a separate action. The car stays in the existing scene during preparation.
+
+Live local time and live weather are independent. Both use the selected game
+location rounded to 0.01 degrees with Open-Meteo. The desktop clock supplies
+the current instant. Custom time supports a frozen clock and speeds up to 60×.
+Traffic is simulated. Choose the driving side manually when regional guesses
+are wrong. Saved drives refer to the local job and a safe point on its road.
+Keep the same browser profile and local server address to use them.
+
+Read the [test report and remaining limits](docs/free-drive.md) before relying
+on long trips. Fresh downloads and dense junctions can still outrun preparation.
 
 Generation uses the existing Earth Python environment (including Shapely,
 NumPy, Pillow and the installed map readers), adapters under
@@ -40,6 +65,8 @@ the installed adapters as part of routine development.
 [The edition README](batch_v13/README.md) explains streaming, readiness and
 current acceptance. [Development notes](docs/development.md) describe the code,
 design decisions, sources, historical recovery and remaining limits.
+The [implementation plan](docs/implementation-plan.md) covers continuous
+driving, the world map, Blender artwork, vehicles, weather and traffic.
 [AGENTS.md](AGENTS.md) gives maintenance rules.
 
 ```powershell

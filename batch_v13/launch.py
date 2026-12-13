@@ -14,5 +14,5 @@ try:
    if p.poll()is not None:raise RuntimeError(f'Batch viewer failed. See {ROOT / "server.log"}.')
    time.sleep(.25)
   else:raise RuntimeError('Batch viewer did not start')
- webbrowser.open(URL+'/gallery.html')
-except Exception as e:ctypes.windll.user32.MessageBoxW(0,str(e),'Earth Lab · Bridges v10',0x10)
+ webbrowser.open(URL+'/')
+except Exception as e:ctypes.windll.user32.MessageBoxW(0,str(e),'Earth Lab · Free drive',0x10)

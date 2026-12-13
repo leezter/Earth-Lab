@@ -28,13 +28,28 @@ Browser `app.js` owns input/car; `streaming.js` owns the region window/handoffs.
 and `elevation.js` resolves support. `bridge-collision.js`/`bridge-compositing.js`
 separate contact and visual ordering. `picker.js`/`world-map.js` select locations.
 
+The map reader selects one complete local Overture release or consults the
+adapter catalogue on a miss. `map_release.py` records the release in source
+evidence and retries a retired release against the whole extent. Discovery
+is local to Earth Lab. Separate jobs can use different releases, so full
+boundary validation still applies. The shared adapter installation is unchanged.
+
+`web/scenery-worker.js` paints the ground ahead of travel. `traffic.js` owns
+the lane graph, nearby bodies and junction reservations. `navigation.js` traces
+paths over verified links. `conditions.py` and `web/environment.js` supply
+weather, local time, lighting and grip. The new Blender vehicles come from
+`tools/build_fleet.py`. Build into a fresh ignored review directory, inspect
+the images and dimensions and use a new freeze for accepted asset changes.
+Git attributes reproduce the required source line endings on checkout.
+
 ## Decisions future changes must preserve
 
 - Physics positions/velocities use **30 engine units per metre**. Authored
   inertia/collider dimensions are distinct from metre-scaled sprite artwork.
-  The 60 Hz wall-clock / 1/75-second engine step is intentional. Original copied
-  hashes are in `racingvibes-source-snapshot.json`; current runtime includes later
-  Earth Lab changes.
+  As of v13.21 the engine advances at 75 fixed steps per second of elapsed
+  time. The previous 60 steps at 1/75 second advanced 0.8 simulation seconds
+  per second. Interpolation now uses the same fixed interval. Original copied
+  hashes are in `racingvibes-source-snapshot.json`.
 - Roads have exclusive material ownership on a shared millimetre grid. Node
   boundaries together before ownership/export: separate rounding reintroduces
   overlaps. Keep independent coverage and overlap acceptance.
@@ -110,6 +125,12 @@ chronology. Desktop checks do not establish Android, all-route, cross-datum,
 full 3D, or worldwide visual acceptance.
 
 ## Sources and licences
+
+- The atlas credits OpenStreetMap contributors and [EOX Sentinel-2 cloudless](https://maps.eox.at/),
+  2016, containing modified Copernicus Sentinel data, CC BY 4.0. Imagery is
+  for the map. The street scene uses generated geometry and materials.
+- [Open-Meteo](https://open-meteo.com/) supplies modelled current conditions
+  and time zone names in live modes. Check provider terms for distribution.
 
 - Map geometry: Overture Maps and upstream OpenStreetMap contributors, Microsoft,
   TomTom and other providers. Retain [Overture attribution](https://docs.overturemaps.org/attribution/)

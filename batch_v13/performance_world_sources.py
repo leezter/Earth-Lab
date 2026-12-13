@@ -60,11 +60,11 @@ class Reader:
         from world_grid import longitude_ranges
         ranges=longitude_ranges(bounds[1],bounds[3])
         keys=sorted({key for west,east in ranges for key in mapcells.cells_for_bbox(bounds[0],west,bounds[2],east)})
-        self.md=mapdata.MapData(str(backend.CACHE),backend.FETCH)
+        from map_release import acquire
         merged={name:{}for name in ('roads','buildings','land_use','water')}
         credits=[];provenance=[];duplicates={name:0 for name in merged}
-        for source_key in keys:
-            cell=self.md.cell(source_key,layers=tuple(merged))
+        cells,release=acquire(backend.CACHE,backend.FETCH,keys,tuple(merged))
+        for cell in cells:
             credits.append(cell.credit_line());provenance.extend(cell.provenance)
             for name,items in merged.items():
                 features=cell.layers.get(name)
@@ -91,7 +91,7 @@ class Reader:
         hashes={name:hashlib.sha256(json.dumps([
             {key:row[key]for key in ('id','kind','attrs','parts')}for row in feature.rows
         ],sort_keys=True,default=str,separators=(',',':')).encode()).hexdigest()for name,feature in layers.items()}
-        sources={'policy':'covering-source-cells-v1','cells':list(map(str,keys)),
+        sources={'release':release,'policy':'covering-source-cells-v1','cells':list(map(str,keys)),
                  'layer_sha256':hashes,'merged_duplicate_features':duplicates,'provenance':provenance}
         result=SimpleNamespace(layers=layers,key=','.join(map(str,keys)),
                                credit_line=lambda:'; '.join(sorted(set(credits))),world_sources=sources)

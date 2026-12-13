@@ -1,6 +1,6 @@
 import {tileCache} from './tile-cache.js';
 export class WorldStream {
- constructor({load,activate,message}){Object.assign(this,{load,activate,message});this.entries=new Map();this.pending=new Set();this.active=null;this.enabled=true;this.epoch=0;this.last=0;this.handoffs=0;this.evictions=0;this.errors=[];this.retries=new Set();this.attempts=new Map();this.interestSignature='';this.wanted=new Set();this.resident=new Set();this.trace=[];this.stops=0;this.meanSeconds=10;}
+ constructor({load,activate,message}){Object.assign(this,{load,activate,message});this.entries=new Map();this.pending=new Set();this.active=null;this.enabled=true;this.epoch=0;this.last=0;this.handoffs=0;this.evictions=0;this.errors=[];this.retries=new Set();this.attempts=new Map();this.interestSignature='';this.wanted=new Set();this.resident=new Set();this.trace=[];this.stops=0;this.slowdowns=0;this.meanSeconds=10;}
  key(cell){return `${cell.x},${cell.y}`;}
  linked(entry){return !!entry?.scene&&entry.edges?.has(this.key(this.active.scene.world_cell));}
  connected(entry){
@@ -10,9 +10,9 @@ export class WorldStream {
    for(const key of current.edges||[]){const next=this.entries.get(key);if(next?.scene&&!seen.has(key)){seen.add(key);pending.push(next);}}
   }return false;
  }
- reset(entry){this.epoch++;this.motion=null;this.previousKey=null;this.wanted.clear();this.resident.clear();this.blocked=false;this.last=-Infinity;for(const old of this.entries.values())if(old!==this.active){old.district?.dispose();old.parked?.dispose();}this.entries.clear();this.pending.clear();this.attempts.clear();this.retries.clear();this.active=entry;this.interestSignature='';if(entry){entry.edges=new Set();this.entries.set(this.key(entry.scene.world_cell),entry);}}
+ reset(entry){this.epoch++;this.motion=null;this.previousKey=null;this.wanted.clear();this.resident.clear();this.blocked=false;this.limiting=false;this.last=-Infinity;for(const old of this.entries.values())if(old!==this.active){old.district?.dispose();old.parked?.dispose();}this.entries.clear();this.pending.clear();this.attempts.clear();this.retries.clear();this.active=entry;this.interestSignature='';if(entry){entry.edges=new Set();this.entries.set(this.key(entry.scene.world_cell),entry);}}
  get decodedBytes(){return tileCache.decodedBytes+[...this.entries.values()].reduce((n,e)=>n+(e.parked?.decodedBytes||0),0);}
- get state(){return {stops:this.stops,events:this.trace.slice(-15),enabled:this.enabled,active:this.active?.scene.world_cell,loaded:[...this.entries.values()].filter(e=>e.scene).length,pending:this.pending.size,decodedBytes:this.decodedBytes,tileCacheBytes:tileCache.decodedBytes,tileCacheBudget:tileCache.budget,tileEvictions:tileCache.evictions,busy:this.pending.size>0,handoffs:this.handoffs,evictions:this.evictions,errors:this.errors.slice(-4)};}
+ get state(){return {stops:this.stops,slowdowns:this.slowdowns,events:this.trace.slice(-15),enabled:this.enabled,active:this.active?.scene.world_cell,loaded:[...this.entries.values()].filter(e=>e.scene).length,pending:this.pending.size,decodedBytes:this.decodedBytes,tileCacheBytes:tileCache.decodedBytes,tileCacheBudget:tileCache.budget,tileEvictions:tileCache.evictions,busy:this.pending.size>0,handoffs:this.handoffs,evictions:this.evictions,errors:this.errors.slice(-4)};}
  bounds(){
   const cell=this.active?.scene.world_cell,best={x0:-192,y0:-192,x1:192,y1:192};if(!cell)return best;
   const has=(x,y)=>this.connected(this.entries.get(`${cell.x+x},${cell.y+y}`));let area=1;
@@ -70,6 +70,12 @@ export class WorldStream {
   };
   if(Math.abs(x)>145&&vx*x>=0)protect(Math.sign(x),0);
   if(Math.abs(y)>145&&vy*y>=0)protect(0,Math.sign(y));
+  if(car.indicator&&speed>3){
+   // A turn near a junction can change the next edge before lateral velocity builds.
+   const dir=car.indicator*Math.sign(car.speed||1);
+   if(Math.abs(vx)>Math.abs(vy)&&Math.abs(y)>55)protect(0,Math.sign(vx)*dir);
+   else if(Math.abs(vy)>Math.abs(vx)&&Math.abs(x)>55)protect(-Math.sign(vy)*dir,0);
+  }
   return list.slice(0,7);
  }
  progress(){const ready=[...this.entries.values()].filter(e=>e.scene),failed=[...this.entries.values()].filter(e=>e.state==='failed'),tiles=ready.reduce((n,e)=>n+e.district.detailState.ready,0);this.message(`${ready.length} connected areas · ${tiles} detailed tiles · ${this.pending.size} areas preparing ahead${failed.length?' · '+failed.length+' blocked: '+failed[0].error+(failed[0].retryAt?' · retrying automatically':' · use Retry scenery / surroundings'):''}`);}
@@ -92,13 +98,13 @@ export class WorldStream {
    const cy=dy? -Math.sign(dy)*112:Math.max(-112,Math.min(112,car.y/30));
    entry.district.prefetch({x0:cx-80,x1:cx+80,y0:cy-60,y1:cy+60});
   }
-  if(signature!==this.interestSignature){this.interestSignature=signature;this.request('/api/world/interest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({frame:cell.frame.id,cells:interest})}).catch(error=>this.message(error.message));}
+  if(signature!==this.interestSignature){this.interestSignature=signature;this.request('/api/world/interest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({frame:cell.frame.id,cells:interest})}).then(r=>{this.freeBytes=r.free_bytes;}).catch(error=>this.message(error.message));}
   // Three outstanding jobs, with one extra urgent slot after an abrupt turn.
   const candidate=cells.find(c=>{
    const k=this.key(c),e=this.entries.get(k);
    if(this.pending.has(k))return false;
    if(!e)return true;
-   if(e.state==='failed')return e.retryAt&&Date.now()>=e.retryAt;
+   if(e.state==='failed')return (e.retryAt&&Date.now()>=e.retryAt)||(c===cells[0]&&e.checkAfter&&Date.now()>=e.checkAfter);
    return e.state==='prepared'&&this.resident.has(k)&&this.references(c).length;
   });
   if(candidate&&this.pending.size<(candidate===cells[0]?4:3)){
@@ -173,7 +179,7 @@ export class WorldStream {
     Object.assign(entry,loaded,{state:'ready',readyAt:performance.now()});loaded=null;
     this.attempts.delete(key);this.record('ready',key,{seconds:(entry.readyAt-started)/1000});break;
    }
-  }catch(error){if(epoch===this.epoch){entry.state='failed';entry.error=error.message;const count=(this.attempts.get(key)||0)+1;this.attempts.set(key,count);if(error.retryable&&count<=3)entry.retryAt=Date.now()+5000*3**(count-1);this.record('failed',key,{reason:error.message});this.errors.push(error.message);this.errors=this.errors.slice(-8);this.progress();}}
+  }catch(error){if(epoch===this.epoch){entry.state='failed';entry.error=error.message;const count=(this.attempts.get(key)||0)+1;this.attempts.set(key,count);if(error.retryable&&count<=3)entry.retryAt=Date.now()+5000*3**(count-1);else if(error.retryable)entry.checkAfter=Date.now()+180000;this.record('failed',key,{reason:error.message});this.errors.push(error.message);this.errors=this.errors.slice(-8);this.progress();}}
   finally{loaded?.district.dispose();loaded?.parked.dispose();if(epoch===this.epoch){this.pending.delete(key);this.trim();}}
  }
  draw(ctx,method,car,...args){if(!this.active)return;const c=this.active.scene.world_cell;

@@ -19,7 +19,16 @@ export function pointAt(lane,station){
  const x=(b[0]-a[0])/d,y=(b[1]-a[1])/d,u=clamp(station-lane.lengths[i-1],0,d);
  return {x:a[0]+x*u-y*lane.offset,y:a[1]+y*u+x*lane.offset,angle:Math.atan2(y,x)};
 }
-export function network(scene){
+const graphs=new WeakMap();
+export function preparedGraph(scene,side='auto'){
+ const saved=graphs.get(scene);
+ if(saved?.side===side)return saved.graph;
+ const graph=network(scene,side);
+ graphs.set(scene,{side,graph});
+ return graph;
+}
+export function network(scene,side='auto'){
+ const left=side==='auto'?scene.driving_left:side==='left';
  const lanes=new Map(),starts=new Map(),nodes=new Map();
  for(const r of scene.surface_network.surfaces){
   const t=r.source_tags||{};
@@ -31,7 +40,7 @@ export function network(scene){
    for(let i=1;i<points.length;i++)lengths.push(lengths.at(-1)+Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]));
    if(lengths.at(-1)<.25)continue;
    const lane={road:r,sign,id:r.id+'/'+sign,points,lengths,length:lengths.at(-1),limit:limit(t),tags:t,
-    offset:forward||back||r.width<4.8?0:(scene.driving_left?-1:1)*Math.min(1.8,r.width/4),
+    offset:forward||back||r.width<4.8?0:((t.driving_side?t.driving_side==='left':left)?-1:1)*Math.min(1.8,r.width/4),
     start:r.nodes[sign===1?0:r.nodes.length-1],end:r.nodes[sign===1?r.nodes.length-1:0],
     way:r.id.split('-')[1],controls:[]};
    if(!starts.has(lane.start))starts.set(lane.start,[]);
@@ -76,11 +85,22 @@ export class Traffic{
     if(A&&B&&Math.abs(A.z-B.z)>Math.max(A.profile.model.height,B.profile.model.height))contact.setEnabled(false);
    });
   }
-  this.scene=scene;this.graph=network(scene);
+  const choice=typeof document==='undefined'?'auto':document.getElementById('side').value;
+  if(this.side!==choice){while(this.cars.length)this.remove(this.cars[0]);this.initial=true;this.spawnIn=0;}
+  this.side=choice;
+  this.scene=scene;this.graph=preparedGraph(scene,choice);
   this.pool=[...this.graph.lanes.values()].filter(l=>l.length>15);
   for(const v of [...this.cars]){
-   v.x-=ox;v.y-=oy;const lane=this.graph.lanes.get(v.lane.id);
-   if(!lane||projectLine(lane.points,v.x,v.y).distance>8){this.remove(v);continue;}
+   v.x-=ox;v.y-=oy;
+   // Context clipping can renumber a way. Match on the mapped way, level,
+   // direction and nearest point instead of reusing its segment ordinal.
+   let lane,best=8;
+   for(const possible of this.graph.lanes.values()){
+    if(possible.way!==v.lane.way||possible.sign!==v.lane.sign||possible.road.kind!==v.lane.road.kind)continue;
+    const p=projectLine(possible.points,v.x,v.y);
+    if(p.distance<best&&p.tx*Math.cos(v.angle)+p.ty*Math.sin(v.angle)>.25){best=p.distance;lane=possible;}
+   }
+   if(!lane){this.remove(v);continue;}
    v.lane=lane;v.next=null;
    v.body.setTransform(planck.Vec2(v.x,v.y),v.angle);
   }
@@ -111,7 +131,9 @@ export class Traffic{
  step(car,stream,dt,env,density){
   if(!this.world)return;
   this.epoch+=dt;
-  if(!density){while(this.cars.length)this.remove(this.cars[0]);return;}
+  if(!density){while(this.cars.length)this.remove(this.cars[0]);this.initial=true;return;}
+  if(env.hour<5||env.hour>=23)density=Math.ceil(density*.55);
+  else if(env.hour<7||env.hour>=20)density=Math.ceil(density*.78);
   this.spawnIn-=dt;
   if(this.spawnIn<=0){this.spawn(car,stream,density);this.spawnIn=.65;}
   for(const [key,c]of this.claims)if(c.until<this.epoch)this.claims.delete(key);
@@ -161,10 +183,18 @@ export class Traffic{
     }
     if(d<0&&d> -30&&side<4&&o.profile.emergency)target=Math.min(target,3);
    }
-   if(next&&remaining<14&&lane.next.length>1){
+   if(next&&remaining<22&&(lane.next.length>1||lane.controls.some(c=>c.kind==='give_way')||next.tags.junction==='roundabout')){
+    const yielding=lane.controls.some(c=>c.kind==='give_way')||next.tags.junction==='roundabout'&&lane.tags.junction!=='roundabout';
+    // Keep an exit clear, and wait for conflicting vehicles before entering.
+    const exit=pointAt(next,Math.min(next.length,l/2+3));
+    const occupied=all.some(o=>o!==v&&Math.abs(v.z-o.z)<2.8&&
+      (Math.hypot(o.x-exit.x,o.y-exit.y)<(l+o.profile.visualLength)*.45||
+       yielding&&o.lane&&o.lane!==lane&&o.lane.end===lane.end&&o.speed>1&&
+       (o.lane.length-o.station)/o.speed<3.2));
+    if(occupied)gap=Math.min(gap,remaining-l/2-2);
     const lock=this.claims.get(lane.end);
     if(lock&&lock.id!==v.id)gap=Math.min(gap,remaining-l/2-2);
-    else if(gap>remaining&&remaining<9)this.claims.set(lane.end,{id:v.id,until:this.epoch+1.6});
+    else if(gap>remaining&&remaining<9)this.claims.set(lane.end,{id:v.id,until:this.epoch+Math.min(3,.8+l/Math.max(3,v.speed))});
    }
    target=Math.min(target,Math.sqrt(Math.max(0,gap)*6.5));
    v.brake=target<v.speed-.4;v.turn=Math.abs(turn)>.45?Math.sign(turn):0;
@@ -181,7 +211,7 @@ export class Traffic{
   for(const v of this.cars){
    if((v.lane.road.kind==='deck')!==deck)continue;
    ctx.save();ctx.translate(v.x,v.y);ctx.rotate(v.angle+Math.PI/2);
-   paintVehicle(ctx,v.profile,v.brake,false,env.elapsed*1000,env.night,v.turn);ctx.restore();
+   paintVehicle(ctx,v.profile,v.brake,false,env.elapsed*1000,env.night,v.turn,env.wet*Math.min(1,v.speed/18));ctx.restore();
   }
  }
 }

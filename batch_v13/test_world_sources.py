@@ -17,7 +17,8 @@ class WorldSourceTests(unittest.TestCase):
             def __init__(self,geometry):self.geometry=geometry
             def parts(self,index):return [[np.asarray(self.geometry.exterior.coords)]]
         class MapData:
-            def __init__(self,*args):pass
+            def __init__(self,*args,release):self.release=release
+            def has(self,key,layer):return False
             def close(self):pass
             def cell(self,key,layers):
                 calls.append(key)
@@ -25,7 +26,7 @@ class WorldSourceTests(unittest.TestCase):
                 return SimpleNamespace(layers={'roads':Empty(),'buildings':Empty(),'land_use':Part(polygon),'water':Empty()},
                                        provenance=[],credit_line=lambda:'Authored source-cell test')
         CACHE.clear()
-        with patch('performance_world_sources.mapcells.cells_for_bbox',return_value=['source-a','source-b']),patch('performance_world_sources.mapdata.MapData',MapData):
+        with patch('map_release.discover',return_value='2026-01-01.0'),patch('performance_world_sources.mapcells.cells_for_bbox',return_value=['source-a','source-b']),patch('performance_world_sources.mapdata.MapData',MapData):
             reader=Reader();data=reader.cell_at(0,0);reader.close()
         self.assertEqual(calls,['source-a','source-b'])
         self.assertEqual(data.layers['land_use'].ids,['one-mapped-area'])

@@ -69,12 +69,12 @@ class Handler(baseline.Handler):
   uri=urlparse(self.path);query=parse_qs(uri.query);route=uri.path
   try:
    if route=='/api/health':return self.reply({'ok':True,'edition':'streaming-v13','renderer':jobs.read(ROOT/'freeze.json')['id']})
-   if route=='/api/sites':return self.reply(jobs.catalog())
+   if route=='/api/sites':return self.reply(jobs.catalog(max(0,int(query.get('offset',['0'])[0])),query.get('places')==['1']))
    if route=='/api/render-queue':return self.reply(jobs.queue_state())
    if route=='/config.js':
     from parked_cars import vehicle_catalog
     fleet=[{k:v[k] for k in ('kind','variant','asset','width','length','height','mass','wheelbase','sprint','top','scale','name') if k in v}for v in vehicle_catalog()]
-    return self.raw('window.EARTH_BATCH_SITES='+json.dumps(jobs.catalog())+';window.EARTH_FLEET='+json.dumps(fleet)+';','application/javascript')
+    return self.raw('window.EARTH_BATCH_SITES='+json.dumps(jobs.catalog(places=True))+';window.EARTH_FLEET='+json.dumps(fleet)+';','application/javascript')
    if route=='/api/job':return self.reply(jobs.snapshot(query.get('id',[''])[0]))
    if route=='/api/data':
     identifier=query.get('id',[''])[0];folder=jobs.folder(identifier)

@@ -1,12 +1,26 @@
 # Continuous generation while driving
 
 The maintained Earth Lab game runs on **port 47855**, with renderer identity
-**streaming-v13.17**. Root `launch.py`/`stop.py` are the normal entry points;
+**streaming-v13.21**. Root `launch.py`/`stop.py` are the normal entry points;
 the same scripts here remain available. Setup, controls and quick checks are in
 the [root README](../README.md). Earlier games and duplicate source snapshots
 are retained through Git history rather than parallel working trees.
 
-## Streaming-first changes (V13.16 / V13.17)
+## Free drive (V13.18 through V13.21)
+
+See [the current driving and rendering checks](../docs/free-drive.md).
+The viewer keeps up to six loaded scenes while the server can prepare further
+ahead. Heading, reverse velocity, steering, measured preparation time and the
+last blocked exit inform the next requests. Traffic and navigation use directed
+roads. Each crossing requires the existing shared-edge acceptance.
+
+A dedicated browser worker prepares each 3072 × 3072 ground preview. The
+fallback draws on the main thread if worker drawing fails. Each RGBA preview
+uses 36 MiB, up to 216 MiB for six scenes, excluding temporary copies, textures,
+physics and GPU resources. The separate detailed tile budget remains 384 MiB.
+The original 1536-square measurements below describe the older build.
+
+## Historical streaming changes (V13.16 / V13.17)
 
 V13.17 adds independent temporary files for concurrent atomic state writes.
 Repeated seam checks no longer race on one shared temporary filename.
@@ -54,7 +68,7 @@ is retained through recovery/handoffs. Source tags and versions remain in
 
 This does not implement tunnel interiors or full interchange support. A location
 can still fail for unavailable/corrupt facts, unrelated validation errors or lack
-of any safe spawn. No navigation/pathfinding system is added. Generate a fresh
+of any safe spawn. V13.21 adds navigation on connected streets. Generate a fresh
 area to use closure masks; accepted earlier caches retain their original identity.
 
 The reported Berlin location completed as `region-551822affcf47ab8`, with 36
@@ -122,7 +136,7 @@ and manual retry. Search has a 15-second browser deadline and supports stale-que
 cancellation. `network_runtime.py` clears an inaccessible optional `SSLKEYLOGFILE`
 pipe only in Earth Lab processes; TLS validation stays on.
 
-## Verification and evidence
+## Earlier verification and evidence
 
 The Python suite has 203 tests, plus ten JavaScript checks in the root README.
 Tests use retained real geometry regressions and authored fixtures. `testdata/`

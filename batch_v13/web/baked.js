@@ -5,7 +5,7 @@ import {drawClosures} from './closures.js';
 const CLIENT=crypto.randomUUID();
 export class DistrictRenderer {
  constructor(scene){
-  this.scene=scene;this.preview=new Preview(scene);this.records=new Map();this.failures=new Map();this.patches=new Map();this.cache=new Map();this.disposed=false;this.lastRequest=0;this.lastOrder='';this.visible=[];this.ready=Promise.resolve();this.controller=new AbortController();this.poll();
+  this.scene=scene;this.preview=new Preview(scene);this.records=new Map();this.failures=new Map();this.patches=new Map();this.cache=new Map();this.disposed=false;this.lastRequest=0;this.lastOrder='';this.visible=[];this.ready=this.preview.ready;this.controller=new AbortController();this.poll();
  }
  token(record){return this.scene.bake.content_identity+':'+record.x+','+record.y+':'+record.ground.sha256;}
  get decodedBytes(){return tileCache.decodedBytes;}

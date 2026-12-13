@@ -15,12 +15,14 @@
 <p id="generation" aria-live="polite"></p>
 <section class="drive-options">
 <div class="row"><select id="presets" aria-label="Prepared places"></select><button id="visit">Explore</button></div>
+<button id="older" hidden>Earlier places</button>
 <div class="row"><button id="continue">Continue drive</button><button id="save">Save drive</button></div>
 <div id="status" role="status">Search the world or select a street to start.</div>
 <p id="stream-status" aria-live="polite"></p>
 <details open><summary>Garage &amp; driving</summary>
 <div class="row"><img alt="" id="model"><select id="vehicle" aria-label="Vehicle"></select></div>
 <div class="row"><label>Traffic <select id="density"><option value="0">Off</option><option value="10">Light</option><option value="24" selected>Normal</option><option value="44">Busy</option></select></label>
+<label>Drive on <select id="side"><option value="auto">Auto</option><option value="left">Left</option><option value="right">Right</option></select></label>
 <label>Zoom <input type="range" id="zoom" min="5" max="28" step=".5" value="15"></label>
 <button id="pause">Pause</button><button id="recover">Recover</button></div>
 </details>
@@ -34,7 +36,7 @@
 <details><summary>Controls &amp; sound</summary>
 <small>WASD or arrows to drive · Space to brake · M for map · L for emergency lights</small>
 <div id="bindings" class="row small"></div>
-<div class="row small"><label>Engine <input type="range" id="engine" min="0" max="100" value="18"></label><label>Road <input type="range" id="road-sound" min="0" max="100" value="14"></label><label>Ambience <input type="range" id="ambience" min="0" max="100" value="18"></label></div>
+<div class="row small"><label>Engine <input type="range" id="engine" min="0" max="100" value="18"></label><label>Road <input type="range" id="road-sound" min="0" max="100" value="14"></label><label>Traffic <input type="range" id="traffic-sound" min="0" max="100" value="12"></label><label>Weather <input type="range" id="weather-sound" min="0" max="100" value="18"></label><label>Ambience <input type="range" id="ambience" min="0" max="100" value="18"></label></div>
 <label><input id="reduce" type="checkbox">Reduce flashing lights</label>
 </details>
 <details><summary>Streaming &amp; diagnostics</summary>
@@ -42,7 +44,7 @@
 <label><input id="background-generation" type="checkbox" checked>Generate surroundings</label>
 <label><input id="baked-details" type="checkbox">Blender scenery upgrades</label>
 <button id="retry-surroundings">Retry scenery / surroundings</button></div>
-<p id="perf"></p><p id="position"></p><p id="pavement-source"></p>
+<p id="storage"></p><p id="perf"></p><p id="position"></p><p id="pavement-source"></p>
 <p>Traffic, signals, missing vehicle dimensions, lighting and vegetation include inferred details.</p>
 </details>
 </section>
