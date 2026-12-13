@@ -1,6 +1,6 @@
 # Free drive on Windows
 
-Build `streaming-v13.30` runs the top-down game in `batch_v13/` on port 47855.
+Build `streaming-v13.31` runs the top-down game in `batch_v13/` on port 47855.
 [Play and controls](../README.md) · [Original plan](implementation-plan.md) ·
 [Development notes](development.md)
 
@@ -36,6 +36,45 @@ Build `streaming-v13.30` runs the top-down game in `batch_v13/` on port 47855.
   Both live settings use the game coordinates, rounded to hundredths of a degree.
   Current readings are cached for ten minutes. When the reading gets too old,
   the HUD indicates fallback. Without time zone data, civil time is approximate.
+
+### Terrain and crossing checks in v13.30 and v13.31
+
+At 53.709476, -1.907327, v13.29 had 24 playable areas with three rejected
+edges. The largest height difference on the Town Hall Street edge was
+0.982 m. The bridge solver now compares each road against its own fitted
+profile before calling it a raised approach. An approach replacing a ground
+road applies just the change in height over the existing shoulder. Browser
+sampling outside the canonical grid uses the same calculation.
+
+Another v13.29 crossing at Berlin frame `89bd9d9798840bf5`, from (-6, -6)
+to (-7, -6), had 9.97 m² of conflicting water coverage. A mapped waterway
+on one side disabled raster fallback over the entire area. In v13.31 a
+20 m neighbourhood around mapped water protects its banks. Elsewhere,
+inferred water needs a 3 × 3 block of aligned 5 m samples. Small or narrow
+features supported only by coarse land cover can be omitted. Vector water
+retains priority. The edge rejection limits are unchanged.
+
+To repeat the driving check with the two relevant areas prepared, run
+`node batch_v13/verify_canal.cjs --town-hall`. It spawns a car on the
+north side, drives south with the keyboard, checks the physics body and
+reloads the destination. Check every adjacent pair with
+`verify_corridor.py c19066d3cf4d1ddd` and `verify_corridor.py 89bd9d9798840bf5`.
+
+In v13.31 all 33 boundaries around Town Hall Street and the Berlin pair
+passed in both directions. The three previously blocked UK edges had
+maximum steps of 0.00983 m, 0.00927 m and 0.000081 m. The Town Hall Street
+keyboard crossing with traffic disabled kept the same car body through the
+handoff, with no slowdown, stop or recovery. Reload restored the destination.
+The 24 UK areas averaged 4.13 s to playable geometry on a repeat visit.
+The Berlin pair averaged 12.10 s. These were new builds using local caches.
+
+For `region-2a13e5b8822a9fe0`, playable preparation took 5.08 s. Detailed
+mesh preparation took 24.94 s and independent acceptance 10.07 s. The new
+Blender build delivered its first tile at 60.64 s and finished at 351.83 s
+from submission. The disk verifier passed 36 ground packages and all six
+transparent passes. Chromium displayed the detailed view with four tiles
+cached, 36 available and no failed tiles. The project checker, 228 Python
+tests and 15 JavaScript test scripts passed.
 
 ### Journey storage
 

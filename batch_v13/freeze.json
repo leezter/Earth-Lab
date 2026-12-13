@@ -1,5 +1,5 @@
 {
-  "id": "streaming-v13.30",
+  "id": "streaming-v13.31",
   "source_hashes": {
     "assets/materials/batch-manifest.json": "32b1603c9cc1608d7759af81a4ea947abec693a6e7527c58ebc4b8176afd8bf0",
     "batch_v13/bake.py": "c210867f857f8c779668889de7400517a4dac2eb0a345d36409bfe3db243b00a",
@@ -18,7 +18,7 @@
     "batch_v13/incremental_render.py": "44a1722fea0f146db609c9ae52520974c40e2026e6ee70389fe0fd519c8f8f68",
     "batch_v13/job_validation.py": "2a59ef03604fbbecd533ddab032f2ecd50dcd19d297263b420e5a3af0e624e97",
     "batch_v13/journey_storage.py": "e25910b58664477e1aa00bfa5ff7eb3da07e3703eca3db7f0de273d3b6dc74f2",
-    "batch_v13/landcover.py": "dd97a93a6ef25b6e1cf7969537b05df9aefbd5f2637aa8ab3ae337d0dbe25593",
+    "batch_v13/landcover.py": "e0b4e0d79e0b73ef7dff385294c582c37aa5152f3d9bb2b08e7657a1f6a3bb79",
     "batch_v13/launch.py": "6b011abe1ff1af1e068ccd4d399ecdc92451b60ee5e878879766d3b79d864fb5",
     "batch_v13/layered_network.py": "cf59643526a8cfa68cd360db1a83b7136cb35164794bcbb8280f4f1413ce9b46",
     "batch_v13/layout.py": "bb92a1405bef2da0c6a6be32d8d9050d08e586f3f9c4515a5120cc73900c28b8",
@@ -61,7 +61,7 @@
     "batch_v13/runtime/src/gearbox.js": "0898ddbce48cddc984604309a3fa4727a9069f0dea93d45bf0bfe0406dbccde0",
     "batch_v13/runtime/trackCollision.js": "49a4542d3be74f9b9f0d7781d5e173a9ae7ccf7c79e1c0bbcdea192fad5d1a38",
     "batch_v13/runtime/weather_conditions.js": "aead0d967a5748a54e362a7355ee8f58eaf7d751cf8761003d3e7b7badb5a383",
-    "batch_v13/scene_builder.py": "4c9420caaae8c4215f02efce8d634cb509cc23c94daf8996c9e649d32e0c6c1b",
+    "batch_v13/scene_builder.py": "2446930d44313f16d1614ca9922a72b41a209fb7b6a5ce04bafda7d9dfce414d",
     "batch_v13/site_catalog.py": "c781abb23582d05294746aa88d432d672d0f8e47a8bfdda72ad0e33b5f5aa887",
     "batch_v13/site_features.py": "b5f03fdd87cf766807fcd7ad8ba0d9ac462a5eacb22d18b6b191b97a6a914349",
     "batch_v13/site_labels.py": "e15ff6bbc1b34aa23f49b9095ce989b576cd5b74f4b5014e298750eb77c95cef",

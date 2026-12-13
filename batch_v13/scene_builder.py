@@ -169,7 +169,10 @@ def scene(lat,lon):
   gardens=unary_union(courts).buffer(-1).difference(unary_union(paths))
   ras=measured('landcover and canopy sources',landcover.read,lat,lon)
   raster_forest=landcover.mask(ras,[10,95]);raster_grass=landcover.mask(ras,[30,100]);raster_crop=landcover.mask(ras,[40]);raster_bare=landcover.mask(ras,[60]);raster_shrub=landcover.mask(ras,[20]);raster_wet=landcover.mask(ras,[90]);raster_snow=landcover.mask(ras,[70])
-  if water.is_empty:water=landcover.mask(ras,[80])
+  if world:
+   water=landcover.water_coverage(water,ras,(driving,pedestrian,solid))
+   ras['meta']['water_inference']='WorldCover 3x3 connected 5 m samples outside a 20 m mapped water margin, clipped away from streets and buildings'
+  elif water.is_empty:water=landcover.mask(ras,[80])
   site_area,site_surfaces,boundaries,gates,boundary_solid,site_report=measured('site boundaries',compile_sites,surface_osm,survey_surface,xy,solid,driving,pedestrian,water,tree_pits)
   site_report['sources']={'osm':osm_info,'survey':survey_info}
   green=green.difference(site_area);gardens=gardens.difference(site_area)
