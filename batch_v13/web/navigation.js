@@ -18,7 +18,7 @@ export function routeTo(lab,pin){
   const entry=local?stream.active:stream.entries?.get([here.x+dx,here.y+dy].join(','));
   if(!local&&(!entry?.scene||!stream.connected(entry)))return null;
   const graph=local?traffic.graph:preparedGraph(entry.scene,traffic.side);
-  const lanes=[...graph.lanes.values()].filter(l=>allowed(l,car));
+  const lanes=[...graph.lanes.values()].filter(l=>allowed(l,car,false));
   const r={dx,dy,ox:dx*384,oy:dy*384,lanes,entry};
   regions.set(key,r);return r;
  }
@@ -76,7 +76,7 @@ export function routeTo(lab,pin){
    const steps=onward.via;
    return {metres:onward.d,steps,geo:steps.flatMap(s=>s.points.map(([x,y])=>{const [lat,lon]=geo(scene,x,y);return [lat,lon+360*Math.round((scene.origin[1]-lon)/360)];}))};
   }
-  for(const next of l.next)if(!seen.has(next)&&allowed(next,car))pending.push({...onward,l:next,station:0,r});
+  for(const next of l.next)if(!seen.has(next)&&allowed(next,car,false))pending.push({...onward,l:next,station:0,r});
  }
  return null;
 }

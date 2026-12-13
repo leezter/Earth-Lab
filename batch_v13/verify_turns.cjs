@@ -34,7 +34,17 @@ const url='http://127.0.0.1:47855';
   const keys=new Set();
   const press=async(k,yes)=>{if(!!yes===keys.has(k))return;if(yes){keys.add(k);await p.keyboard.down(k);}else{keys.delete(k);await p.keyboard.up(k);}};
   let position=0,stuck=0,reversals=0;
-  await p.evaluate(()=>{window.framesMs=[];let last;function frame(t){if(last)framesMs.push(t-last);last=t;requestAnimationFrame(frame);}requestAnimationFrame(frame);});
+  await p.evaluate(()=>{
+   window.slowFrames=[];
+   if(PerformanceObserver.supportedEntryTypes.includes('long-animation-frame')){
+    new PerformanceObserver(entries=>{
+     for(const frame of entries.getEntries())if(slowFrames.length<50)slowFrames.push({
+      time:frame.startTime,ms:frame.duration,blocking:frame.blockingDuration,
+      scripts:frame.scripts.map(s=>[s.sourceURL.split('/').pop(),s.sourceFunctionName,s.duration,s.invoker])
+     });
+    }).observe({type:'long-animation-frame'});
+   }
+   window.framesMs=[];let last;function frame(t){if(last)framesMs.push(t-last);last=t;requestAnimationFrame(frame);}requestAnimationFrame(frame);});
   for(let i=0;i<3200;i++){
    const v=await p.evaluate(()=>{
     const c=earthLab.car,s=earthLab.state;
@@ -80,6 +90,7 @@ const url='http://127.0.0.1:47855';
    await p.waitForTimeout(44);
   }
   assert(report.end);assert.deepEqual(report.errors,[]);
+  report.slowFrames=await p.evaluate(()=>slowFrames);
   report.streaming=await p.evaluate(()=>earthLab.state.streaming);
   report.frames=await p.evaluate(()=>{
    const d=framesMs.sort((a,b)=>a-b);

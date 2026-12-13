@@ -12,7 +12,7 @@ export function clearSpawn(roads,buildings,x,y,length,width,accept=()=>true,runw
   const one=candidate.road.oneway;
   const directions=!runway?[1]:one==='-1'?[-1]:/^(1|yes|true)$/.test(one)?[1]:[1,-1];
   for(const sign of directions){
-   const n={...candidate,angle:candidate.angle+(sign<0?Math.PI:0)};
+   const n={...candidate,clearance:extra,angle:candidate.angle+(sign<0?Math.PI:0)};
    const cs=Math.cos(n.angle),sn=Math.sin(n.angle),l=length/2+1.2,w=width/2+.2;const rect=[[-l,-w],[l+extra,-w],[l+extra,w],[-l,w]].map(([a,b])=>[n.x+a*cs-b*sn,n.y+a*sn+b*cs]);let blocked=false;
   for(const f of footprint){if(f.minX>n.x+l+w+extra||f.maxX<n.x-l-w-extra||f.minY>n.y+l+w+extra||f.maxY<n.y-l-w-extra)continue;const solid=p=>inside(p,f.part[0])&&!f.part.slice(1).some(r=>inside(p,r));if(rect.some(solid)||solid([n.x,n.y])||f.part[0].some(p=>inside(p,rect))){blocked=true;break;}for(const ring of f.part){for(let i=1;i<ring.length;i++)for(let j=0;j<4;j++)if(intersects(ring[i-1],ring[i],rect[j],rect[(j+1)%4])){blocked=true;break;}if(blocked)break;}if(blocked)break;}
   if(!blocked&&accept(n))return n;

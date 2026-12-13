@@ -60,10 +60,14 @@ Git attributes reproduce the required source line endings on checkout.
 - Roof/ground triangulation preserves courtyard holes and mesh coverage.
   Near-coincident roof edges are stabilised on a 1 nm grid without relaxing
   coverage or changing the roof height function.
-- All cells use their frame's fixed longitude scale, including Berlin survey
-  geometry. Per-cell latitude scaling broke seams. Old projection cells must be
-  regenerated together. Python/browser terrain endpoints share a 0.1 micrometre
-  tolerance; acceptance limits stay fixed.
+- Each mapped trip uses one rotated spherical Mercator frame. Use
+  `projection.py` and `web/projection.js` together. The origin is on the
+  rotated equator. X wraps by a circumference. Always invert bridge clips
+  through the same projection. Keep the 612 m source and DEM context.
+  The water surface uses a 30 m neighbourhood around each mapped DEM post
+  and two smoothing steps. A single level for the whole region made adjacent
+  canal crops disagree. Old mapped jobs require regeneration in the new
+  frame. Python and browser terrain endpoints use a 0.1 micrometre tolerance.
 - Terrain layers share canonical planes. Deck/ground support is separate; OSM
   layers establish ordering, not metric heights. Profiles, slabs, approaches
   and clearances are constrained inference. Same-slab members must not occlude

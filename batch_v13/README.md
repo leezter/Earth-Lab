@@ -1,12 +1,12 @@
 # Continuous generation while driving
 
 The maintained Earth Lab game runs on **port 47855**, with renderer identity
-**streaming-v13.21**. Root `launch.py`/`stop.py` are the normal entry points;
+**streaming-v13.24**. Root `launch.py`/`stop.py` are the normal entry points;
 the same scripts here remain available. Setup, controls and quick checks are in
 the [root README](../README.md). Earlier games and duplicate source snapshots
 are retained through Git history rather than parallel working trees.
 
-## Free drive (V13.18 through V13.21)
+## Free drive (V13.18 through V13.24)
 
 See [the current driving and rendering checks](../docs/free-drive.md).
 The viewer keeps up to six loaded scenes while the server can prepare further
@@ -183,8 +183,7 @@ and local `custom/reported-issues-v13.10.json`.
 Earlier synthetic streaming checks established corridor requests and handoffs.
 Earlier mapped runs also exposed timeouts behind offscreen scene construction;
 those failures remain failures. Corrections, recovery, source licences and
-inference limits are in [development notes](../docs/development.md). No traffic,
-live lighting, tunnel interiors or full 3D suspension are implied.
+inference limits are in [development notes](../docs/development.md). Those earlier checks predate traffic and live lighting.
 
 Streaming-first verification: V13.16 completed six fresh mapped preparations
 (four Bradford and two Berlin), four strict seams, two consecutive Bradford

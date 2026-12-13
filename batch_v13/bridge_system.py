@@ -2,7 +2,7 @@
 from shapely.geometry import Point,Polygon,LineString
 from shapely.ops import unary_union
 import numpy as np
-import copy
+import copy,os
 
 import terrain_sources
 from surface_network import compile_network,validate
@@ -11,21 +11,48 @@ from surface_network import export
 from terrain import height_at,finalize
 
 
+def fit_water(terrain,water,shared):
+    """Use the same DEM neighbourhood on both sides of any shared bank."""
+    from shapely import intersects_xy
+    z=np.asarray(terrain['heights'],dtype=float)
+    y,x=np.indices(z.shape)
+    step=terrain['step']
+    mask=intersects_xy(water,terrain['origin'][0]+step*x,terrain['origin'][1]+step*y)
+    if not mask.any():return
+    if not shared:
+        level=float(np.percentile(z[mask],25))
+        z[mask]=level
+        terrain['water_level_local_m']=level
+    else:
+        # A percentile for the whole region varies by crop. Each DEM post
+        # instead uses nearby mapped water only. The radius and smoothing
+        # footprint fit inside the shared context, even at a four-way corner.
+        radius=max(1,int(30/step))
+        values=np.where(mask,z,np.nan)
+        windows=np.lib.stride_tricks.sliding_window_view(
+            np.pad(values,radius,constant_values=np.nan),(2*radius+1,)*2)
+        samples=windows[mask]
+        ordered=np.sort(samples.reshape(len(samples),-1),axis=1)
+        n=np.sum(np.isfinite(ordered),axis=1)
+        z[mask]=ordered[np.arange(len(n)),(n-1)//4]
+        for _ in range(2):
+            weights=np.zeros_like(z)
+            total=np.zeros_like(z)
+            for axis in (0,1):
+                for shift in (-1,1):
+                    inside=np.roll(mask,shift,axis)
+                    weights+=inside
+                    total+=np.where(inside,np.roll(z,shift,axis),0)
+            z[mask]=((total+4*z)/(weights+4))[mask]
+        terrain['water_surface']={'policy':'local-water-percentile-v1','inferred':True,
+                                  'radius_m':radius*step,'smoothing_steps':2}
+    terrain['heights']=z.tolist()
+
+
 def enrich(data,osm,xy,terrain_input=None):
     s=data['scene'];lat,lon=s['origin'];terrain=copy.deepcopy(terrain_input)if terrain_input is not None else terrain_sources.read(lat,lon)
-    # Water receives one robust local level within this bounded scene. This is an
-    # inferred local water surface, not hydrology or a tide model.
-    water=unary_union([Polygon(p[0],p[1:]).buffer(0)for p in s['water']])
-    water_cells=[]
-    if not water.is_empty:
-        for iy,row in enumerate(terrain['heights']):
-            for ix,z in enumerate(row):
-                x=terrain['origin'][0]+ix*terrain['step'];y=terrain['origin'][1]+iy*terrain['step']
-                if water.covers(Point(x,y)):water_cells.append((iy,ix,z))
-        if water_cells:
-            level=float(np.percentile([z for _,_,z in water_cells],25))
-            for iy,ix,_ in water_cells:terrain['heights'][iy][ix]=level
-            terrain['water_level_local_m']=level
+    water=unary_union([Polygon(p[0],p[1:]).buffer(0) for p in s['water']])
+    if not water.is_empty:fit_water(terrain,water,shared=bool(os.environ.get('EARTH_WORLD_CELL')))
     from road_closures import supported_network
     network,closures=supported_network(osm,xy,terrain,s['water'])
     s['road_closures']=closures

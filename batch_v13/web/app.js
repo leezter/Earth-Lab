@@ -119,8 +119,15 @@ function spawn(at=null,requestedSurface=null){
   }
   const candidate=clearSpawn(roads,solids,x,y,profile.visualLength,profile.visualWidth,candidate=>{
    const probe={...profile,colliderLength:profile.visualLength*U,colliderWidth:profile.visualWidth*U,x:candidate.x*U,y:candidate.y*U,angle:candidate.angle,surfaceId:candidate.road.surfaceId};
-   return elevation.supportFootprint(probe,U);
-  },!at&&!current&&!scene.world_cell?.frame.fixture?9:0);
+   if(!elevation.supportFootprint(probe,U))return false;
+   if(candidate.clearance&&elevation.surfaces.get(candidate.road.surfaceId)?.kind==='ground'){
+    for(let d=0;d<=candidate.clearance;d+=3){
+     const point=[candidate.x+d*Math.cos(candidate.angle),candidate.y+d*Math.sin(candidate.angle)];
+     if(!scene.roads.some(part=>containsPart(point,part))||scene.water.some(part=>containsPart(point,part)))return false;
+    }
+   }
+   return true;
+  },!at&&!current&&!scene.world_cell?.frame.fixture?15:0);
   if(!candidate)continue;
   const probe={...profile,colliderLength:profile.visualLength*U,colliderWidth:profile.visualWidth*U,x:candidate.x*U,y:candidate.y*U,angle:candidate.angle,surfaceId:candidate.road.surfaceId};
   if(elevation.supportFootprint(probe,U)){n=candidate;break;}
@@ -305,8 +312,34 @@ $('continue').disabled=!localStorage.earthDrive;
 $('continue').onclick=async()=>{
  const saved=JSON.parse(localStorage.earthDrive||'null');if(!saved)return;
  try{
-  const job=await json('/api/job?id='+encodeURIComponent(saved.id));
+  let job=await json('/api/job?id='+encodeURIComponent(saved.id));
   if(!job.geometry_ready)throw Error('Saved area unavailable.');
+  const current=(await json('/api/health')).renderer;
+  if(job.renderer_freeze!==current){
+   // Rebuild a fresh region from the old GPS position. Never attach a
+   // previous renderer's tiles or replay a pose in another coordinate basis.
+   const cell=job.world_cell;
+   const compatible=cell.frame.projection==='oblique-mercator-sphere-v1'||cell.frame.fixture;
+   const [lat,lon]=geo({world_cell:cell,origin:[job.lat,job.lon]},saved.x,saved.y);
+   const request=compatible?{frame:cell.frame.id,x:cell.x,y:cell.y}:{lat,lon:(lon+540)%360-180};
+   const epochAtStart=epoch;
+   $('continue').disabled=true;
+   try{
+    status('Updating the saved area for this version…');
+    job=await stream.request('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request)});
+    const start=performance.now();
+    while(!job.geometry_ready){
+     if(job.status==='failed')throw Error(job.error||'Unable to rebuild saved area.');
+     if(performance.now()-start>180000)throw Error('Saved area still preparing. Try Continue again shortly.');
+     await new Promise(resolve=>setTimeout(resolve,750));
+     if(epoch!==epochAtStart)return;
+     job=await json('/api/job?id='+job.id);
+    }
+    if(epoch!==epochAtStart)return;
+    saved.id=job.id;
+    if(!compatible){saved.x=0;saved.y=0;saved.surface=null;}
+   }finally{$('continue').disabled=false;}
+  }
   $('vehicle').value=saved.kind;
   await window.earthLab.addSite(job);
   if(activeId!==saved.id)throw Error('Could not restore the drive.');

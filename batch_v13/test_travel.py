@@ -38,6 +38,25 @@ class Travel(unittest.TestCase):
             self.assertEqual(osm_box([0,1,2,3])[1]['status'],'unavailable')
             self.assertEqual(read.call_count,1)
 
+    def test_shared_water_uses_local_neighbourhood_even_with_different_crops(self):
+        from bridge_system import fit_water
+        from shapely.geometry import box
+        from terrain import raster_height
+        def canal(shift,datum):
+            # A sloping canal crosses two scenes. Their medians and local
+            # zero points differ. Only shared samples may affect the seam.
+            yy,xx=np.indices((101,101))
+            grid=(xx*6-300+shift)*.01+np.sin(yy/5)-datum
+            t={'step':6,'origin':[-300,-300],'heights':grid.tolist()}
+            fit_water(t,box(-284,-46,284,46),shared=True)
+            self.assertTrue(t['water_surface']['inferred'])
+            self.assertEqual(t['heights'][5],grid[5].tolist())
+            return t
+        a,b=canal(0,23),canal(384,27)
+        for x in range(182,203):
+            for y in range(-48,49,2):
+                self.assertAlmostEqual(raster_height(a,x,y)+23,raster_height(b,x-384,y)+27,places=7)
+
     def test_round_trip_shared_edge_and_longitudinal_wrap(self):
         for lat,lon,x,y in [(52.5,13.4,1100,-2000),(84.6,179.99,1,1),
                             (-84.8,-179.98,-1,1),(0,179.999,104362,0)]:

@@ -108,8 +108,12 @@ export function network(scene,side='auto'){
  }
  return {lanes,nodes};
 }
-export function allowed(lane,p){
+export function allowed(lane,p,localDriver=true){
  const t=lane.tags,model=p.model||{};
+ // Keep through coaches and freight on suitable routes. Local buses may
+ // serve mapped residential stops, subject to the same dimensional limits.
+ if(localDriver&&p.visualLength>8&&t.highway==='residential'&&lane.road.width<8&&
+    !(p.baseKind==='Bus'&&(lane.stops.length||/^(yes|designated)$/.test(t.bus)))&&t.hgv!=='designated')return false;
  return lane.road.width>p.visualWidth+.3&&(!parseFloat(t.maxwidth)||parseFloat(t.maxwidth)>p.visualWidth)&&(!parseFloat(t.maxlength)||parseFloat(t.maxlength)>p.visualLength)&&!(p.visualLength>7&&(/service|living_street/.test(t.highway)||t.hgv==='no'))&&
   (!parseFloat(t.maxheight)||parseFloat(t.maxheight)>model.height)&&(!parseFloat(t.maxweight)||parseFloat(t.maxweight)*1000>=model.mass);
 }
@@ -161,7 +165,7 @@ export class Traffic{
    if(!lane.next.length&&lane.length-station<40)continue;
    const profile={...profiles[models[Math.floor(this.random()*models.length)]]};
    profile.emergency=['Police','Ambulance'].includes(profile.baseKind)&&this.random()<.35;
-   if(!allowed(lane,profile)||this.cars.some(v=>Math.hypot(v.x-p.x,v.y-p.y)<15))continue;
+   if(!allowed(lane,profile)||!lane.next.some(next=>allowed(next,profile))||this.cars.some(v=>Math.hypot(v.x-p.x,v.y-p.y)<15))continue;
    if([-1,0,1].some(sign=>{
     const q=pointAt(lane,station+sign*profile.visualLength/2);
     return blockedAt(this.scene,q.x,q.y);
@@ -198,11 +202,13 @@ export class Traffic{
    let remaining=lane.length-v.station;
    if(!v.next){
     const choices=lane.next.filter(q=>allowed(q,v.profile));
-    const straight=choices.filter(q=>Math.abs(wrap(pointAt(q,0).angle-pointAt(lane,lane.length).angle))<.42);
-    const pool=straight.length&&this.random()<.66?straight:choices;
+    const onward=choices.filter(q=>q.next.some(r=>allowed(r,v.profile)));
+    const exits=onward.length?onward:choices;
+    const straight=exits.filter(q=>Math.abs(wrap(pointAt(q,0).angle-pointAt(lane,lane.length).angle))<.42);
+    const pool=straight.length&&this.random()<.66?straight:exits;
     v.next=pool[Math.floor(this.random()*pool.length)];
    }
-   const next=v.next,look=clamp(2+v.speed*.43,3,11);
+   const next=v.next,look=clamp(l*.53+v.speed*.48,3.2,12);
    const goal=next&&remaining<look?pointAt(next,look-remaining):pointAt(lane,v.station+look);
    const turn=wrap(goal.angle-v.angle);
    let target=lane.limit*(v.profile.emergency?1.12:v.factor)*(1-.28*env.wet-.42*env.snow)*(env.type==='fog'?.6:1);
@@ -229,9 +235,21 @@ export class Traffic{
     else gap=Math.min(gap,d);
    }
    const cs=Math.cos(v.angle),sn=Math.sin(v.angle);
+   // Track actual forward motion after contact instead of applying the
+   // cruising velocity again against a stopped vehicle or a wall.
+   const velocity=v.body.getLinearVelocity();
+   const forward=velocity.x*cs+velocity.y*sn;
+   v.speed=Math.max(0,Math.min(v.speed,forward+.12));
+   let rearClear=true,opposing=false,leading=false;
    for(const o of all){
     if(o===v||Math.abs(v.z-o.z)>2.8)continue;
     const dx=o.x-v.x,dy=o.y-v.y,d=dx*cs+dy*sn,side=Math.abs(dy*cs-dx*sn);
+    const halfLength=(l+o.profile.visualLength)/2;
+    if(d<0&&-d<halfLength+5&&side<(o.profile.visualWidth+v.profile.visualWidth)*.65)rearClear=false;
+    if(d>0&&d<halfLength+3&&side<(o.profile.visualWidth+v.profile.visualWidth)*.64){
+     if(Math.cos((o.lane?o.angle:car.angle)-v.angle)<-.3)opposing=true;
+     else leading=true;
+    }
     if(d>0&&d<Math.max(45,v.speed*3)&&side<(o.profile.visualWidth+v.profile.visualWidth)*.52){
      const space=d-(l+o.profile.visualLength)/2;
      gap=Math.min(gap,space-1.6);
@@ -242,6 +260,18 @@ export class Traffic{
     }
     if(d<0&&d> -30&&side<4&&o.profile.emergency)target=Math.min(target,3);
    }
+   if(v.waiting>2.5&&opposing&&!leading&&rearClear&&this.epoch>(v.yieldUntil||0)){
+    // Back up only inside this lane, with a clear, supported escape.
+    const back=pointAt(lane,v.station-l/2-3);
+    if(v.station>l/2+3&&stream.edgeReady(back.x,back.y)&&!blockedAt(this.scene,back.x,back.y)){
+     v.reverseUntil=this.epoch+1.6;v.yieldUntil=this.epoch+7;
+    }
+   }
+   if(this.epoch<v.reverseUntil&&rearClear){
+    v.body.setLinearVelocity(planck.Vec2(-cs*1.35,-sn*1.35));
+    v.body.setAngularVelocity(0);v.brake=true;v.speed=0;continue;
+   }
+   if(!rearClear)v.reverseUntil=0;
    if(next&&remaining<Math.max(22,v.speed*v.speed/7+8)&&(lane.intersection||lane.next.length>1||lane.controls.some(c=>c.kind==='give_way')||next.tags.junction==='roundabout')){
     const yielding=lane.controls.some(c=>c.kind==='give_way')||next.tags.junction==='roundabout'&&lane.tags.junction!=='roundabout';
     // Keep an exit clear, and wait for conflicting vehicles before entering.
@@ -250,6 +280,8 @@ export class Traffic{
       (Math.hypot(o.x-exit.x,o.y-exit.y)<(l+o.profile.visualLength)*.45||
        yielding&&o.lane&&o.lane!==lane&&o.lane.end===lane.end&&o.speed>1&&
        (o.lane.length-o.station)/o.speed<3.2));
+    if(!occupied&&next.road.width<5.4&&all.some(o=>o!==v&&o.lane?.road===next.road&&o.lane.sign!==next.sign&&Math.abs(o.z-v.z)<2.8))
+     gap=Math.min(gap,remaining-l/2-2);
     if(occupied)gap=Math.min(gap,remaining-l/2-2);
     const lock=this.claims.get(lane.end);
     if(lock&&lock.id!==v.id)gap=Math.min(gap,remaining-l/2-2);

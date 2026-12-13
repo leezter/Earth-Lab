@@ -10,7 +10,7 @@ def drape(s):
     for obj in list(bpy.context.scene.objects):
         anchor=obj.get('terrain_anchor');constant=obj.get('terrain_offset')
         if constant is None and anchor is not None:constant=height_at(terrain,*anchor)
-        if obj.name=='water':constant=terrain.get('water_level_local_m',0)
+        if obj.name=='water':constant=terrain.get('water_level_local_m')
         if constant is not None:
             obj.location.z+=constant
             continue
@@ -18,7 +18,7 @@ def drape(s):
             world=obj.matrix_world.copy();inverse=world.inverted()
             for vertex in obj.data.vertices:
                 p=world@vertex.co
-                offset=(terrain.get('water_level_local_m',0)if obj.name=='water'else constant if constant is not None else height_at(terrain,p.x,-p.y))
+                offset=height_at(terrain,p.x,-p.y)
                 p.z+=offset;vertex.co=inverse@p
             obj.data.update()
         elif obj.type=='CURVE':

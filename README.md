@@ -5,7 +5,7 @@ environment as an optional quality upgrade; the browser draws runtime scenery
 and drives a dynamic car using the copied RacingVibes
 vehicle, gearbox and Planck physics runtime.
 
-**The maintained game is `batch_v13/`, renderer `streaming-v13.21`, on
+**The maintained game is `batch_v13/`, renderer `streaming-v13.24`, on
 http://127.0.0.1:47855/.** Earlier games and duplicate development snapshots
 have been removed from the working tree. The directory name stays unchanged
 because source paths participate in renderer and cache identities.
@@ -21,7 +21,7 @@ $earthPython = "$env:LOCALAPPDATA\Programs\BeamNG.Earth.Berlin.Realism\.venv\Scr
 & $earthPython stop.py
 ```
 
-Launch opens the driving menu. Closing the browser leaves the server running.
+Launch opens the driving menu. If a chat link previews the launcher, open the repository folder in File Explorer and double-click **Play Earth Lab.cmd** there. With the server running, use [Play Earth Lab](http://127.0.0.1:47855/) directly. Closing the browser leaves the server running.
 **Stop Earth Lab.cmd** stops it. Open the Gallery from the footer to see earlier
 outputs. Try `53.768121, -1.849015` for Bradford or `53.726298, -1.859909`
 for Halifax. Select a point, generate the area, then drive when its roads are
@@ -86,5 +86,5 @@ This is a desktop generation prototype. Playable map previews, accepted detailed
 meshes and completed image packages are separate states. New cells and detailed
 imagery can lag driving; unvalidated boundaries remain closed. Inferred roofs,
 vegetation, widths, bridge profiles and terrain are not surveyed reconstruction.
-Android, worldwide visual accuracy, full 3D suspension/falling, tunnel interiors,
-traffic, audio and live lighting have not been delivered.
+The desktop tests cover selected routes and simulated traffic. Android support,
+worldwide accuracy, full 3D suspension and tunnel interiors remain open.

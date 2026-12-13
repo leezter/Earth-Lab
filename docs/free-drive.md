@@ -1,6 +1,6 @@
 # Free drive on Windows
 
-Build `streaming-v13.21` runs the top-down game in `batch_v13/` on port 47855.
+Build `streaming-v13.24` runs the top-down game in `batch_v13/` on port 47855.
 [Play and controls](../README.md) · [Original plan](implementation-plan.md) ·
 [Development notes](development.md)
 
@@ -36,7 +36,7 @@ Build `streaming-v13.21` runs the top-down game in `batch_v13/` on port 47855.
   Current readings are cached for ten minutes. When the reading gets too old,
   the HUD indicates fallback. Without time zone data, civil time is approximate.
 
-### Measurements on 13 December 2026
+### Earlier measurements for v13.21 on 13 December 2026
 
 These tests used the local Windows PC with an i7-12700K, RTX 4070 and integrated
 graphics, the installed Earth Python environment and a headless desktop browser.
@@ -128,16 +128,20 @@ geometry, closure, collision, routing, signal, weather and asset regressions.
 
 ### What remains open
 
-The old 10,000-cell cutoff has been removed. Longitude wraps and the car stays
-in local coordinates through handoffs. The frame still uses the starting
-latitude for east-west distances, so long north-south trips accumulate scale
-error. Transitions to a different projection and polar source coverage beyond
-84° are outstanding. Downloads, disk capacity and data quality still limit trips.
+The browser retains local coordinates through handoffs. Longitude wraps and
+the trip has no preset driving distance. In mapped trips a rotated spherical
+Mercator projection preserves local angles. Its scale grows with distance from
+the rotated equator. At a northward map displacement of 1,000 km the scale
+factor is about 1.012. The Earth model is spherical. Extreme distances still
+distort dimensions. The picker accepts latitudes up to 85.04° north or south,
+leaving space for a source halo. Map coverage and the presence of drivable
+roads within those bounds depend on providers. Polar caps remain unsupported.
 The low-space indicator warns below 6 GiB. New jobs need at least 3 GiB free.
 No automatic deletion or quota management was introduced.
 
 Road closures include unavailable tunnels, some bridges and restricted access.
-The region selector can start facing one of these closures. Switching the vehicle
+New starts prefer 15 m of clear roadway, with a shorter fallback when needed.
+A clear start cannot predict the next bend. Switching the vehicle
 or continuing a save chooses a safe nearby road pose. Exact moving state is not
 saved. Traffic can queue or collide, has no live congestion feed, and lacks full
 multi-lane, roundabout and emergency response logic. Signals and lighting
@@ -145,7 +149,7 @@ schedules are approximations. Roof, lamp, shop and vegetation details include
 inference. Lighting can spill across structures and baked shadows are static.
 
 The 20 km mixed mapped drive with cold downloads, the 100 km real-world route,
-long-distance projection handoffs and a two-hour memory soak remain unverified.
+intercontinental driving and a two-hour memory soak remain unverified.
 The automated tests cover selected conditions and routes. They cannot establish
 seamless generation worldwide.
 
