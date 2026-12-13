@@ -24,7 +24,7 @@ def unsupported(tags):
     return None
 
 
-def strip_elevated(raw,osm,xy,allow_closures=False):
+def strip_elevated(raw,osm,xy,allow_closures=False,inverse=None):
     """Clip aligned elevated ribbons, never a crossing lower road at the same XY."""
     elevated=[]
     for e in osm.get('elements',[]):
@@ -64,9 +64,12 @@ def strip_elevated(raw,osm,xy,allow_closures=False):
                 clipped=line.difference(unary_union(cuts)) if cuts else line
                 for piece in ([clipped] if clipped.geom_type=='LineString' else getattr(clipped,'geoms',[])):
                     if piece.geom_type=='LineString' and piece.length>.2:
-                        # xy is affine; invert via its unit basis.
-                        o=xy((0,0));ex=xy((1,0));ey=xy((0,1))
-                        coords=[[(x-o[0])/(ex[0]-o[0]),(y-o[1])/(ey[1]-o[1])]for x,y in piece.coords]
+                        if inverse:
+                            coords=[list(inverse(x,y)[::-1]) for x,y in piece.coords]
+                        else:
+                            # Legacy affine fixtures have no geographic projection.
+                            o=xy((0,0));ex=xy((1,0));ey=xy((0,1))
+                            coords=[[(x-o[0])/(ex[0]-o[0]),(y-o[1])/(ey[1]-o[1])]for x,y in piece.coords]
                         pieces.append([coords])
         if in_context and str(road.get('level',0)) not in {'','0','0.0','None'} and not matched:
             if road.get('class') in DRIVE:

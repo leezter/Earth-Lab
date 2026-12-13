@@ -47,6 +47,9 @@ def compile_access(osm,xy,roads,driving,solid,pedestrian,protected=None):
 
     def approach(e,point,road):
         nonlocal used
+        if driving_boundary.is_empty:
+            skipped['approach without carriageway boundary']+=1
+            return
         t=e['tags'];edge=nearest_points(point,driving_boundary)[1]
         if edge.distance(point)>2.5:return
         tx,ty=tangent(road['line'],road['line'].project(edge))

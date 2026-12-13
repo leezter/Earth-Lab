@@ -101,7 +101,7 @@ def scene(lat,lon):
   mediterranean=30<lat<42 and -12<lon<40
   uk=49<lat<60 and -9<lon<3
   if osm_info.get('status')!='available':raise SourceUnavailable('OpenStreetMap topology',osm_info.get('warnings',[]))
-  raw,bridge_matches=strip_elevated(raw,osm_data,xy,allow_closures=True)
+  raw,bridge_matches=strip_elevated(raw,osm_data,xy,allow_closures=True,inverse=projection.geo if projection else None)
   survey_rows,survey_info=measured('pavement survey source',pavement_sources.survey,lat,lon,286)
   surface_osm={**osm_data,'elements':[e for e in osm_data.get('elements',[]) if nearby(e)]}
   survey_surface=[{**r,'geometry':clean(r['geometry'])} for r in survey_rows if r['geometry'].intersects(extent)]

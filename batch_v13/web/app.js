@@ -208,7 +208,11 @@ function render(now){
   if(v>3&&distance<Math.min(90,v*v/13)&&!stream.edgeReady(car.x/U+car.vx/U*v/13,car.y/U+car.vy/U*v/13)){
    if(!stream.limiting){stream.slowdowns++;stream.record('slowdown',activeId,{distance,speed:v});stream.limiting=true;}
    input.throttle=0;input.brake=1;
-  }else if(distance>5)stream.limiting=false;
+  }else if(stream.limiting){
+   const ahead=Math.max(2,v/10);
+   if(distance>95||stream.edgeReady(car.x/U+car.vx/U*ahead,car.y/U+car.vy/U*ahead))stream.limiting=false;
+   else if(v>3)input.throttle=0;
+  }
   car.braking=!!input.brake;car.indicator=input.steer;
   elevation.sample(car,U);sample();traffic.step(car,stream,tick,env,+$('density').value);collisions.update(traffic.cars);P.planckBeginStep(tick,[car]);P.updateCar(car,input,surface,tick);elevation.applyGrade(car,U);P.planckStep();
   if(!elevation.afterStep(car,previous,U)){previous={...car.safePose};status(elevation.lastClosure?'Road closed: '+elevation.lastClosure.reason:'Unsupported edge — returned to the last safe position on this level.');}

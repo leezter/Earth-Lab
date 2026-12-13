@@ -12,6 +12,32 @@ from test_bridges import way, source, terrain
 
 
 class Travel(unittest.TestCase):
+    def test_baseline_bridge_clipping_preserves_real_road_coordinates(self):
+        from bridge_sources import strip_elevated
+        a=Projection(dict(frame=frame(53.726298,-1.859909),x=0,y=0))
+        points=[a.geo(x,5)[::-1] for x in (-100,100)]
+        raw={'roads':[{'parts':[[points]],'id':'street','width':7,'class':'residential'}]}
+        bridge=way(1,[a.geo(x,5)[::-1] for x in (-10,10)],[1,2],{'bridge':'yes'})
+        out,_=strip_elevated(raw,{'elements':[bridge]},a.point,inverse=a.geo)
+        pieces=out['roads'][0]['parts']
+        self.assertEqual(len(pieces),2)
+        for part,expected in zip(pieces,[[-100,-10],[10,100]]):
+            for point,x in zip(part[0],expected):
+                np.testing.assert_allclose(a.point(point),[x,5],atol=1e-5)
+
+    def test_split_topology_only_for_size_errors(self):
+        from pavement_sources import osm_box
+        failed=({'elements':[]},{'status':'unavailable','too_large':True})
+        data=({'elements':[{'type':'way','id':1}]},{'status':'available','cache_reused':True})
+        with patch('pavement_sources.read_box',side_effect=[failed,data,data]) as read:
+            result,meta=osm_box([0,1,2,3])
+            self.assertEqual(read.call_count,3)
+            self.assertEqual(len(result['elements']),1)
+            self.assertEqual(len(meta['parts']),2)
+        with patch('pavement_sources.read_box',return_value=({},dict(status='unavailable'))) as read:
+            self.assertEqual(osm_box([0,1,2,3])[1]['status'],'unavailable')
+            self.assertEqual(read.call_count,1)
+
     def test_round_trip_shared_edge_and_longitudinal_wrap(self):
         for lat,lon,x,y in [(52.5,13.4,1100,-2000),(84.6,179.99,1,1),
                             (-84.8,-179.98,-1,1),(0,179.999,104362,0)]:
