@@ -19,20 +19,24 @@ def compile_roads(osm, survey, xy, lanes, solid):
     carriageways = [r['geometry'] for r in survey if r['layer'] == 'cm_fahrbahn']
     if carriageways:
         original={k:unary_union(v) for k,v in groups.items()}
-        for key in groups:
-            groups[key] = [g.difference(survey_domain) for g in groups[key]]
+        surveyed = unary_union(carriageways)
+        baseline = unary_union(list(original.values()))
+        # One overlay per finish. All surveyed carriageways share the same
+        # baseline, including when a survey polygon spans several ribbons.
+        for key, area in original.items():
+            groups[key] = [area.difference(survey_domain), area.intersection(surveyed)]
+        from shapely import prepare
+        prepare(baseline)
         codes = {'01':'concrete','02':'asphalt','05':'sett','06':'paving_blocks','11':'asphalt','12':'asphalt'}
         for r in survey:
             if r['layer'] != 'cm_fahrbahn':
                 continue
-            covered=Polygon()
-            for key,material_area in original.items():
-                piece=r['geometry'].intersection(material_area)
-                groups[key].append(piece);covered=covered.union(piece)
-            groups[codes.get(r['material'], 'asphalt')].append(r['geometry'].difference(covered))
+            if not baseline.covers(r['geometry']):
+                groups[codes.get(r['material'], 'asphalt')].append(r['geometry'].difference(baseline))
             records.append({'id':r['id'],'source':'Berlin survey 2014/2015',
                             'geometry_inferred':False,'surface_inferred':r['material'] not in codes,
                             'surface_policy':'Retain baseline material coverage; survey code or asphalt for uncovered extensions'})
+    overrides = []
     for e in osm.get('elements', []):
         t=e.get('tags', {})
         if t.get('area:highway') not in DRIVE or not ground_level(t):
@@ -44,10 +48,17 @@ def compile_roads(osm, survey, xy, lanes, solid):
             continue
         if carriageways:
             g=g.difference(survey_domain)
-        for key in groups:
-            groups[key]=[p.difference(g) for p in groups[key]]
-        groups[family(t.get('surface'))].append(g)
+        if g.is_empty:continue
+        overrides.append((family(t.get('surface')),g))
         records.append({'id':str(e['id']),'source':'OpenStreetMap road polygon', 'geometry_inferred':False})
+    if overrides:
+        mask=unary_union([g for _,g in overrides])
+        groups={key:[unary_union(parts).difference(mask)] for key,parts in groups.items()}
+        # Preserve last-polygon precedence, touching only local overlaps.
+        tree=STRtree([g for _,g in overrides])
+        for i,(key,g) in enumerate(overrides):
+            later=[overrides[j][1] for j in sorted(tree.query(g)) if j>i]
+            groups[key].append(g.difference(unary_union(later)) if later else g)
     clearance=solid.buffer(.1)
     groups={k:[unary_union(v).intersection(extent).difference(clearance).buffer(0)] for k,v in groups.items()}
     driving=unary_union([g for parts in groups.values() for g in parts])

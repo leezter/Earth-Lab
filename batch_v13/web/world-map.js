@@ -1,3 +1,4 @@
+import {geo as locationAt} from './projection.js';
 import {routeTo} from './navigation.js';
 // Leaflet is vendored locally; only the visible basemap tiles need the network.
 export function worldMap(onSelect) {
@@ -34,8 +35,11 @@ export function worldMap(onSelect) {
   overlay.clearLayers();
   for(const entry of lab.stream.entries.values()){
    if(!entry.scene||!lab.stream.connected(entry))continue;
-   const s=entry.scene,deg=111319.490793,scale=deg*Math.cos(s.world_cell.frame.origin[0]*Math.PI/180);
-   const geo=([x,y])=>[s.origin[0]-y/deg,s.origin[1]+x/scale];
+   const s=entry.scene;
+   const geo=([x,y])=>{
+    const [lat,lon]=locationAt(s,x,y);
+    return [lat,lon+360*Math.round((pos[1]-lon)/360)];
+   };
    for(const road of s.surface_network.surfaces){
     if(road.points.some(p=>Math.max(Math.abs(p[0]),Math.abs(p[1]))<200))L.polyline(road.points.map(geo),{color:'#228c8d',weight:2,opacity:.48,interactive:false}).addTo(overlay);
    }
@@ -107,7 +111,7 @@ export function worldMap(onSelect) {
  }
  function pick(point){
   const p=point.wrap();
-  if(Math.abs(p.lat)>84){document.getElementById('map-notice').textContent='Generation supports latitudes from 84°S to 84°N. Choose a point closer to the equator.';return;}
+  if(Math.abs(p.lat)>85.04){document.getElementById('map-notice').textContent='Generation supports latitudes from 85.04°S to 85.04°N. Choose a point closer to the equator.';return;}
   onSelect({lat:+p.lat.toFixed(6),lon:+p.lng.toFixed(6),label:`Map location ${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}`},false);
   document.getElementById('results').replaceChildren();
  }

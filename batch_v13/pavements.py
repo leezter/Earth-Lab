@@ -75,7 +75,7 @@ def osm_shape(element, xy):
 
 
 def compile_pavements(raw, xy, driving, solid, context, osm_data, survey_rows):
-    extent = box(-320, -320, 320, 320) if 'world_sources' in raw else box(-612, -612, 612, 612)
+    extent = box(-284, -284, 284, 284) if 'world_sources' in raw else box(-612, -612, 612, 612)
     candidates = []; records = []; materials = {}
     def add(g, surface=None, color=None, source='inferred', fid='', priority=4, **extra):
         g = g.buffer(0).intersection(extent)
@@ -104,9 +104,11 @@ def compile_pavements(raw, xy, driving, solid, context, osm_data, survey_rows):
     pits = unary_union([r['geometry'] for r in survey_rows if r['layer'] == 'bn_baumscheibe'])
     survey_domain = unary_union([r['geometry'] for r in survey_rows])
     aprons = unary_union([r['geometry'] for r in survey_walks if r['layer'] == 'by_gehwegueberfahrt'])
+    from local_clip import LocalClip
+    pit_clip=LocalClip(pits)
     for row in survey_walks:
         kind, unit = SURVEY_CODES.get(row['material'], ('walk_slabs', None))
-        add(row['geometry'].difference(pits), row['material'], source='Berlin survey 2014/2015', fid=row['id'],
+        add(pit_clip.difference(row['geometry']), row['material'], source='Berlin survey 2014/2015', fid=row['id'],
             priority=0 if row['layer'] == 'by_gehwegueberfahrt' else 1, kind=kind, unit_metres=unit,
             material_code_supported=row['material'] in SURVEY_CODES, geometry_source='survey polygon',
             width_source='survey polygon', role='driveway' if row['layer'] == 'by_gehwegueberfahrt' else 'pavement')
@@ -174,7 +176,8 @@ def compile_pavements(raw, xy, driving, solid, context, osm_data, survey_rows):
                         geometry_source='offset from mapped centreline', side=side,
                         presence=spec['presence'], width=spec['width'], width_source=spec['width_source'])
     osm_domain = unary_union(osm_corridors)
-    path_domain = unary_union(mapped_paths).buffer(.25)
+    path_domain = LocalClip(unary_union(mapped_paths).buffer(.25))
+    osm_domain = LocalClip(osm_domain)
     # Baseline metadata remains a labelled fallback when direct OSM is absent.
     for road in raw['roads']:
         for part in road['parts']:
@@ -183,7 +186,7 @@ def compile_pavements(raw, xy, driving, solid, context, osm_data, survey_rows):
                     continue
                 pts = [xy(p) for p in ring];line = LineString(pts)
                 if road['class'] in PEDESTRIAN:
-                    g = line.buffer(min(12, road['width'])/2, cap_style=2, join_style=2).difference(path_domain)
+                    g = path_domain.difference(line.buffer(min(12, road['width'])/2, cap_style=2, join_style=2))
                     add(g, road.get('surface'), source='baseline pedestrian centreline', fid=road['id'], priority=4,
                         geometry_source='mapped centreline', width_source='mapped or adapter fallback')
                 else:
@@ -191,7 +194,7 @@ def compile_pavements(raw, xy, driving, solid, context, osm_data, survey_rows):
                         spec = side_spec({'sidewalk': road.get('sidewalk', '')}, side,
                                          road['class'] in URBAN, default_width)
                         if spec['present']:
-                            g = side_polygon(pts, road['width'], spec['width'], side).difference(osm_domain)
+                            g = osm_domain.difference(side_polygon(pts, road['width'], spec['width'], side))
                             add(g, source='baseline sidewalk tag / inferred fallback', fid=road['id'], priority=5,
                                 geometry_source='offset from mapped centreline', side=side, presence=spec['presence'],
                                 width=spec['width'], width_source='inferred')
@@ -217,10 +220,14 @@ def compile_pavements(raw, xy, driving, solid, context, osm_data, survey_rows):
             survey_area += g.area
         if materials[key].get('role') == 'driveway':
             driveways = unary_union([driveways, g])
+        from shapely import get_parts, intersection, area as shape_area
+        parts=get_parts(g)
+        tree=STRtree(parts)
         for candidate, rec in members:
-            part = candidate.intersection(g)
-            if not part.is_empty:
-                records.append({**rec, 'area_m2': round(part.area, 3)})
+            nearby=tree.query(candidate,predicate='intersects')
+            if len(nearby):
+                size=shape_area(intersection(parts[nearby],candidate)).sum()
+                records.append({**rec, 'area_m2': round(float(size), 3)})
     surfaces = {key: unary_union(parts) for key, parts in surfaces.items()}
     kerbs = driving.boundary.intersection(occupied.buffer(.035)).difference(driveways.buffer(.25))
     stats = {'area_m2': round(occupied.area, 3), 'survey_area_m2': round(survey_area, 3),

@@ -58,7 +58,11 @@ def model_height(terrain,x,y):
     if best:
         distance,road=best;blend=max(0,min(1,(road['width']/2+6-distance)/6))
         base+=(profile_at(road,x,y)[0]-base)*blend
-    for ramp in terrain.get('embankments', []):
+    ramps=terrain.get('embankments', [])
+    if 'embankment_grid' in terrain:
+        indices=terrain['embankment_grid'].get(f'{math.floor(x/20)},{math.floor(y/20)}',())
+        ramps=(terrain['embankments'][i] for i in indices)
+    for ramp in ramps:
         distance, station, _, _ = project_line(ramp['points'], x, y)
         # Do not extend an approach beyond either endpoint.
         endpoint = min(math.dist((x,y), ramp['points'][0]), math.dist((x,y), ramp['points'][-1]))
@@ -74,6 +78,14 @@ def model_height(terrain,x,y):
 def finalize(terrain,network):
     if network.get('schema',1)>=2:
         for road in network['surfaces']:road['design_profile']=[list(row)for row in road['profile']]
+    bins={}
+    for i,ramp in enumerate(terrain.get('embankments',[])):
+        xs,ys=zip(*ramp['points'])
+        pad=ramp['width']/2+8
+        for u in range(math.floor((min(xs)-pad)/20),math.floor((max(xs)+pad)/20)+1):
+            for v in range(math.floor((min(ys)-pad)/20),math.floor((max(ys)+pad)/20)+1):
+                bins.setdefault(f'{u},{v}',[]).append(i)
+    terrain['embankment_grid']=bins
     terrain['surface_grid']=canonical_grid(lambda x,y:model_height(terrain,x,y))
     fit_shared_grid(terrain,network)
     # Ground network reports use the actual shared ground planes as well.

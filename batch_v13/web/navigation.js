@@ -1,13 +1,13 @@
+import {geo,local as locationIn} from './projection.js';
 import {projectLine} from './elevation.js';
-import {pointAt,preparedGraph} from './traffic.js';
+import {pointAt,preparedGraph,allowed,blockedAt} from './traffic.js';
 
 // Search only the directed roads currently known to the player. A distant pin
 // stays a compass bearing until a connected route can be verified.
 export function routeTo(lab,pin){
  if(!lab?.car||!pin)return null;
  const {car,scene,stream,traffic}=lab;
- const unit=111319.490793,scale=unit*Math.cos(scene.world_cell.frame.origin[0]*Math.PI/180);
- const x=((pin.lon-scene.origin[1]+540)%360-180)*scale,y=(scene.origin[0]-pin.lat)*unit;
+ const [x,y]=locationIn(scene,pin.lat,pin.lon);
  const here=scene.world_cell;
  const cellAt=(x,y)=>[Math.floor((x+192)/384),Math.floor((y+192)/384)];
  const regions=new Map();
@@ -18,7 +18,7 @@ export function routeTo(lab,pin){
   const entry=local?stream.active:stream.entries?.get([here.x+dx,here.y+dy].join(','));
   if(!local&&(!entry?.scene||!stream.connected(entry)))return null;
   const graph=local?traffic.graph:preparedGraph(entry.scene,traffic.side);
-  const lanes=[...graph.lanes.values()].filter(l=>l.road.width>car.visualWidth+.3);
+  const lanes=[...graph.lanes.values()].filter(l=>allowed(l,car));
   const r={dx,dy,ox:dx*384,oy:dy*384,lanes,entry};
   regions.set(key,r);return r;
  }
@@ -50,10 +50,11 @@ export function routeTo(lab,pin){
   let crossing;
   for(let m=station;m<end+3;m+=3){
    const p=pointAt(l,Math.min(m,end)),px=p.x+r.ox,py=p.y+r.oy;
+   if(blockedAt(r.entry?.scene||scene,p.x,p.y)){points.length=0;break;}
    if(Math.max(Math.abs(p.x),Math.abs(p.y))>192){
     const dest=region(...cellAt(px,py)),key=dest?.entry&&stream.key(dest.entry.scene.world_cell);
     if(!dest||!r.entry?.edges.has(key)){points.length=0;break;}
-    const candidates=dest.lanes.filter(other=>other.way===l.way&&other.sign===l.sign&&other.road.kind===l.road.kind);
+    const candidates=dest.lanes.filter(other=>other.index===l.index&&other.way===l.way&&other.sign===l.sign&&other.road.kind===l.road.kind);
     let best=3;
     for(const other of candidates){
      const q=projectLine(other.points,px-dest.ox,py-dest.oy);
@@ -73,9 +74,9 @@ export function routeTo(lab,pin){
   if(crossing){pending.push({...onward,...crossing});continue;}
   if(last){
    const steps=onward.via;
-   return {metres:onward.d,steps,geo:steps.flatMap(s=>s.points.map(([x,y])=>[scene.origin[0]-y/unit,scene.origin[1]+x/scale]))};
+   return {metres:onward.d,steps,geo:steps.flatMap(s=>s.points.map(([x,y])=>{const [lat,lon]=geo(scene,x,y);return [lat,lon+360*Math.round((scene.origin[1]-lon)/360)];}))};
   }
-  for(const next of l.next)if(!seen.has(next)&&next.road.width>car.visualWidth+.3)pending.push({...onward,l:next,station:0,r});
+  for(const next of l.next)if(!seen.has(next)&&allowed(next,car))pending.push({...onward,l:next,station:0,r});
  }
  return null;
 }

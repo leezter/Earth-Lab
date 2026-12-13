@@ -23,7 +23,7 @@ export class WorldStream {
  }
  async request(url,options){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
-  try{const r=await fetch(url,{...options,signal:controller.signal}),d=await r.json();if(!r.ok){const error=Error(d.error||r.statusText);error.retryable=!!d.retryable||r.status>=500;throw error;}return d;}
+  try{const r=await fetch(url,{...options,signal:controller.signal}),d=await r.json();if(!r.ok){const error=Error(d.error||r.statusText);error.retryable=!!d.retryable||r.status===429||r.status>=500;throw error;}return d;}
   catch(error){if(error.retryable===undefined)error.retryable=error instanceof TypeError||error.name==='AbortError';throw error;}
   finally{clearTimeout(timer);}
  }
@@ -76,7 +76,18 @@ export class WorldStream {
    if(Math.abs(vx)>Math.abs(vy)&&Math.abs(y)>55)protect(0,Math.sign(vx)*dir);
    else if(Math.abs(vy)>Math.abs(vx)&&Math.abs(x)>55)protect(-Math.sign(vy)*dir,0);
   }
-  return list.slice(0,7);
+  // A slow turn should not occupy the whole preparation queue with a
+  // kilometre of guessed roads. Include nearby side streets in the reserve.
+  if(speed<13&&this.motion){
+   const sides=[[1,0],[-1,0],[0,1],[0,-1]].sort(([a,b],[c,d])=>(c-a)*x+(d-b)*y);
+   for(const [a,b] of sides)add(a,b,Infinity);
+   if(speed<7&&list.length>4){
+    const first=list.shift();
+    list.sort((a,b)=>Math.hypot(a.x-cell.x-x/384,a.y-cell.y-y/384)-Math.hypot(b.x-cell.x-x/384,b.y-cell.y-y/384));
+    list.unshift(first);
+   }
+  }
+  return list.slice(0,!this.motion?1:speed<13?4:7).map((c,i)=>({...c,distance:i+1}));
  }
  progress(){const ready=[...this.entries.values()].filter(e=>e.scene),failed=[...this.entries.values()].filter(e=>e.state==='failed'),tiles=ready.reduce((n,e)=>n+e.district.detailState.ready,0);this.message(`${ready.length} connected areas · ${tiles} detailed tiles · ${this.pending.size} areas preparing ahead${failed.length?' · '+failed.length+' blocked: '+failed[0].error+(failed[0].retryAt?' · retrying automatically':' · use Retry scenery / surroundings'):''}`);}
  boundaryStatus(x,y){const c=this.active.scene.world_cell,dx=Math.abs(x)>=186?Math.sign(x):0,dy=Math.abs(y)>=186?Math.sign(y):0,e=this.entries.get(`${c.x+dx},${c.y+(dx?0:dy)}`);return e?.state==='failed'?'Boundary blocked: '+e.error+(e.retryAt?' Retrying automatically.':' Use Retry scenery / surroundings.'):'Waiting at the area boundary for validated surrounding terrain.';}
@@ -148,8 +159,9 @@ export class WorldStream {
    while(!job.geometry_ready&&job.status!=='failed'){
     if(epoch!==this.epoch)return;
     if(this.wanted.size&&!this.wanted.has(key)){this.entries.delete(key);return;}
+    if(job.status==='deferred'){this.entries.delete(key);this.record('deferred',key);return;}
     if(performance.now()-started>180000)throw Object.assign(Error('Preparation stalled, checking again'),{retryable:true});
-    entry.state=job.status;await new Promise(r=>setTimeout(r,500));
+    entry.state=job.status;await new Promise(r=>setTimeout(r,cell.distance===1?220:600));
     if(epoch!==this.epoch)return;
     job=await this.request('/api/job?id='+job.id);
    }
@@ -160,7 +172,8 @@ export class WorldStream {
    entry.id=job.id;this.retries.delete(key);
    if(job.preparation_seconds)this.meanSeconds=.8*this.meanSeconds+.2*job.preparation_seconds;
    if((this.wanted.size&&!this.resident.has(key))||!this.references(cell).length){entry.state='prepared';return;}
-   const checked=new Set();
+   const checked=new Set(),passed=new Set();
+   let rejected;
    // Neighbours can finish concurrently. Validate new peers too before linking.
    while(epoch===this.epoch){
     const peers=this.references(cell);
@@ -168,14 +181,15 @@ export class WorldStream {
     const reference=peers.find(r=>!checked.has(r));
     if(reference){
      const seam=await this.request('/api/world/seam?a='+reference.id+'&b='+job.id);
-     if(seam.status!=='passed')throw Error(Object.values(seam.geometry_difference_m2||{}).some(v=>v>=seam.geometry_tolerance_m2)?'Neighbouring roads, pavements or solids do not align. This boundary stays closed.':'Surrounding terrain or surface levels did not pass continuity checks. This boundary stays closed.');
-     entry.seam=seam;checked.add(reference);continue;
+     if(seam.status!=='passed'){checked.add(reference);rejected=Error(Object.values(seam.geometry_difference_m2||{}).some(v=>v>=seam.geometry_tolerance_m2)?'Neighbouring roads, pavements or solids do not align. This boundary stays closed.':'Surrounding terrain or surface levels did not pass continuity checks. This boundary stays closed.');continue;}
+     entry.seam=seam;passed.add(reference);checked.add(reference);continue;
     }
+    if(!peers.some(r=>passed.has(r)))throw rejected||Error('No verified connection');
     if(!loaded){
      const data=await this.request('/api/data?id='+job.id);if(epoch!==this.epoch)return;
      loaded={...await this.load(data.scene),scene:data.scene};continue;
     }
-    for(const peer of peers){entry.edges.add(this.key(peer.scene.world_cell));peer.edges.add(key);}
+    for(const peer of peers)if(passed.has(peer)){entry.edges.add(this.key(peer.scene.world_cell));peer.edges.add(key);}
     Object.assign(entry,loaded,{state:'ready',readyAt:performance.now()});loaded=null;
     this.attempts.delete(key);this.record('ready',key,{seconds:(entry.readyAt-started)/1000});break;
    }

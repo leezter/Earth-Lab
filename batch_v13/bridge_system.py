@@ -33,16 +33,22 @@ def enrich(data,osm,xy,terrain_input=None):
     checks=validate(network,terrain)
     additions=[g for g in network['surfaces']if g['kind']=='approach'or g.get('ordering_inferred')]
     if additions:protected=unary_union([Polygon(p[0],p[1:]).buffer(0)for p in s['pavements']]+[Polygon(p[0],p[1:]).buffer(0)for b in s['buildings']for p in b['parts']])
+    overlays=[]
     for surface in additions:
         original=unary_union([Polygon(p[0],p[1:]).buffer(0)for p in surface['parts']])
         footprint=original.difference(protected).buffer(0)
         surface['parts']=export(footprint);surface['clipped_from_protected_ground_m2']=original.difference(footprint).area
-        # New approach ownership supersedes the old ground finish exactly once.
-        for family,parts in list(s['surfaces'].items()):
-            s['surfaces'][family]=export(unary_union([Polygon(p[0],p[1:]).buffer(0)for p in parts]).difference(footprint))
-        family=surface['surface'];existing=unary_union([Polygon(p[0],p[1:]).buffer(0)for p in s['surfaces'].get(family,[])])
-        s['surfaces'][family]=export(existing.union(footprint))
-        s['roads']=export(unary_union([Polygon(p[0],p[1:]).buffer(0)for p in s['roads']]).union(footprint))
+        overlays.append((surface['surface'],footprint))
+    if overlays:
+        from surface_mesh import source_shape
+        mask=unary_union([g for _,g in overlays])
+        owners={k:source_shape(v).difference(mask) for k,v in s['surfaces'].items()}
+        claimed=Polygon()
+        for family,footprint in reversed(overlays):
+            owners[family]=owners.get(family,Polygon()).union(footprint.difference(claimed))
+            claimed=claimed.union(footprint)
+        s['surfaces']={k:export(g) for k,g in owners.items()}
+        s['roads']=export(source_shape(s['roads']).union(mask))
     decks=[g for g in network['surfaces']if g['kind']=='deck']
     if decks:
         nearest=min(decks,key=lambda g:LineString(g['points']).distance(Point(0,0)))
@@ -52,11 +58,16 @@ def enrich(data,osm,xy,terrain_input=None):
     attach(s,network,terrain,osm,xy)
     # Do not publish bridge edges that intersect an unrelated building. Ground
     # solids below a deck are filtered by height in the browser.
+    from shapely import STRtree
+    shapes=[unary_union([Polygon(p[0],p[1:]).buffer(0) for p in b.get('collision_parts',b['parts'])])
+            for b in s['buildings']] if decks else []
+    index=STRtree(shapes)
     for bridge in network['report']['records']:
         deck=next(g for g in network['surfaces']if g['id']==bridge['id'])
-        for building in s['buildings']:
-            shape=unary_union([Polygon(p[0],p[1:]).buffer(0)for p in building.get('collision_parts',building['parts'])])
-            if LineString(deck['points']).buffer(deck['width']/2).intersection(shape).area>.1:
+        ribbon=LineString(deck['points']).buffer(deck['width']/2)
+        for i in sorted(index.query(ribbon)):
+            building=s['buildings'][i];shape=shapes[i]
+            if ribbon.intersection(shape).area>.1:
                 centre=shape.centroid
                 from terrain import profile_at
                 if height_at(terrain,centre.x,centre.y)+building['height']>=profile_at(deck,centre.x,centre.y)[0]-.45:

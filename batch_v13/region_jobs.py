@@ -78,18 +78,36 @@ def catalog(offset=0,places=False):
     return results
 
 
+def make_room(priority):
+    """Only undemanded or lower ranked background work may yield a queue slot."""
+    if len(PREPARING)<6:return
+    candidates=[]
+    for key in PREPARING:
+        if key==PREPARE_ACTIVE:continue
+        row=read(folder(key)/'job.json')
+        rank=row.get('queue_priority',0)
+        if rank>priority and row['status']=='queued' and not row.get('requested_all_tiles'):
+            candidates.append((rank,key,row))
+    if not candidates:raise ValueError('Preparation queue is full; current driving remains available')
+    _,key,row=max(candidates)
+    row['status']='deferred'
+    save(folder(key)/'job.json',row)
+    PREPARING.remove(key)
+
+
 def submit(lat=None,lon=None,frame=None,x=0,y=0,fixture=None,retry=False,all_tiles=False,priority=0):
     from world_grid import coordinates
     frames=STORE/'frames';frames.mkdir(exist_ok=True)
     if frame:
         if not re.fullmatch('[0-9a-f]{16}',frame):raise ValueError('Invalid world frame')
         world=read(frames/(frame+'.json'))
+        from projection import MODEL
+        if not world.get('fixture') and world.get('projection')!=MODEL:
+            raise ValueError('This trip uses an older projection. Refresh the game and start a new region.')
     else:
-        lat,lon=float(lat),float(lon)
-        if not math.isfinite(lat+lon)or abs(lat)>84 or abs(lon)>180:raise ValueError('Choose coordinates within supported latitudes and longitudes')
+        from world_grid import frame as new_frame
         if fixture not in {None,'grid','bridge'}:raise ValueError('Invalid fixture')
-        world={'origin':[round(lat,6),round(lon,6)],'fixture':fixture,'projection':'fixed-local-tangent-v1'}
-        world['id']=hashlib.sha256(json.dumps(world,sort_keys=True).encode()).hexdigest()[:16]
+        world=new_frame(lat,lon,fixture)
         save(frames/(world['id']+'.json'),world)
     lat,lon=coordinates(world,x,y)
     freeze=read(ROOT/'freeze.json')
@@ -107,6 +125,20 @@ def submit(lat=None,lon=None,frame=None,x=0,y=0,fixture=None,retry=False,all_til
         path=folder(identifier)
         if(path/'job.json').exists():
             result=snapshot(identifier)
+            if result['status'] in {'deferred','queued'} and identifier!=PREPARE_ACTIVE:
+                row=read(path/'job.json')
+                if result['status']=='deferred':
+                    make_room(int(priority))
+                    row.update(status='queued',queue_priority=int(priority))
+                else:row['queue_priority']=min(row.get('queue_priority',0),int(priority))
+                if all_tiles:
+                    row['requested_all_tiles']=True
+                    requests=read(path/'tile-requests.json')
+                    for i in range(36):requests['tiles'].setdefault(f'{i%6},{i//6}',1000+i)
+                    requests['version']+=1;save(path/'tile-requests.json',requests)
+                save(path/'job.json',row)
+                PREPARING.add(identifier);dispatch_prepare()
+                return snapshot(identifier)
             if result['geometry_ready']:
                 from region_integrity import playable
                 playable(path)
@@ -116,9 +148,9 @@ def submit(lat=None,lon=None,frame=None,x=0,y=0,fixture=None,retry=False,all_til
                     for tx in range(6):requests['tiles'].setdefault(f'{tx},{ty}',1000+ty*6+tx)
                 requests['version']+=1;save(path/'tile-requests.json',requests);ensure_render(identifier)
             result['preparation_cache_hit']=result['geometry_ready'];return result
-        if len(PREPARING)>=6:raise ValueError('Preparation queue is full; current driving remains available')
         import shutil
         if shutil.disk_usage(ROOT).free<3*1024**3:raise ValueError('At least 3 GB free disk space is required')
+        make_room(int(priority))
         path.mkdir(exist_ok=True)
         a,b=world['origin']
         job={'id':identifier,'name':('Synthetic grid'if world['fixture']else f'{a:.5f}, {b:.5f}')+f' · area {x}, {y}',
@@ -150,8 +182,10 @@ def interest(frame,cells):
         for identifier in PREPARING:
             if identifier==PREPARE_ACTIVE:continue
             path=folder(identifier)/'job.json';job=read(path);cell=job['world_cell']
+            if not job.get('queue_priority') or job.get('requested_all_tiles'):continue
+            previous=job['queue_priority']
             job['queue_priority']=10+rank.get((cell['x'],cell['y']),100) if cell['frame']['id']==frame else 1000
-            save(path,job)
+            if previous!=job['queue_priority']:save(path,job)
     import shutil
     return {'queued':len(PREPARING),'active':PREPARE_ACTIVE,'free_bytes':shutil.disk_usage(ROOT).free}
 

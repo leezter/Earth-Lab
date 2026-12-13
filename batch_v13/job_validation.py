@@ -42,9 +42,13 @@ def validate_spatial(scene):
     require(paint.difference(reserved.buffer(.002)).area<.02,'Mobility paint outside lane')
     require(shape(scene['refuges']).intersection(road_inside).area<.01,'Refuge remains drivable')
     require(shape(scene['tactile']).difference(walk_outside).area<.02,'Tactile pad outside pedestrian space')
+    from local_clip import LocalClip
+    walk_clip=LocalClip(walk_outside)
     for ramp in scene['ramps']:
-        require(shape(ramp['parts']).difference(walk_outside).area<.02,'Ramp outside pedestrian space')
+        require(walk_clip.difference(shape(ramp['parts'])).area<.02,'Ramp outside pedestrian space')
     solid_interior=solid.buffer(-.002);road_interior=road_inside
+    from shapely import prepare
+    prepare(solid_interior);prepare(road_interior)
     for item in scene['furniture']:
         p=Point(item['point'])
         require(not solid_interior.covers(p),'Furniture inside building')

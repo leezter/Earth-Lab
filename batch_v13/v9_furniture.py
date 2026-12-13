@@ -10,7 +10,7 @@ from street_features import tangent
 from v9_common import nearest_road,rectangle
 
 def compile_furniture(osm,xy,roads,driving,solid,pedestrian,ramps,tactile):
-    records=[];skipped=Counter();occupied=Polygon();solids=[];extent=box(-252,-252,252,252)
+    records=[];skipped=Counter();solids=[];extent=box(-252,-252,252,252)
     ramp_area=unary_union([Polygon(p[0],p[1:]) for r in ramps for p in r['parts']])
     dimensions={'bollard':(.16,.16,1),'bike_rack':(.10,1,.8),'bus_stop':(.15,.5,2.5),
                 'shelter':(1.4,3.2,2.4),'bench':(.6,1.8,.85),'bin':(.5,.5,.9)}
@@ -19,13 +19,16 @@ def compile_furniture(osm,xy,roads,driving,solid,pedestrian,ramps,tactile):
     solid_margin=prep(solid.buffer(.15));driving_margin=prep(driving.buffer(.1))
     ramp_margin=prep(ramp_area.buffer(.25));tactile_margin=prep(tactile.buffer(.15))
     pedestrian_margin=prep(pedestrian.buffer(.75));supported=prep(driving.union(pedestrian).buffer(.2))
-    occupied_margin=occupied.buffer(.12)
+    occupied={}
+    def bins(shape):
+        l,t,r,b=shape.bounds
+        for i in range(math.floor(l/8),math.floor(r/8)+1):
+            for j in range(math.floor(t/8),math.floor(b/8)+1):yield i,j
     for e in elements:
         if e.get('tags',{}).get('amenity')=='shelter' and e.get('geometry'):
             pts=e['geometry'];explicit_shelters.append(Point(xy((pts[0]['lon'],pts[0]['lat']))))
 
     def add(kind,point,road,e,presence,offset=False):
-        nonlocal occupied,occupied_margin
         t=e['tags'];w,l,h=dimensions[kind]
         width,ws=dimension(t.get('width') if kind=='shelter' else None,w,w*.5,w*2)
         length,ls=dimension(t.get('length') if kind=='shelter' else None,l,l*.5,l*2)
@@ -35,7 +38,7 @@ def compile_furniture(osm,xy,roads,driving,solid,pedestrian,ramps,tactile):
         try:heading=math.radians(float(direction)) - math.pi/2 if direction is not None else heading
         except ValueError:pass
         footprint=rectangle((point.x,point.y),(math.cos(heading),math.sin(heading)),width,length)
-        if not extent.covers(point) or solid_margin.intersects(footprint) or footprint.intersects(occupied_margin):
+        if not extent.covers(point) or solid_margin.intersects(footprint) or any(footprint.intersects(other) for cell in bins(footprint) for other in occupied.get(cell,())):
             skipped['furniture obstructed or duplicate']+=1;return
         if kind!='bollard' and driving_margin.intersects(footprint):
             skipped['furniture intersects carriageway']+=1;return
@@ -45,7 +48,9 @@ def compile_furniture(osm,xy,roads,driving,solid,pedestrian,ramps,tactile):
             skipped['furniture outside supported pedestrian space']+=1;return
         if kind=='bollard' and not supported.covers(footprint):
             skipped['bollard outside supported ground']+=1;return
-        occupied=occupied.union(footprint);occupied_margin=occupied.buffer(.12);solids.append(footprint)
+        solids.append(footprint)
+        margin=footprint.buffer(.12)
+        for cell in bins(margin):occupied.setdefault(cell,[]).append(margin)
         records.append({'id':str(e['id']),'kind':kind,'point':[point.x,point.y],'heading':heading,
                         'width':width,'length':length,'height':height,'presence_evidence':presence,
                         'dimensions_inferred':ws!='mapped' or ls!='mapped' or hs!='mapped',

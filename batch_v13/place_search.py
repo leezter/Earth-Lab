@@ -51,7 +51,7 @@ def search(text):
         props=feature.get('properties',{});coords=feature.get('geometry',{}).get('coordinates',[])
         if len(coords)<2:continue
         lon,lat=map(float,coords[:2])
-        if not math.isfinite(lat+lon)or abs(lat)>84 or abs(lon)>180:continue
+        if not math.isfinite(lat+lon)or abs(lat)>85.04 or abs(lon)>180:continue
         label=', '.join(dict.fromkeys(str(props[k])for k in ('name','street','city','state','country')if props.get(k)))
         out.append({'lat':lat,'lon':lon,'label':label or f'{lat}, {lon}'})
     return out

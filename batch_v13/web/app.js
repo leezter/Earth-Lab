@@ -1,10 +1,11 @@
+import {geo,direct} from './projection.js';
 import {profiles,sampleContact} from './driving.js?v=13.1';
 import {clearSpawn} from './spawn.js';
 import {containsPart,siteGroundAt} from './ground.js';
 import {SignalLayer} from './signals.js';
 import {DistrictRenderer} from './baked.js';
 import {ElevationSystem,profileAt,projectLine,vehicleHeights} from './elevation.js';
-import {installCollision,obstacleInterval,verticalOverlap} from './bridge-collision.js';
+import {indexObstacles,installCollision,obstacleInterval,verticalOverlap} from './bridge-collision.js';
 import {ParkedCars} from './parked-cars.js';
 import {WorldStream} from './streaming.js';
 import {closureSummary} from './closures.js';
@@ -29,7 +30,7 @@ function modelPreview(){$('model').src=profiles[$('vehicle').value].asset;}
 modelPreview();
 function position(){
  if(!car||!origin)return null;
- const lat=origin[0]-car.y/U/R/rad,lon=origin[1]+car.x/U/(R*Math.cos(scene.world_cell.frame.origin[0]*rad))/rad;
+ const [lat,lon]=geo(scene,car.x/U,car.y/U);
  return [lat,(lon+540)%360-180];
 }
 const status=t=>$('status').textContent=t;
@@ -37,7 +38,16 @@ const stream=new WorldStream({
  message:text=>$('stream-status').textContent=text,
  async load(nextScene){
   const district=new DistrictRenderer(nextScene),parked=new ParkedCars(nextScene);
-  try{await Promise.all([district.ready,parked.ready]);preparedGraph(nextScene,$('side').value);return {district,parked,elevation:new ElevationSystem(nextScene)};}
+  try{
+   await Promise.all([district.ready,parked.ready]);
+   const yieldFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+   await yieldFrame();
+   const elevation=new ElevationSystem(nextScene);
+   indexObstacles(elevation,nextScene.buildings||[],(nextScene.boundary_solids||[]).map(part=>({parts:[part]})),nextScene.parked_cars||[]);
+   await yieldFrame();
+   preparedGraph(nextScene,$('side').value);
+   return {district,parked,elevation};
+  }
   catch(error){district.dispose();parked.dispose();throw error;}
  },
  activate:activateNeighbour
@@ -55,7 +65,7 @@ function activateNeighbour(entry,ox,oy){
  if(cameraPose){cameraPose.x-=ox;cameraPose.y-=oy;}
  car.physics.planckBody.setTransform(window.planck.Vec2(car.x/30,car.y/30),car.angle);
  scene=entry.scene;elevation=nextElevation;district=entry.district;parked=entry.parked;origin=scene.origin;activeId=entry.id;
- signals=new SignalLayer(scene.traffic_hardware||[]);traffic.attach(scene,car,ox,oy);elevation.sample(car,U);
+ signals=new SignalLayer(scene.traffic_hardware||[]);traffic.attach(scene,car,ox,oy);collisions.update(traffic.cars);elevation.sample(car,U);
  car.safePose={x:car.x,y:car.y,angle:car.angle,surfaceId:car.surfaceId,z:car.z};previous={...car.safePose};
  routeOptions();history.replaceState(null,'','?site='+encodeURIComponent(entry.id));return true;
 }
@@ -87,8 +97,8 @@ function spawn(at=null,requestedSurface=null){
  const groups=current?[[current],all.filter(s=>current.connections.includes(s.id))]:[all.filter(s=>s.kind!=='deck'),all.filter(s=>s.kind==='deck')];
  let n=null;
  for(const group of groups){
-  const roads=group.map(s=>({drive:true,width:s.width,lines:[s.points],surfaceId:s.id}));
-  const solids=[];
+  const roads=group.map(s=>({drive:true,width:s.width,lines:[s.points],surfaceId:s.id,oneway:s.source_tags?.oneway}));
+  const solids=(scene.road_closures||[]).map(c=>({parts:c.parts}));
   for(const b of scene.buildings||[]){
    const p=b.parts[0][0][0],base=elevation.ground(...p).z;
    const target=current?profileAt(current,x,y).z:elevation.ground(x,y).z;
@@ -110,7 +120,7 @@ function spawn(at=null,requestedSurface=null){
   const candidate=clearSpawn(roads,solids,x,y,profile.visualLength,profile.visualWidth,candidate=>{
    const probe={...profile,colliderLength:profile.visualLength*U,colliderWidth:profile.visualWidth*U,x:candidate.x*U,y:candidate.y*U,angle:candidate.angle,surfaceId:candidate.road.surfaceId};
    return elevation.supportFootprint(probe,U);
-  });
+  },!at&&!current&&!scene.world_cell?.frame.fixture?9:0);
   if(!candidate)continue;
   const probe={...profile,colliderLength:profile.visualLength*U,colliderWidth:profile.visualWidth*U,x:candidate.x*U,y:candidate.y*U,angle:candidate.angle,surfaceId:candidate.road.surfaceId};
   if(elevation.supportFootprint(probe,U)){n=candidate;break;}
@@ -200,7 +210,7 @@ function render(now){
    input.throttle=0;input.brake=1;
   }else if(distance>5)stream.limiting=false;
   car.braking=!!input.brake;car.indicator=input.steer;
-  elevation.sample(car,U);sample();traffic.step(car,stream,tick,env,+$('density').value);P.planckBeginStep(tick,[car]);P.updateCar(car,input,surface,tick);elevation.applyGrade(car,U);P.planckStep();
+  elevation.sample(car,U);sample();traffic.step(car,stream,tick,env,+$('density').value);collisions.update(traffic.cars);P.planckBeginStep(tick,[car]);P.updateCar(car,input,surface,tick);elevation.applyGrade(car,U);P.planckStep();
   if(!elevation.afterStep(car,previous,U)){previous={...car.safePose};status(elevation.lastClosure?'Road closed: '+elevation.lastClosure.reason:'Unsupported edge — returned to the last safe position on this level.');}
   acc-=tick;
  }
@@ -258,10 +268,9 @@ function render(now){
    $('gear').textContent=car.physics.dir<0?'R':Math.abs(car.speed)<10?'N':'D'+(car.gearbox?.state?.gear||1);
    const pin=window.earthLab.waypoint;
    if(pin){
-    const [lat,lon]=position(),dx=((pin.lon-lon+540)%360-180)*111319.49*Math.cos(lat*rad),dy=(pin.lat-lat)*111319.49;
-    const bearing=(Math.round(Math.atan2(dx,dy)/rad)+360)%360;
+    const {metres,bearing}=direct(position(),pin);
     const path=routeTo(window.earthLab,pin);
-    $('navigation').textContent=path?(path.steps.length===1?'Destination · '+Math.round(path.metres)+' m':Math.round(path.steps[0].metres)+' m · '+path.steps[1].lane.road.name):'◆ '+(Math.hypot(dx,dy)/1000).toFixed(2)+' km · '+bearing+'° direct';
+    $('navigation').textContent=path?(path.steps.length===1?'Destination · '+Math.round(path.metres)+' m':Math.round(path.steps[0].metres)+' m · '+path.steps[1].lane.road.name):'◆ '+(metres/1000).toFixed(2)+' km · '+bearing+'° direct';
    }else $('navigation').textContent='';
    $('notice').textContent=paused?'Paused · P to resume':stream.blocked?stream.boundaryStatus(car.x/U,car.y/U):stream.limiting?'Slowing for unverified road ahead':'';
    const free=stream.freeBytes;
@@ -324,6 +333,10 @@ requestAnimationFrame(render);
 if(preferred&&!sites.some(s=>s.id===preferred)){
  json('/api/job?id='+encodeURIComponent(preferred)).then(async entry=>{
   if(!entry.geometry_ready)throw Error('Saved area is not ready');
+  if(first&&first.renderer_freeze!==entry.renderer_freeze){
+   await window.earthLab.addSite(sites.find(s=>s.geometry_ready&&s.world_cell.frame.origin.join()===entry.world_cell.frame.origin.join())||first);
+   status('Previous trip belongs to an older build. Opened an available area in this build.');return;
+  }
   await window.earthLab.addSite(entry);
  }).catch(error=>status('Saved area unavailable: '+error.message+' â€” select another generated area.'));
 }else if(first){$('presets').value=first.id;$('visit').click();}

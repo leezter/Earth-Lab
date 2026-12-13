@@ -56,6 +56,8 @@ def compile_parking(osm, xy, driving, solid, pedestrian, driveways, road_paint):
     driving=set_precision(driving,.001)
     exclusion=set_precision(unary_union([solid.buffer(.15),pedestrian,driveways.buffer(.5),junctions,
                           unary_union(list(road_paint.values())).buffer(.5)]),.001)
+    from local_clip import LocalClip
+    exclusion_clip=LocalClip(exclusion)
     # Individually mapped spaces have stronger location/shape evidence than
     # offset parking lanes. A space polygon does not establish painted borders.
     for e in osm.get('elements',[]):
@@ -72,9 +74,9 @@ def compile_parking(osm, xy, driving, solid, pedestrian, driveways, road_paint):
             omitted.append({'id':str(e['id']),'type':e['type'],'reason':reason,'source_tags':t})
             continue
         if e.get('geometry_complete') is False:continue
-        g=set_precision(osm_shape(e,xy),.001).difference(exclusion).buffer(0)
+        g=exclusion_clip.difference(set_precision(osm_shape(e,xy),.001)).buffer(0)
         if g.is_empty:continue
-        surfaces.setdefault(family(t.get('surface')),[]).append(g);occupied=occupied.union(g)
+        surfaces.setdefault(family(t.get('surface')),[]).append(g)
         marked=t.get('markings')=='yes'
         if marked and t.get('amenity')=='parking_space':paint.append(g.boundary.buffer(.06).intersection(g))
         # For narrow single-row mapped areas only. Large/multi-row lots need
@@ -99,6 +101,7 @@ def compile_parking(osm, xy, driving, solid, pedestrian, driveways, road_paint):
         records.append({'id':str(e['id']),'parts':export(g),'presence':'mapped parking polygon','geometry_inferred':False,
                         'source_tags':t,'bay_layout_inferred':marked and t.get('amenity')=='parking',
                         'paint_evidence':marked,'area_m2':round(g.area,3)})
+    occupied=unary_union([g for group in surfaces.values() for g in group])
     for e,line in ways:
         tags=e['tags'];width=metres(tags.get('width:carriageway')) or metres(tags.get('width'))
         specs={s:side_spec(tags,s) for s in ('left','right')}

@@ -125,8 +125,10 @@ def compile_sites(osm, survey, xy, solid, driving, pavement, water, pits):
         if g.is_empty:
             continue
         surfaces.setdefault(key,[]).append(g);occupied=unary_union([occupied,g])
+        from shapely import get_parts, STRtree
+        parts=get_parts(g);tree=STRtree(parts)
         for source,record in members:
-            area=source.intersection(g).area
+            area=sum(source.intersection(parts[i]).area for i in tree.query(source))
             if area>.003:
                 records.append({**record,'area_m2':round(area,3)})
     surfaces={key:unary_union(parts)for key,parts in surfaces.items()}
@@ -139,7 +141,8 @@ def compile_sites(osm, survey, xy, solid, driving, pavement, water, pits):
                 width,source=dimension(e['tags'].get('width'),1 if e['tags']['barrier']=='wicket_gate'else 3,.4,12)
                 nodes.append({'element':e,'point':point,'width':width,'width_source':source})
     # Reuse the same building clearance geometry for every mapped barrier.
-    clearance=solid.buffer(.025)
+    from local_clip import LocalClip
+    clearance=LocalClip(solid.buffer(.025))
     boundaries=[];gate_axes={};seen={};bands=[]
     for e in elements:
         t=e.get('tags',{});kind=t.get('barrier')
@@ -148,7 +151,7 @@ def compile_sites(osm, survey, xy, solid, driving, pavement, water, pits):
         pts=[xy((p['lon'],p['lat']))for p in e.get('geometry',[])]
         if len(pts)<2:
             continue
-        line=LineString(pts).intersection(extent).difference(clearance)
+        line=clearance.difference(LineString(pts).intersection(extent))
         if line.is_empty:
             continue
         height,hs=dimension(t.get('height'),1.2 if kind=='hedge'else 1.4,.25,5)

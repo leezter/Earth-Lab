@@ -55,7 +55,7 @@ def road_width(tags):
     return {'motorway':12,'primary':10,'secondary':9,'tertiary':8,'service':4}.get(tags['highway'],7)
 
 
-def compile_network(osm,xy,terrain,water_parts=(),allow_closures=False):
+def compile_network(osm,xy,terrain,water_parts=(),allow_closures=False,branched=False):
     roads=[];omitted=[]
     local=Polygon([[-192,-192],[192,-192],[192,192],[-192,192]])
     water=unary_union([Polygon(p[0],p[1:])for p in water_parts])
@@ -101,7 +101,7 @@ def compile_network(osm,xy,terrain,water_parts=(),allow_closures=False):
     counts=Counter(n for r in roads for n in r['nodes'])
     ground=[];bridge_ways=[r for r in roads if is_bridge(r['tags'])]
     from layered_network import required,compile_layered
-    if required(roads):
+    if branched or required(roads):
         return compile_layered(roads,terrain,local,water,omitted)
     # Join contiguous bridge source ways to avoid false abutments inside a span.
     bridges=[];remaining=list(bridge_ways)

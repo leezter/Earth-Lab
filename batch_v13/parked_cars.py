@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from shapely.geometry import Polygon, Point, LineString, box
 from shapely.ops import unary_union
-from shapely.affinity import rotate, translate
+from shapely import prepare
 from surface_network import export
 from terrain import height_at
 
@@ -23,8 +23,9 @@ def shape(parts):
 
 
 def footprint(x, y, angle, length, width):
-    return translate(rotate(box(-length/2, -width/2, length/2, width/2), angle,
-                            origin=(0, 0), use_radians=True), x, y)
+    c,s=math.cos(angle),math.sin(angle)
+    return Polygon([(x+c*a-s*b,y+s*a+c*b) for a,b in (
+        (length/2,-width/2),(length/2,width/2),(-length/2,width/2),(-length/2,-width/2))])
 
 
 def rng(key):
@@ -113,6 +114,8 @@ def attach(scene, osm=None):
     driving = shape(scene['roads'])
     used = Polygon(); cars = []; skipped = Counter(); slots = 0
     crop = box(-188,-188,188,188)
+    prepare(blocked);prepare(driving);prepare(crop)
+    minimum={key:min(v[key] for v in catalog) for key in ('length','width')}
     for record in sorted(records, key=lambda r:(r['id'],r.get('side',''))):
         if not shape(record.get('parts', [])).intersects(crop): continue
         tags = record['source_tags']; side = record.get('side')
@@ -134,7 +137,8 @@ def attach(scene, osm=None):
                 through_road = not side and tags.get('amenity') != 'parking_space' and driving.intersects(area)
                 fit_cache[key] = crop.covers(area) and domain.covers(area) and not through_road and not blocked.intersects(area) and not used.intersects(area.buffer(.3))
                 return fit_cache[key]
-            vehicle = choose_vehicle(catalog, randomizer, fits)
+            # Every model contains this centred rectangle at the same pose.
+            vehicle = choose_vehicle(catalog, randomizer, fits) if fits(minimum) else None
             if vehicle is None:
                 skipped['no safe vehicle-sized footprint'] += 1; continue
             area = footprint(x,y,angle,vehicle['length'],vehicle['width'])

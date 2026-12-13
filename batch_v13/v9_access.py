@@ -115,15 +115,7 @@ def align_ramps(ramps,walk_domain):
 
 def partition_pavements(domain,surfaces):
     """Share one millimetre grid across ramp/paving ownership boundaries."""
-    from shapely import set_precision
-    domain=set_precision(domain.buffer(0),.001)
-    occupied=set_precision(Polygon(),.001);result={}
+    from material_partition import partition
     order=['ramp_concrete',*[k for k in surfaces if k!='ramp_concrete']]
-    for key in order:
-        if key not in surfaces:continue
-        g=set_precision(surfaces[key].buffer(0),.001).intersection(domain)
-        # Shared boundaries can contribute isolated lines or points. Only area
-        # features have material ownership, keep the same precision grid.
-        g=set_precision(g.buffer(0),.001).difference(occupied).buffer(0)
-        result[key]=g;occupied=occupied.union(g)
+    domain,result=partition(domain,{k:[surfaces[k]] for k in order if k in surfaces})
     return domain,result

@@ -1,4 +1,5 @@
 // Shared surface rules: metres, south-positive Y; no global OSM layer floors.
+import {closureAt} from './closures.js';
 import {containsPart} from './ground.js';
 export const vehicleHeights={GT:1.5,F1:.95,Bubble:1.6,Truck:3.8}; // Inferred conservative bounds, not sprite dimensions.
 
@@ -47,7 +48,9 @@ export function terrainHeight(terrain,x,y){
   if(!best||p.distance<best.distance)best={distance:p.distance,road};
  }
  if(best){const blend=Math.max(0,Math.min(1,(best.road.width/2+6-best.distance)/6));base+=(profileAt(best.road,x,y).z-base)*blend;}
- for(const ramp of terrain.embankments||[]){
+ const ramps=terrain.embankment_grid?
+  (terrain.embankment_grid[Math.floor(x/20)+','+Math.floor(y/20)]||[]).map(i=>terrain.embankments[i]):terrain.embankments||[];
+ for(const ramp of ramps){
   const p=projectLine(ramp.points,x,y),half=ramp.width/2;
   const endpoint=Math.min(Math.hypot(x-ramp.points[0][0],y-ramp.points[0][1]),Math.hypot(x-ramp.points.at(-1)[0],y-ramp.points.at(-1)[1]));
   if(p.distance>=half+8||((p.station<=1e-7||p.station>=ramp.profile.at(-1)[0]-1e-7)&&endpoint>half))continue;
@@ -109,7 +112,7 @@ export class ElevationSystem{
   return false;
  }
  resolve(x,y,id='terrain'){
-  const closure=this.scene.road_closures?.find(c=>c.parts.some(p=>containsPart([x,y],p)));
+  const closure=closureAt(this.scene,x,y);
   if(closure){this.lastClosure=closure;return {id,z:0,supported:false,closure};}
   const current=this.surfaces.get(id);
   // Structural footprints can extend beyond mapped road endpoints. Hand off

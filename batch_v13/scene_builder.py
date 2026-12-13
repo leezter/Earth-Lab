@@ -39,17 +39,29 @@ def scene(lat,lon):
   world=bool(os.environ.get('EARTH_WORLD_CELL'))
   if world:
    import performance_world_sources
-  raw=measured('source map features',performance_world_sources.features if world else baseline.features,lat,lon)
+  # Overlap the two independent provider reads within the one preparation job.
+  from concurrent.futures import ThreadPoolExecutor
+  with ThreadPoolExecutor(max_workers=1,thread_name_prefix='osm-read') as source:
+   pending=source.submit(pavement_sources.osm,lat,lon)
+   raw=measured('source map features',performance_world_sources.features if world else baseline.features,lat,lon)
+   osm_data,osm_info=measured('OSM source wait',pending.result)
   scale=math.cos(math.radians(float(os.environ.get('EARTH_WORLD_LAT',lat))))*111319.490793
   def xy(p):return [math.remainder(p[0]-lon,360)*scale,-(p[1]-lat)*111319.490793]
+  from projection import active
+  projection=active()
+  if projection:
+   from functools import lru_cache
+   @lru_cache(maxsize=65536)
+   def projected(lon,lat):return projection.point((lon,lat))
+   def xy(p):return projected(*p)
   # Retain the full 612 m topology and DEM context. Limit expensive surface
-  # booleans to the output, vegetation halo and an extra 58 m of neighbours.
-  extent=box(-320,-320,320,320)
+  # booleans to the output, vegetation halo and an extra 22 m of neighbours.
+  extent=box(-284,-284,284,284)
   def nearby(element):
    points=[xy((p['lon'],p['lat'])) for p in element.get('geometry',[]) if p and 'lon' in p]
    if not points or element.get('type')=='relation':return True
    xs,ys=zip(*points)
-   return min(xs)<=360 and max(xs)>=-360 and min(ys)<=360 and max(ys)>=-360
+   return min(xs)<=324 and max(xs)>=-324 and min(ys)<=324 and max(ys)>=-324
   def clean(p):
    if not p.is_valid:p=p.buffer(0)
    return p.intersection(extent)
@@ -88,12 +100,11 @@ def scene(lat,lon):
   local=box(-192,-192,192,192);building_share=solid.intersection(local).area/local.area
   mediterranean=30<lat<42 and -12<lon<40
   uk=49<lat<60 and -9<lon<3
-  osm_data,osm_info=measured('OSM source',pavement_sources.osm,lat,lon)
   if osm_info.get('status')!='available':raise SourceUnavailable('OpenStreetMap topology',osm_info.get('warnings',[]))
   raw,bridge_matches=strip_elevated(raw,osm_data,xy,allow_closures=True)
-  survey_rows,survey_info=measured('pavement survey source',pavement_sources.survey,lat,lon)
+  survey_rows,survey_info=measured('pavement survey source',pavement_sources.survey,lat,lon,286)
   surface_osm={**osm_data,'elements':[e for e in osm_data.get('elements',[]) if nearby(e)]}
-  survey_surface=[r for r in survey_rows if r['geometry'].intersects(extent)]
+  survey_surface=[{**r,'geometry':clean(r['geometry'])} for r in survey_rows if r['geometry'].intersects(extent)]
   width_records=apply_widths(raw,surface_osm,xy)
   lanes={k:[]for k in FAMILIES};paths=[];streets=[];roadout=[]
   for r in raw['roads']:
@@ -202,7 +213,7 @@ def scene(lat,lon):
    if not cell and(close(shrubs,x,y,6,shrub_index)if policy()['fast_mesh']else any((x-a['x'])**2+(y-a['y'])**2<36 for a in shrubs)):continue
    shrubs.append({'x':round(float(x),2),'y':round(float(y),2),'r':round(float(rng.uniform(.45,1)),2),'height':round(float(rng.uniform(.6,1.6)),2),'is_shrub':True,'seed':int(rng.integers(0,2**30))})
    if not cell and len(shrubs)>=450:break
-  result={**raw,'roads':roadout,'buildings':[b for b in raw['buildings']if b['id']in {b['id']for b in structures}], 'scene':{'context':context,'origin':[lat,lon],'version':VERSION,'extent':[-320,-320,320,320],'buildings':structures,'roads':export(driving),'surfaces':road_finishes,'path_surfaces':path_finishes,'pavements':export(pedestrian),'green':export(green),'gardens':export(gardens),'water':export(water),'trees':trees,'shrubs':shrubs,'landcover':{name:export(g)for name,g in ground_masks.items()},'streets':streets,'notes':['Footprints and road centre lines are mapped.','Roof fittings, missing roof styles and tree positions are inferred. Raster cover and canopy heights guide vegetation; this is not a tree survey.','Unmapped urban pavement widths are inferred. No claim of surveyed street furniture.']}}
+  result={**raw,'roads':roadout,'buildings':[b for b in raw['buildings']if b['id']in {b['id']for b in structures}], 'scene':{'context':context,'origin':[lat,lon],'version':VERSION,'extent':[-284,-284,284,284],'buildings':structures,'roads':export(driving),'surfaces':road_finishes,'path_surfaces':path_finishes,'pavements':export(pedestrian),'green':export(green),'gardens':export(gardens),'water':export(water),'trees':trees,'shrubs':shrubs,'landcover':{name:export(g)for name,g in ground_masks.items()},'streets':streets,'notes':['Footprints and road centre lines are mapped.','Roof fittings, missing roof styles and tree positions are inferred. Raster cover and canopy heights guide vegetation; this is not a tree survey.','Unmapped urban pavement widths are inferred. No claim of surveyed street furniture.']}}
   def line_export(g):
    if g.geom_type=='LineString':return [list(g.coords)]
    return [coords for part in getattr(g,'geoms',[])for coords in line_export(part)]

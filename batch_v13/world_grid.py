@@ -5,6 +5,7 @@ Neighbouring builds must pass seam acceptance before a driving handoff.
 """
 from pathlib import Path
 import hashlib,json,math,re,threading,time
+from projection import Projection, MODEL, LIMIT
 WORLD_LOCK=threading.Lock()
 
 METRES_PER_DEGREE=111319.490793
@@ -14,9 +15,9 @@ TILE_METRES=64
 
 def frame(lat,lon,fixture=None):
     lat,lon=float(lat),float(lon)
-    if not math.isfinite(lat+lon)or abs(lat)>84 or abs(lon)>180:
-        raise ValueError('Connected areas support latitudes within 84 degrees and longitudes within 180 degrees')
-    record={'origin':[round(lat,6),round(lon,6)],'projection':'fixed-local-tangent-v1','fixture':fixture}
+    if not math.isfinite(lat+lon)or abs(lat)>LIMIT or abs(lon)>180:
+        raise ValueError('Connected areas support latitudes within 85.04 degrees and longitudes within 180 degrees')
+    record={'origin':[round(lat,6),round(lon,6)],'projection':'fixed-local-tangent-v1' if fixture else MODEL,'fixture':fixture}
     record['id']=hashlib.sha256(json.dumps(record,sort_keys=True).encode()).hexdigest()[:16]
     return record
 
@@ -36,9 +37,14 @@ def coordinates(frame,x,y):
     # Local positions stay within one cell. World addresses are signed integers.
     if type(x)is not int or type(y)is not int or max(abs(x),abs(y))>=2**53:
         raise ValueError('Invalid world cell')
+    if frame.get('projection')==MODEL:
+        if abs(y*CELL_METRES)>100000000:raise ValueError('Coordinates beyond projection precision')
+        latitude,longitude=Projection(dict(frame=frame,x=x,y=y)).geo()
+        if abs(latitude)>LIMIT+1e-9:raise ValueError('Source coverage ends at 85.04 degrees')
+        return latitude,longitude
     lat,lon=frame['origin']
     latitude=lat-y*CELL_METRES/METRES_PER_DEGREE
-    if abs(latitude)>84:raise ValueError('Polar source coverage ends at 84 degrees')
+    if abs(latitude)>LIMIT:raise ValueError('Polar source coverage ends at 85.04 degrees')
     scale=METRES_PER_DEGREE*math.cos(math.radians(lat))
     return latitude,wrap(lon+math.remainder(x*CELL_METRES,360*scale)/scale)
 
@@ -91,15 +97,23 @@ def seam(first,second):
     # Compare a strip around the complete edge, including roads, water and solids.
     strip=box(dx*192-2,-192,dx*192+2,192)if dx else box(-192,dy*192-2,192,dy*192+2)
     geometry={}
+    def cut(parts,x=0,y=0):
+        left,top,right,bottom=strip.bounds
+        def touches(part):
+            if not part or not part[0]:return False
+            xs,ys=zip(*part[0])
+            return max(xs)>=left-x and min(xs)<=right-x and max(ys)>=top-y and min(ys)<=bottom-y
+        g=source_shape([p for p in parts if touches(p)])
+        return (translate(g,x,y)if x or y else g).intersection(strip)
     for key in ('roads','pavements','water'):
-        left=source_shape(a.get(key,[])).intersection(strip)
-        right=translate(source_shape(b.get(key,[])),ox,oy).intersection(strip)
+        left=cut(a.get(key,[]))
+        right=cut(b.get(key,[]),ox,oy)
         geometry[key]=left.symmetric_difference(right).area
     for key,parts in [('buildings',lambda s:[p for building in s.get('buildings',[])for p in building.get('collision_parts',building['parts'])]),
                       ('boundaries',lambda s:s.get('boundary_solids',[])),
                       ('road_closures',lambda s:[p for c in s.get('road_closures',[])for p in c['parts']])]:
-        left=source_shape(parts(a)).intersection(strip)
-        right=translate(source_shape(parts(b)),ox,oy).intersection(strip)
+        left=cut(parts(a))
+        right=cut(parts(b),ox,oy)
         geometry[key]=left.symmetric_difference(right).area
     levels=[]
     edge=LineString(points)
@@ -112,12 +126,12 @@ def seam(first,second):
         errors=[abs(profile_at(surface,point.x,point.y)[0]+refs[0]-profile_at(p,point.x-ox,point.y-oy)[0]-refs[1])for p in peers]
         levels.append({'surface':surface['id'],'height_error_m':min(errors)if errors else None})
     good=max(height_errors)<.10 and max(grade_errors)<.025 and all(v<.10 for v in geometry.values())and all(r['height_error_m']is not None and r['height_error_m']<.10 for r in levels)
-    vegetation={}
+    vegetation={};plant_strip=strip.buffer(8)
     # Shared-context inferred plants must not move or disappear across the seam.
     for kind in ('trees','shrubs'):
         def plants(scene,offset):
             return {(round(p['x']+offset[0],2),round(p['y']+offset[1],2),round(p['r'],2),round(p['height'],2))
-                    for p in scene.get(kind,[])if strip.buffer(8).covers(Point(p['x']+offset[0],p['y']+offset[1]))}
+                    for p in scene.get(kind,[])if plant_strip.covers(Point(p['x']+offset[0],p['y']+offset[1]))}
         vegetation[kind]=len(plants(a,(0,0))^plants(b,(ox,oy)))
     if any(vegetation.values()):good=False
     providers=[s['terrain']['source'].get('providers')for s in (a,b)]

@@ -57,6 +57,8 @@ class Reader:
         import os
         scale=111319.490793*math.cos(math.radians(float(os.environ.get('EARTH_WORLD_LAT',lat))))
         bounds=(lat-612/111319.490793,lon-612/scale,lat+612/111319.490793,lon+612/scale)
+        from projection import active
+        if active():bounds=active().bounds(612)
         from world_grid import longitude_ranges
         ranges=longitude_ranges(bounds[1],bounds[3])
         keys=sorted({key for west,east in ranges for key in mapcells.cells_for_bbox(bounds[0],west,bounds[2],east)})

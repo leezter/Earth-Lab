@@ -56,12 +56,16 @@ def survey(lat, lon, half=612):
     inverse = Transformer.from_crs(25833, 4326, always_xy=True)
     scale = math.cos(math.radians(float(os.environ.get('EARTH_WORLD_LAT',lat)))) * 111319.490793
     corners = [(lon + x/scale, lat-y/111319.490793) for x in (-half, half) for y in (-half, half)]
+    from projection import active
+    projection=active()
+    if projection:corners=[projection.geo(x,y)[::-1] for x in (-half,half) for y in (-half,half)]
     points = [forward.transform(*p) for p in corners]
     x0, y0 = min(p[0] for p in points)-2, min(p[1] for p in points)-2
     x1, y1 = max(p[0] for p in points)+2, max(p[1] for p in points)+2
     def project(x, y, z=None):
         import numpy as np
         lo, la = inverse.transform(x, y)
+        if projection:return projection.project(np.asarray(lo),np.asarray(la))
         return (np.asarray(lo)-lon)*scale, -(np.asarray(la)-lat)*111319.490793
     rows = []
     try:
@@ -139,6 +143,8 @@ def parse_osm(payload):
 def osm(lat, lon, half=612):
     scale = math.cos(math.radians(lat))*111319.490793
     bounds = [lat-half/111319.490793, lon-half/scale, lat+half/111319.490793, lon+half/scale]
+    from projection import active
+    if active():bounds=active().bounds(half)
     from world_grid import longitude_ranges
     ranges=longitude_ranges(bounds[1],bounds[3])
     if len(ranges)==1:return osm_box(bounds)
@@ -151,7 +157,29 @@ def osm(lat, lon, half=612):
     return {'elements':list(merged.values())},{'status':'available','parts':sources,'cache_reused':all(s['cache_reused']for s in sources)}
 
 
-def osm_box(bounds):
+def osm_box(bounds,depth=0):
+    """Split only explicit provider size failures, never throttle or outage errors."""
+    result,info=read_box(bounds)
+    if depth>=2 or not info.get('too_large'):return result,info
+    south,west,north,east=bounds
+    mid=(south+north)/2
+    if depth==0:boxes=[[south,west,mid,east],[mid,west,north,east]]
+    else:
+        mid=(east+west)/2
+        boxes=[[south,west,north,mid],[south,mid,north,east]]
+    merged={};sources=[]
+    for box in boxes:
+        part,source=osm_box(box,depth+1)
+        if source['status']!='available':return part,source
+        sources.append(source)
+        for e in part['elements']:
+            key=(e['type'],e['id'])
+            if key not in merged or merged[key].get('geometry_complete') is False:merged[key]=e
+    return {'elements':list(merged.values())},{'status':'available','parts':sources,
+            'cache_reused':all(s['cache_reused'] for s in sources),'split_reason':'source size limit'}
+
+
+def read_box(bounds):
     bbox = ','.join(f'{bounds[i]:.7f}' for i in (1,0,3,2))
     endpoint = 'https://www.openstreetmap.org/api/0.6/map?bbox='+bbox
     cache = ROOT/'cache/osm';cache.mkdir(parents=True, exist_ok=True)
@@ -178,4 +206,6 @@ def osm_box(bounds):
             return response, info
         except (OSError, ValueError, ET.ParseError) as e:
             errors.append(f'{endpoint}: {e}')
+            if getattr(e,'code',None) in (400,413) or str(e)=='OSM response exceeds bounded query size':
+                return {'elements':[]},{'status':'unavailable','warnings':errors,'too_large':True,'features':0}
     return {'elements': []}, {'status': 'unavailable', 'warnings': errors, 'features': 0}

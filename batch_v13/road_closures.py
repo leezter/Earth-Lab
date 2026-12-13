@@ -15,9 +15,9 @@ def record(identifier,reason,lines,width,source):
 
 
 def supported_network(osm,xy,terrain,water):
-    from surface_network import compile_network,UnsupportedLayout
+    from surface_network import compile_network,UnsupportedLayout,road_width
     from bridge_sources import is_bridge,DRIVE
-    working=copy.deepcopy(osm);closed=[]
+    working=copy.deepcopy(osm);closed=[];branched=False
     # Only known source/layout limitations are recoverable here. Bugs, missing
     # terrain, corrupt data and independent validation failures still propagate.
     limits=('Bridge approach needs one unambiguous road','Insufficient unbranched approach context',
@@ -26,28 +26,34 @@ def supported_network(osm,xy,terrain,water):
     while True:
         trial=copy.deepcopy(terrain)
         try:
-            network=compile_network(working,xy,trial,water,allow_closures=True)
+            network=compile_network(working,xy,trial,water,allow_closures=True,branched=branched)
             terrain.clear();terrain.update(trial)
             closed.extend(o for o in network['report']['omitted']if o.get('closure'))
             return network,closed
         except ValueError as error:
             if not isinstance(error,UnsupportedLayout)and not str(error).startswith(limits):raise
+            if not branched and str(error).startswith(limits[:2]) and trial['source']['status']=='available':
+                # Let the shared-node grade solver try the branching layout.
+                # A failed solve still closes the affected component below.
+                branched=True
+                continue
             special=[e for e in working['elements']if e.get('type')=='way'and e.get('tags',{}).get('highway')in DRIVE
                      and(is_bridge(e['tags'])or str(e['tags'].get('layer','0'))not in ('','0'))]
             if not special:raise
             shapes={e['id']:LineString([xy((p['lon'],p['lat']))for p in e['geometry']])for e in special}
             targets={int(s)for s in re.findall(r'(?:bridge-|osm-)(\d+)',str(error))}&shapes.keys()
             if not targets:targets=set(shapes) # No reliable attribution: close all unresolved structures explicitly.
+            ribbons={e['id']:shapes[e['id']].buffer(road_width(e['tags'])/2+1) for e in special}
             changed=True
             while changed:
                 changed=False
                 for e in special:
                     if e['id']in targets:continue
-                    if any(set(map(str,e.get('nodes',[])))&set(map(str,other.get('nodes',[])))or shapes[e['id']].buffer(20).intersects(shapes[other['id']])for other in special if other['id']in targets):
+                    if any(set(map(str,e.get('nodes',[])))&set(map(str,other.get('nodes',[])))or ribbons[e['id']].intersects(ribbons[other['id']])for other in special if other['id']in targets):
                         targets.add(e['id']);changed=True
             group=[e for e in special if e['id']in targets]
             for e in group:
-                closed.append(record('osm:'+str(e['id']),str(error),[shapes[e['id']]],30,e))
+                closed.append(record('osm:'+str(e['id']),str(error),[shapes[e['id']]],road_width(e['tags']),e))
             # Approaches consumed by a failed design must also remain closed.
             nodes={str(n)for e in group for n in e.get('nodes',[])}
             influence=unary_union([shapes[e['id']]for e in group]).buffer(300)
@@ -56,7 +62,7 @@ def supported_network(osm,xy,terrain,water):
                 if not(nodes&set(map(str,e.get('nodes',[])))):continue
                 line=LineString([xy((p['lon'],p['lat']))for p in e['geometry']]).intersection(influence)
                 lines=[line]if line.geom_type=='LineString'else [p for p in getattr(line,'geoms',[])if p.geom_type=='LineString']
-                if lines:closed.append(record('approach:'+str(e['id']),str(error),lines,30,e))
+                if lines:closed.append(record('approach:'+str(e['id']),str(error),lines,road_width(e['tags']),e))
             working['elements']=[e for e in working['elements']if not(e.get('type')=='way'and e['id']in targets)]
 
 
@@ -77,8 +83,10 @@ def attach(scene,closures):
         if key in scene:scene[key]=export(source_shape(scene[key]).difference(blocked))
     for key in ('surfaces','road_paint','mobility_surfaces','parking_surfaces'):
         for name,parts in scene.get(key,{}).items():scene[key][name]=export(source_shape(parts).difference(blocked))
+    from local_clip import LocalClip
+    clip=LocalClip(blocked)
     for surface in scene['surface_network']['surfaces']:
-        surface['parts']=export(source_shape(surface['parts']).difference(blocked))
+        surface['parts']=export(clip.difference(source_shape(surface['parts'])))
     scene.pop('spawn',None)
     scene['notes'].append('Red hatched roads are closed because generation lacks supported geometry; closure extents are conservative inference, not mapped physical barriers.')
 

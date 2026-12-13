@@ -2,6 +2,7 @@ import {profiles} from './driving.js?v=13.1';
 import {paintVehicle} from './fleet.js';
 import {lightState} from './signals.js';
 import {projectLine,profileAt} from './elevation.js';
+import {closureAt} from './closures.js';
 import {containsPart} from './ground.js';
 
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
@@ -19,6 +20,28 @@ export function pointAt(lane,station){
  const x=(b[0]-a[0])/d,y=(b[1]-a[1])/d,u=clamp(station-lane.lengths[i-1],0,d);
  return {x:a[0]+x*u-y*lane.offset,y:a[1]+y*u+x*lane.offset,angle:Math.atan2(y,x)};
 }
+// Limit hardware matches to the local road envelope before projecting.
+function hardware(scene){
+ const grid=new Map();
+ for(const item of [...scene.traffic_hardware||[],...(scene.furniture||[]).filter(f=>f.kind==='bus_stop')]){
+  const [x,y]=item.point,key=Math.floor(x/32)+','+Math.floor(y/32);
+  if(!grid.has(key))grid.set(key,[]);
+  grid.get(key).push(item);
+ }
+ return road=>{
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+  for(const [x,y] of road.points){x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1);}
+  const margin=road.width/2+4,items=[];
+  for(let i=Math.floor((x0-margin)/32);i<=Math.floor((x1+margin)/32);i++)
+   for(let j=Math.floor((y0-margin)/32);j<=Math.floor((y1+margin)/32);j++){
+    const found=grid.get(i+','+j);if(found)items.push(...found);
+   }
+  return items;
+ };
+}
+export function blockedAt(scene,x,y){
+ return !!closureAt(scene,x,y);
+}
 const graphs=new WeakMap();
 export function preparedGraph(scene,side='auto'){
  const saved=graphs.get(scene);
@@ -29,44 +52,66 @@ export function preparedGraph(scene,side='auto'){
 }
 export function network(scene,side='auto'){
  const left=side==='auto'?scene.driving_left:side==='left';
- const lanes=new Map(),starts=new Map(),nodes=new Map();
+ const lanes=new Map(),starts=new Map(),nodes=new Map(),nearby=hardware(scene),incoming=new Map();
  for(const r of scene.surface_network.surfaces){
   const t=r.source_tags||{};
   if(r.points.length<2||r.nodes.length<2||r.width<2.6||/^(no|private)$/.test(t.motor_vehicle||t.vehicle||t.access))continue;
   const forward=/^(yes|true|1)$/.test(t.oneway)||(!t.oneway&&(t.junction==='roundabout'||t.highway==='motorway'));
   const back=t.oneway==='-1';
+  const equipment=nearby(r);
   for(const sign of forward?[1]:back?[-1]:[1,-1]){
    const points=sign===1?r.points:[...r.points].reverse(),lengths=[0];
    for(let i=1;i<points.length;i++)lengths.push(lengths.at(-1)+Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]));
    if(lengths.at(-1)<.25)continue;
-   const lane={road:r,sign,id:r.id+'/'+sign,points,lengths,length:lengths.at(-1),limit:limit(t),tags:t,
-    offset:forward||back||r.width<4.8?0:((t.driving_side?t.driving_side==='left':left)?-1:1)*Math.min(1.8,r.width/4),
-    start:r.nodes[sign===1?0:r.nodes.length-1],end:r.nodes[sign===1?r.nodes.length-1:0],
-    way:r.id.split('-')[1],controls:[]};
-   if(!starts.has(lane.start))starts.set(lane.start,[]);
-   starts.get(lane.start).push(lane);lanes.set(lane.id,lane);
-   nodes.set(lane.end,points.at(-1));
-   for(const c of scene.traffic_hardware||[]){
-    if(Math.cos(c.heading-pointAt(lane,lane.length).angle)<.35)continue;
+   const one=forward||back,hand=(t.driving_side?t.driving_side==='left':left)?-1:1;
+   const dir=sign>0?'forward':'backward';
+   const total=Number(t.lanes)||1;
+   const count=Number(t['lanes:'+dir])||(one?total:total%2===0?total/2:1);
+   const usable=one?r.width:r.width/2;
+   const n=Math.max(1,Math.min(5,Math.floor(count),Math.floor(usable/2.75)));
+   const turns=String(t['turn:lanes:'+dir]||(one?t['turn:lanes']:'')||'').split('|');
+   const start=r.nodes[sign===1?0:r.nodes.length-1],end=r.nodes[sign===1?r.nodes.length-1:0];
+   const controls=[],stops=[];
+   for(const c of equipment){
     const p=projectLine(points,...c.point);
-    if(p.distance<r.width/2+2)lane.controls.push({...c,at:p.station});
+    if(c.kind==='bus_stop'){
+     if(p.distance<r.width/2+4&&hand*((c.point[1]-p.y)*p.tx-(c.point[0]-p.x)*p.ty)>0)stops.push(p.station);
+    }else if(p.distance<r.width/2+2&&Math.cos(c.heading-Math.atan2(p.ty,p.tx))>=.35)controls.push({...c,at:p.station});
    }
-   if((scene.furniture||[]).some(f=>f.kind==='bus_stop'&&projectLine(points,...f.point).distance<r.width/2+4))lane.busStop=true;
+   if(!incoming.has(end))incoming.set(end,new Set());
+   incoming.get(end).add(r.id);
+   for(let index=0;index<n;index++){
+    const offset=n===1?(one||r.width<4.8?0:hand*Math.min(1.8,r.width/4)):
+     (one?-usable/2:hand<0?-usable:0)+(index+.5)*usable/n;
+    const lane={road:r,sign,index,count:n,id:r.id+'/'+sign+(index?'/'+index:''),points,lengths,length:lengths.at(-1),limit:limit(t),tags:t,
+     offset,start,end,way:r.id.split('-')[1],controls,stops:index===(hand<0?0:n-1)?stops:[],
+     turns:turns.length===n?turns[index].split(';'):[]};
+    if(!starts.has(start))starts.set(start,[]);
+    starts.get(start).push(lane);lanes.set(lane.id,lane);nodes.set(end,points.at(-1));
+   }
   }
  }
  for(const lane of lanes.values()){
   const rules=(scene.turn_rules||[]).filter(rule=>rule.turn?.from===lane.way&&rule.turn.via===lane.end);
+  lane.intersection=incoming.get(lane.end).size>2;
+  const exitAngle=pointAt(lane,lane.length).angle;
   lane.next=(starts.get(lane.end)||[]).filter(other=>{
    if(other.road===lane.road||!lane.road.connections.includes(other.road.id))return false;
+   const delta=wrap(pointAt(other,0).angle-exitAngle);
+   const direction=Math.abs(delta)<.52?'through':delta<0?'left':'right';
+   if(lane.turns.some(t=>/^(left|right|through)$/.test(t))&&!lane.turns.some(t=>t.endsWith(direction)))return false;
+   // Continue in the matching lane. Pick a legal exit lane at splits.
+   const index=Math.min(other.count-1,Math.floor((lane.index+.5)*other.count/lane.count));
+   if(other.index!==index)return false;
    return rules.every(r=>r.tags.restriction?.startsWith('only_')?r.turn.to===other.way:r.turn.to!==other.way);
   });
  }
  return {lanes,nodes};
 }
-function allowed(lane,p){
- const t=lane.tags;
- return lane.road.width>p.visualWidth+.3&&!(p.visualLength>7&&(/service|living_street/.test(t.highway)||t.hgv==='no'))&&
-  (!parseFloat(t.maxheight)||parseFloat(t.maxheight)>p.model.height)&&(!parseFloat(t.maxweight)||parseFloat(t.maxweight)*1000>=p.model.mass);
+export function allowed(lane,p){
+ const t=lane.tags,model=p.model||{};
+ return lane.road.width>p.visualWidth+.3&&(!parseFloat(t.maxwidth)||parseFloat(t.maxwidth)>p.visualWidth)&&(!parseFloat(t.maxlength)||parseFloat(t.maxlength)>p.visualLength)&&!(p.visualLength>7&&(/service|living_street/.test(t.highway)||t.hgv==='no'))&&
+  (!parseFloat(t.maxheight)||parseFloat(t.maxheight)>model.height)&&(!parseFloat(t.maxweight)||parseFloat(t.maxweight)*1000>=model.mass);
 }
 export class Traffic{
  constructor(){this.cars=[];this.serial=0;this.epoch=0;this.claims=new Map();this.seed=17421;this.spawnIn=0;}
@@ -96,7 +141,7 @@ export class Traffic{
    // direction and nearest point instead of reusing its segment ordinal.
    let lane,best=8;
    for(const possible of this.graph.lanes.values()){
-    if(possible.way!==v.lane.way||possible.sign!==v.lane.sign||possible.road.kind!==v.lane.road.kind)continue;
+    if(possible.index!==v.lane.index||possible.way!==v.lane.way||possible.sign!==v.lane.sign||possible.road.kind!==v.lane.road.kind)continue;
     const p=projectLine(possible.points,v.x,v.y);
     if(p.distance<best&&p.tx*Math.cos(v.angle)+p.ty*Math.sin(v.angle)>.25){best=p.distance;lane=possible;}
    }
@@ -117,13 +162,16 @@ export class Traffic{
    const profile={...profiles[models[Math.floor(this.random()*models.length)]]};
    profile.emergency=['Police','Ambulance'].includes(profile.baseKind)&&this.random()<.35;
    if(!allowed(lane,profile)||this.cars.some(v=>Math.hypot(v.x-p.x,v.y-p.y)<15))continue;
-   if(this.scene.road_closures?.some(c=>c.parts.some(part=>containsPart([p.x,p.y],part))))continue;
+   if([-1,0,1].some(sign=>{
+    const q=pointAt(lane,station+sign*profile.visualLength/2);
+    return blockedAt(this.scene,q.x,q.y);
+   }))continue;
    if(this.scene.parked_cars?.some(v=>Math.hypot(v.x-p.x,v.y-p.y)<10))continue;
    if(lane.road.kind==='ground'&&!this.scene.roads.some(part=>containsPart([p.x,p.y],part)))continue;
    const body=this.world.createDynamicBody({position:planck.Vec2(p.x,p.y),angle:p.angle,bullet:true});
    const w=profile.visualWidth,l=profile.visualLength;
    body.createFixture(planck.Box(l*.49,w*.48),{density:profile.model.mass/1000/(w*l),friction:.5,restitution:.1});
-   const v={...p,profile,body,station,lane,id:++this.serial,speed:Math.min(6,lane.limit),factor:.82+this.random()*.2,z:0,waiting:0};
+   const v={...p,profile,body,station,lane,id:++this.serial,speed:Math.min(6,lane.limit),factor:.82+this.random()*.2,z:profileAt(lane.road,p.x,p.y).z,waiting:0};
    body.setUserData({driver:v});this.cars.push(v);
   }
   this.initial=false;
@@ -150,7 +198,9 @@ export class Traffic{
    let remaining=lane.length-v.station;
    if(!v.next){
     const choices=lane.next.filter(q=>allowed(q,v.profile));
-    v.next=choices[Math.floor(this.random()*choices.length)];
+    const straight=choices.filter(q=>Math.abs(wrap(pointAt(q,0).angle-pointAt(lane,lane.length).angle))<.42);
+    const pool=straight.length&&this.random()<.66?straight:choices;
+    v.next=pool[Math.floor(this.random()*pool.length)];
    }
    const next=v.next,look=clamp(2+v.speed*.43,3,11);
    const goal=next&&remaining<look?pointAt(next,look-remaining):pointAt(lane,v.station+look);
@@ -158,32 +208,41 @@ export class Traffic{
    let target=lane.limit*(v.profile.emergency?1.12:v.factor)*(1-.28*env.wet-.42*env.snow)*(env.type==='fog'?.6:1);
    if(Math.abs(turn)>.43)target=Math.min(target,5);
    let gap=next?Infinity:remaining-1-l/2;
-   if(!stream.edgeReady(goal.x,goal.y)||this.scene.road_closures?.some(c=>c.parts.some(part=>containsPart([goal.x,goal.y],part))))gap=0;
+   if(!stream.edgeReady(goal.x,goal.y)||blockedAt(this.scene,goal.x,goal.y))gap=0;
    for(const ctrl of lane.controls){
     const d=ctrl.at-v.station;
     if(d<0||d>48)continue;
-    if(ctrl.kind==='signal'&&lightState(ctrl,this.epoch)!=='green'&&d>l*.4)gap=Math.min(gap,d-1-l/2);
+    if(ctrl.kind==='signal'&&d>l*.4){
+     const phase=lightState(ctrl,this.epoch);
+     // Don't demand emergency braking from a vehicle committed on amber.
+     if(phase==='red'||phase==='amber'&&d-l/2>v.speed*.45+v.speed*v.speed/7)gap=Math.min(gap,d-1-l/2);
+    }
     if(ctrl.kind==='stop'&&v.served!==ctrl.id){
      if(d<l/2+2&&v.speed<.35&&v.waiting>1)v.served=ctrl.id;
      else gap=Math.min(gap,d-.7-l/2);
     }
    }
-   if(lane.busStop&&v.profile.baseKind==='Bus'&&v.served!==lane.id&&remaining>lane.length*.4){
-    gap=Math.min(gap,remaining-lane.length*.5);
-    if(v.waiting>3)v.served=lane.id;
+   if(v.profile.baseKind==='Bus')for(const at of lane.stops){
+    const d=at-v.station;
+    if(d<-.6||d>52||v.lastStop===lane.id+':'+at)continue;
+    if(d<1&&v.waiting>3)v.lastStop=lane.id+':'+at;
+    else gap=Math.min(gap,d);
    }
    const cs=Math.cos(v.angle),sn=Math.sin(v.angle);
    for(const o of all){
     if(o===v||Math.abs(v.z-o.z)>2.8)continue;
     const dx=o.x-v.x,dy=o.y-v.y,d=dx*cs+dy*sn,side=Math.abs(dy*cs-dx*sn);
-    if(d>0&&d<45&&side<(o.profile.visualWidth+v.profile.visualWidth)*.52){
+    if(d>0&&d<Math.max(45,v.speed*3)&&side<(o.profile.visualWidth+v.profile.visualWidth)*.52){
      const space=d-(l+o.profile.visualLength)/2;
      gap=Math.min(gap,space-1.6);
-     target=Math.min(target,Math.max(0,(space-1.5)/1.4+o.speed*.4));
+     const along=o.lane?o.speed*Math.max(0,Math.cos(o.angle-v.angle)):Math.max(0,(car.vx*cs+car.vy*sn)/30);
+     const headway=(l>7?1.8:1.35)+env.wet*.55+env.snow;
+     const desired=1.6+headway*v.speed+Math.max(0,v.speed*(v.speed-along)/7);
+     target=Math.min(target,Math.max(0,v.speed+(space-desired)/headway));
     }
     if(d<0&&d> -30&&side<4&&o.profile.emergency)target=Math.min(target,3);
    }
-   if(next&&remaining<22&&(lane.next.length>1||lane.controls.some(c=>c.kind==='give_way')||next.tags.junction==='roundabout')){
+   if(next&&remaining<Math.max(22,v.speed*v.speed/7+8)&&(lane.intersection||lane.next.length>1||lane.controls.some(c=>c.kind==='give_way')||next.tags.junction==='roundabout')){
     const yielding=lane.controls.some(c=>c.kind==='give_way')||next.tags.junction==='roundabout'&&lane.tags.junction!=='roundabout';
     // Keep an exit clear, and wait for conflicting vehicles before entering.
     const exit=pointAt(next,Math.min(next.length,l/2+3));
@@ -194,7 +253,7 @@ export class Traffic{
     if(occupied)gap=Math.min(gap,remaining-l/2-2);
     const lock=this.claims.get(lane.end);
     if(lock&&lock.id!==v.id)gap=Math.min(gap,remaining-l/2-2);
-    else if(gap>remaining&&remaining<9)this.claims.set(lane.end,{id:v.id,until:this.epoch+Math.min(3,.8+l/Math.max(3,v.speed))});
+    else if(gap>remaining&&remaining<Math.max(9,v.speed*1.35))this.claims.set(lane.end,{id:v.id,until:this.epoch+Math.min(3,.8+l/Math.max(3,v.speed))});
    }
    target=Math.min(target,Math.sqrt(Math.max(0,gap)*6.5));
    v.brake=target<v.speed-.4;v.turn=Math.abs(turn)>.45?Math.sign(turn):0;
@@ -202,7 +261,7 @@ export class Traffic{
    v.waiting=v.speed<.35?v.waiting+dt:0;
    const desired=Math.atan2(goal.y-v.y,goal.x-v.x);
    const rate=clamp(wrap(desired-v.angle)*4,-1.35,1.35);
-   v.body.setAngularVelocity(rate);
+   v.body.setAngularVelocity(clamp(rate,-v.speed*1.9/l,v.speed*1.9/l));
    v.body.setLinearVelocity(planck.Vec2(cs*v.speed,sn*v.speed));
    if(next&&remaining<Math.max(1.4,Math.abs(lane.offset)+.7)){v.lane=next;v.next=null;v.served=null;}
   }

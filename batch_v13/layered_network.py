@@ -138,8 +138,12 @@ def compile_layered(roads,terrain,local,water,omitted):
                 s.setdefault('junction_reach',{})[n]=reach
                 for st,v in samples[s['id']]:
                     if abs(st-st0)<=reach:equal(u,v)
+    from shapely import STRtree
+    tree=STRtree([shapes[s['id']] for s in surfaces])
     for i,a in enumerate(surfaces):
-        for b in surfaces[:i]:
+        for j in sorted(tree.query(shapes[a['id']])):
+            if j>=i:continue
+            b=surfaces[j]
             if a['kind']!='deck'and b['kind']!='deck':continue
             overlap=shapes[a['id']].intersection(shapes[b['id']])
             if overlap.area<.02:continue

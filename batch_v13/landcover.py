@@ -24,6 +24,8 @@ def read(lat,lon):
  else:xs=np.arange(-HALF+STEP/2,HALF,STEP);ys=xs.copy()
  X,Y=np.meshgrid(xs,ys)
  lons=lon+X/scale;lats=lat-Y/111319.490793
+ from projection import active
+ if active():lats,lons=active().samples(X,Y)
  cover=np.zeros(X.shape,dtype=np.uint8);height=np.full(X.shape,np.nan,dtype=np.float32)
  from world_grid import longitude_ranges
  ranges=longitude_ranges(float(lons.min()),float(lons.max()))

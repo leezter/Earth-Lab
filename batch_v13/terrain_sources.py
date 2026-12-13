@@ -19,10 +19,11 @@ def read(lat, lon, half=612, step=6):
     try:
         # sample() also applies installed landmark overrides. _sample is the
         # underlying DEM read only; use no per-location landmark adjustments.
-        longitudes=lon+X/scale
+        from projection import active
+        latitudes,longitudes=active().samples(X,Y) if active() else (lat-Y/111319.490793,lon+X/scale)
         longitudes[longitudes>=180]-=360
         longitudes[longitudes< -180]+=360
-        values = np.asarray(reader._sample(lat-Y/111319.490793,longitudes,15),dtype=float)
+        values = np.asarray(reader._sample(latitudes,longitudes,15),dtype=float)
         if not np.isfinite(values).all():
             raise ValueError('Elevation contains nodata')
         providers = sorted({v for v in reader.served.values() if v})

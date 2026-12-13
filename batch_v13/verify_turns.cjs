@@ -5,7 +5,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const url='http://127.0.0.1:47855';
 (async()=>{
  const sites=await (await fetch(url+'/api/sites?places=1')).json();
- const start=sites.find(s=>s.world_cell.frame.id==='8b9baf04714dc39e'&&!s.world_cell.x&&!s.world_cell.y&&s.geometry_ready);
+ const start=sites.find(s=>!s.world_cell.frame.fixture&&s.world_cell.frame.origin.join()==='53.768121,-1.849015'&&!s.world_cell.x&&!s.world_cell.y&&s.geometry_ready);
  const file=path.join(__dirname,'custom','turns-'+start.renderer_freeze+'-'+Date.now());
  console.log(file);
  const density=process.argv.includes('--traffic')?'24':'0';

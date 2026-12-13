@@ -16,7 +16,7 @@ def deterministic_failure(job):
 
 def coordinates(lat,lon):
     lat,lon=float(lat),float(lon)
-    if not math.isfinite(lat+lon)or abs(lat)>84 or abs(lon)>180:raise ValueError('Choose valid map coordinates within 84 degrees latitude')
+    if not math.isfinite(lat+lon)or abs(lat)>85.04 or abs(lon)>180:raise ValueError('Choose valid map coordinates within 85.04 degrees latitude')
     return lat,lon
 
 
@@ -71,12 +71,12 @@ def candidates(lat,lon):
         for part in road['parts']:
             for line in part:
                 if len(line)<2:continue
-                g=LineString([((x-lon)*scale,-(y-lat)*111319.490793)for x,y in line])
+                g=LineString([(math.remainder(x-lon,360)*scale,-(y-lat)*111319.490793)for x,y in line])
                 stations=[g.project(Point(0,0))]+list(range(0,math.ceil(g.length),32))
                 for st in stations:
                     p=g.interpolate(st);metres=p.distance(Point(0,0))
                     if not 32<=metres<=RADIUS:continue
-                    point=(lat-p.y/111319.490793,lon+p.x/scale)
+                    point=(lat-p.y/111319.490793,(lon+p.x/scale+180)%360-180)
                     if abs(point[1])>180:continue
                     ranked.append((metres,*point))
     result=[]
