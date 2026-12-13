@@ -57,6 +57,18 @@ class Travel(unittest.TestCase):
             for y in range(-48,49,2):
                 self.assertAlmostEqual(raster_height(a,x,y)+23,raster_height(b,x-384,y)+27,places=7)
 
+    def test_roadbed_fit_keeps_the_sampled_grade_within_policy(self):
+        from terrain import fit_shared_grid, height_at
+        from terrain_surface import canonical_grid
+        t={'surface_grid':canonical_grid(lambda x,y:0,half=4)}
+        # Overlapping fits pull a shared vertex toward incompatible heights.
+        roads=[{'kind':'ground','points':[[0,0],[2,0]],'profile':[[0,0],[2,0]]},
+               {'kind':'ground','points':[[0,0],[0,2]],'profile':[[0,1.5],[2,1.5]]}]
+        fit_shared_grid(t,{'policy':{'max_grade':.18},'surfaces':roads})
+        self.assertGreater(t['roadbed_projection']['grade_adjustments'],0)
+        for p in ((2,0),(0,2)):
+            self.assertLessEqual(abs(height_at(t,0,0)-height_at(t,*p))/2,.18)
+
     def test_round_trip_shared_edge_and_longitudinal_wrap(self):
         for lat,lon,x,y in [(52.5,13.4,1100,-2000),(84.6,179.99,1,1),
                             (-84.8,-179.98,-1,1),(0,179.999,104362,0)]:

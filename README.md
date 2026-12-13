@@ -5,7 +5,7 @@ environment as an optional quality upgrade; the browser draws runtime scenery
 and drives a dynamic car using the copied RacingVibes
 vehicle, gearbox and Planck physics runtime.
 
-**The maintained game is `batch_v13/`, renderer `streaming-v13.24`, on
+**The maintained game is `batch_v13/`, renderer `streaming-v13.25`, on
 http://127.0.0.1:47855/.** Earlier games and duplicate development snapshots
 have been removed from the working tree. The directory name stays unchanged
 because source paths participate in renderer and cache identities.
@@ -21,12 +21,22 @@ $earthPython = "$env:LOCALAPPDATA\Programs\BeamNG.Earth.Berlin.Realism\.venv\Scr
 & $earthPython stop.py
 ```
 
-Launch opens the driving menu. If a chat link previews the launcher, open the repository folder in File Explorer and double-click **Play Earth Lab.cmd** there. With the server running, use [Play Earth Lab](http://127.0.0.1:47855/) directly. Closing the browser leaves the server running.
+If a chat link previews the launcher, open the repository folder in File
+Explorer and double-click **Play Earth Lab.cmd** there. With the server
+running, use [Play Earth Lab](http://127.0.0.1:47855/) directly. Closing
+the browser leaves the server running.
 **Stop Earth Lab.cmd** stops it. Open the Gallery from the footer to see earlier
 outputs. Try `53.768121, -1.849015` for Bradford or `53.726298, -1.859909`
 for Halifax. Select a point, generate the area, then drive when its roads are
 accepted. Blender scenery is an optional upgrade under Streaming & diagnostics.
 It can take several minutes to finish a detailed district.
+
+If the car slows for unverified road ahead, the game is still preparing the
+next area. You can turn back or wait. The car can move forward again as soon
+as that crossing passes its checks. If the message asks you to retry, open
+**Earth Lab → Streaming & diagnostics → Retry scenery / surroundings**.
+An edge that fails the road or height checks stays closed. Try another street
+or pick a new location with **M**.
 
 | Control | Action |
 | --- | --- |

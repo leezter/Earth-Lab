@@ -30,5 +30,15 @@ const assert=require('node:assert/strict');
  const road={drive:true,width:7,lines:[[[-30,0],[30,0]]]};
  const spawn=clearSpawn([road],[closure],0,0,4,2,()=>true,9);
  assert(Math.cos(spawn.angle)<0);
+ const remote={...road,lines:[[[90,-100],[90,100]]]};
+ assert(!clearSpawn([remote],[],0,0,4,2));
+ assert.equal(clearSpawn([remote],[],0,0,4,2,()=>true,15,Infinity).x,90);
+ const {containsPart}=await import('./web/ground.js');
+ const ring=r=>Array.from({length:101},(_,i)=>[r*Math.cos(i*Math.PI/50),r*Math.sin(i*Math.PI/50)]);
+ const island=[ring(90),ring(32)];
+ for(let y=-103;y<=103;y+=2)for(let x=-103;x<=103;x+=2){
+  const r=Math.hypot(x,y);
+  if(Math.abs(r-90)>.05&&Math.abs(r-32)>.05)assert.equal(containsPart([x,y],island),r<90&&r>32);
+ }
  console.log('Long-trip map, turn lanes, clearance, closure indexing and spawn passed');
 })().catch(err=>{console.error(err);process.exitCode=1;});

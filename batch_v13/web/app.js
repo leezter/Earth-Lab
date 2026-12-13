@@ -94,11 +94,14 @@ function spawn(at=null,requestedSurface=null){
  const kind=$('vehicle').value,profile=profiles[kind],x=at?at[0]:car?car.x/U:scene.spawn?.x||0,y=at?at[1]:car?car.y/U:scene.spawn?.y||0;
  const wanted=requestedSurface||(at?null:car?.surfaceId)||scene.spawn?.surface_id;
  const current=elevation.surfaces.get(wanted),all=[...elevation.surfaces.values()];
+ const fresh=!at&&!car&&!scene.world_cell?.frame.fixture;
  const groups=current?[[current],all.filter(s=>current.connections.includes(s.id))]:[all.filter(s=>s.kind!=='deck'),all.filter(s=>s.kind==='deck')];
+ if(fresh&&current)groups.push(all.filter(s=>s.kind==='ground'));
  let n=null;
  for(const group of groups){
-  const roads=group.map(s=>({drive:true,width:s.width,lines:[s.points],surfaceId:s.id,oneway:s.source_tags?.oneway}));
+  const roads=group.filter(s=>s.parts?.length).map(s=>({drive:true,width:s.width,lines:[s.points],surfaceId:s.id,oneway:s.source_tags?.oneway}));
   const solids=(scene.road_closures||[]).map(c=>({parts:c.parts}));
+  if(fresh&&group.every(s=>s.kind==='ground'))solids.push({parts:scene.water||[]});
   for(const b of scene.buildings||[]){
    const p=b.parts[0][0][0],base=elevation.ground(...p).z;
    const target=current?profileAt(current,x,y).z:elevation.ground(x,y).z;
@@ -127,12 +130,12 @@ function spawn(at=null,requestedSurface=null){
     }
    }
    return true;
-  },!at&&!current&&!scene.world_cell?.frame.fixture?15:0);
+  },fresh&&!current?15:0,fresh?Infinity:70);
   if(!candidate)continue;
   const probe={...profile,colliderLength:profile.visualLength*U,colliderWidth:profile.visualWidth*U,x:candidate.x*U,y:candidate.y*U,angle:candidate.angle,surfaceId:candidate.road.surfaceId};
   if(elevation.supportFootprint(probe,U)){n=candidate;break;}
  }
- if(!n)throw Error('No safe car-sized spawn on this connected level. Select another area or vehicle.');
+ if(!n)throw Error('No clear road on this level fits the vehicle. Choose a different vehicle or use M to pick another road.');
  car={kind,steeringMode:'touch',...profile,x:n.x*U,y:n.y*U,angle:n.angle,speed:0,vx:0,vy:0,surfaceId:n.road.surfaceId};
  fitBody(car);
  P.configureTrackCollision([],{ppm:30});P.configureDecorCollision([],[]);P.rebuildPlanckWorld({cars:[car]});
@@ -144,7 +147,7 @@ function spawn(at=null,requestedSurface=null){
 async function json(url,signal){const r=await fetch(url,{signal});const d=await r.json();if(!r.ok)throw Error(d.error||r.statusText);return d;}
 async function open(lat,lon,label){
  cameraPose=null;
- aborter?.abort();aborter=new AbortController();const mine=++epoch;loading=true;keys.clear();status('Loading '+(label||'area')+'â€¦');
+ aborter?.abort();aborter=new AbortController();const mine=++epoch;loading=true;keys.clear();status('Loading '+(label||'area')+'…');
  let next=null,nextParked=null;
  try{
   const data=await json('/api/data?id='+encodeURIComponent($('presets').value),aborter.signal);
@@ -156,15 +159,16 @@ async function open(lat,lon,label){
   try{spawn();}catch(e){scene=old.scene;elevation=old.elevation;district=old.district;signals=old.signals;car=old.car;origin=old.origin;next.dispose();throw e;}
   stream.reset(null);parked=nextParked;old.parked?.dispose();old.district?.dispose();loading=false;routeOptions();activeId=$('presets').value;
   stream.reset({id:activeId,scene,district,parked,elevation});
+  const startDistance=Math.round(Math.hypot(car.x/U,car.y/U));
   const count=scene.surface_network.surfaces.filter(s=>s.kind==='deck').length;
-  status(`${label||'Area'} · 384 m · ${count} fixed bridge${count===1?'':'s'} · ${scene.terrain.source.status==='available'?'relative terrain heights':'flat terrain fallback'}`);
+  status(`${label||'Area'}${startDistance>70?' · Nearest clear start '+startDistance+' m from centre':''} · 384 m · ${count} fixed bridge${count===1?'':'s'} · ${scene.terrain.source.status==='available'?'relative terrain heights':'flat terrain fallback'}`);
   const underground=scene.bridge_report.omitted.filter(o=>o.surface_only_omission).length;
   $('pavement-source').textContent=`Mapped parking · ${scene.parked_cars?.length||0} parked cars with inferred occupancy. Bridge heights and signal phases are illustrative.`+(underground?` ${underground} underground road section(s) omitted; surface driving only.`:'');
   $('credit').textContent='Map: Overture / OSM · Terrain: Mapterhorn / upstream providers · Materials: Poly Haven';
   history.replaceState(null,'','?site='+encodeURIComponent($('presets').value));
  }catch(e){
   next?.dispose();nextParked?.dispose();if(mine!==epoch)return;loading=false;
-  status('Area unavailable: '+e.message+' â€” press Explore to retry.');
+  status('Area unavailable: '+e.message+' — press Explore to retry.');
   // The selection stays on the failed destination so Explore retries it.
  }
 }
@@ -237,7 +241,7 @@ function render(now){
   $('stream-status').textContent=stream.boundaryStatus(car.x/U,car.y/U);
  }
  if(car&&!paused&&!loading&&!scene.world_cell&&(Math.abs(car.x/U)>85||Math.abs(car.y/U)>85)){
-  try{spawn([Math.max(-78,Math.min(78,car.x/U)),Math.max(-78,Math.min(78,car.y/U))],car.surfaceId);status('Scene edge â€” returned to a safe position on this connected road.');}catch(e){status(e.message);if(!paused)togglePause();}
+  try{spawn([Math.max(-78,Math.min(78,car.x/U)),Math.max(-78,Math.min(78,car.y/U))],car.surfaceId);status('Scene edge — returned to a safe position on this connected road.');}catch(e){status(e.message);if(!paused)togglePause();}
  }
  const dpr=Math.min(devicePixelRatio,2);
  if(C.width!==Math.round(innerWidth*dpr)||C.height!==Math.round(innerHeight*dpr)){C.width=Math.round(innerWidth*dpr);C.height=Math.round(innerHeight*dpr);}
@@ -347,7 +351,7 @@ $('continue').onclick=async()=>{
  }catch(e){status(e.message);}
 };
 $('visit').onclick=()=>{const s=sites.find(s=>s.id===$('presets').value);if(s)open(s.actual_lat,s.actual_lon,s.name);};
-function addOption(s){let o=[...$('presets').options].find(o=>o.value===s.id);if(!o){o=document.createElement('option');o.value=s.id;$('presets').append(o);}o.textContent=s.name+(s.geometry_ready?'':' â€” '+s.status);o.disabled=!s.geometry_ready;}
+function addOption(s){let o=[...$('presets').options].find(o=>o.value===s.id);if(!o){o=document.createElement('option');o.value=s.id;$('presets').append(o);}o.textContent=s.name+(s.geometry_ready?'':' — '+s.status);o.disabled=!s.geometry_ready;}
 $('presets').replaceChildren();sites.forEach(addOption);
 let offset=sites.length;
 $('older').hidden=offset<80;
@@ -375,6 +379,6 @@ if(preferred&&!sites.some(s=>s.id===preferred)){
    status('Previous trip belongs to an older build. Opened an available area in this build.');return;
   }
   await window.earthLab.addSite(entry);
- }).catch(error=>status('Saved area unavailable: '+error.message+' â€” select another generated area.'));
+ }).catch(error=>status('Saved area unavailable: '+error.message+' — select another generated area.'));
 }else if(first){$('presets').value=first.id;$('visit').click();}
 else status('Search or select a map location to generate a bridge-aware scene.');

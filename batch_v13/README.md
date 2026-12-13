@@ -1,12 +1,12 @@
 # Continuous generation while driving
 
 The maintained Earth Lab game runs on **port 47855**, with renderer identity
-**streaming-v13.24**. Root `launch.py`/`stop.py` are the normal entry points;
+**streaming-v13.25**. Root `launch.py`/`stop.py` are the normal entry points;
 the same scripts here remain available. Setup, controls and quick checks are in
 the [root README](../README.md). Earlier games and duplicate source snapshots
 are retained through Git history rather than parallel working trees.
 
-## Free drive (V13.18 through V13.24)
+## Free drive (V13.18 through V13.25)
 
 See [the current driving and rendering checks](../docs/free-drive.md).
 The viewer keeps up to six loaded scenes while the server can prepare further

@@ -87,6 +87,13 @@ export class WorldStream {
     list.unshift(first);
    }
   }
+  // Don't queue a side trip while accelerating straight through the first
+  // few metres. The next two forward cells have the earliest deadlines.
+  if(speed>=.6&&speed<13&&!car.indicator&&Math.max(Math.abs(x),Math.abs(y))<135&&
+     Math.min(Math.abs(vx),Math.abs(vy))<.1*speed){
+   const ahead=list.findIndex(c=>c.x===cell.x+2*Math.round(vx/speed)&&c.y===cell.y+2*Math.round(vy/speed));
+   if(ahead>1)list.splice(1,0,...list.splice(ahead,1));
+  }
   return list.slice(0,!this.motion?1:speed<13?4:7).map((c,i)=>({...c,distance:i+1}));
  }
  progress(){const ready=[...this.entries.values()].filter(e=>e.scene),failed=[...this.entries.values()].filter(e=>e.state==='failed'),tiles=ready.reduce((n,e)=>n+e.district.detailState.ready,0);this.message(`${ready.length} connected areas · ${tiles} detailed tiles · ${this.pending.size} areas preparing ahead${failed.length?' · '+failed.length+' blocked: '+failed[0].error+(failed[0].retryAt?' · retrying automatically':' · use Retry scenery / surroundings'):''}`);}

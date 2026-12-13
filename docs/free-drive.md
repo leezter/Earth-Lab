@@ -1,6 +1,6 @@
 # Free drive on Windows
 
-Build `streaming-v13.24` runs the top-down game in `batch_v13/` on port 47855.
+Build `streaming-v13.25` runs the top-down game in `batch_v13/` on port 47855.
 [Play and controls](../README.md) · [Original plan](implementation-plan.md) ·
 [Development notes](development.md)
 
@@ -22,9 +22,10 @@ Build `streaming-v13.24` runs the top-down game in `batch_v13/` on port 47855.
   motorsport variants. Traffic uses the street fleet. The box truck is rigid.
   Power delivery, steering, dimensions, braking and grip use model parameters.
   Vehicle characteristics are gameplay estimates.
-- Real-time simulated drivers follow directed roads with inferred lane offsets,
-  stop and signal controls, turn restrictions when present, speed limits,
-  gaps, some junction reservations and nearby collision bodies. Choose left or
+- Simulated drivers use lane counts and turn lanes where mapped. Lane
+  offsets are inferred. They account for signals, stop controls, vehicle
+  size, speed limits, weather and some junction reservations. Buses can
+  pause at mapped stops. Collision checks respect the road level. Choose left or
   right manually if the inferred driving side is wrong. The time of day affects
   demand. Weather changes speed, visibility and grip.
 - **M** pauses the drive and opens the atlas. Street and satellite layers,
@@ -35,6 +36,96 @@ Build `streaming-v13.24` runs the top-down game in `batch_v13/` on port 47855.
   Both live settings use the game coordinates, rounded to hundredths of a degree.
   Current readings are cached for ten minutes. When the reading gets too old,
   the HUD indicates fallback. Without time zone data, civil time is approximate.
+
+### Streaming and driving checks for v13.25
+
+These measurements come from the Windows desktop on 13 December 2026.
+The browser rendered the top-down game in Chromium. Tests used local copies
+of the installed source readers. The three types of time below have different
+meanings. Playable preparation runs from the start of the worker to accepted
+geometry. Rendering runs from submission to published packages. Frame timings
+are intervals between browser animation callbacks.
+
+#### Playable preparation
+
+| Mapped area | Geometry | Evidence |
+| --- | ---: | --- |
+| Bradford, 13 cells | 2.45–6.08 s per cell, mean 3.98 s | Cached OSM responses. All 15 adjacent pairs passed. |
+| Berlin canal, two cells | 15.31 s and 9.95 s | Cached OSM responses. The complete shared edge passed in both directions. |
+| North Bridge, Halifax | 12.28 s | Cached OSM response. Detailed output is timed separately. |
+| High Arctic at 78.220600, 15.646000 | 49.81 s | Fresh OSM request. Map features took 41.10 s, overlapping the OSM read. DEM available. |
+
+These jobs built new models for this identity. A cached topology response says
+nothing about the cache status of the other providers. Earlier, the eastern
+Berlin cell took 13.69 s with a fresh OSM request on v13.23. Its canal edge
+was rejected because the two crops inferred water levels 21 cm apart. The new
+inference uses the same nearby mapped water samples for each DEM post. The
+largest step in the corrected pair was below 0.000051 m across 193 samples.
+A different off-route cell in Bradford had a 0.183 grade after interpolation.
+The plane fitter now constrains the sampled slope on the shared terrain grid.
+That cell passed with one local adjustment. Grade, height, geometry, material,
+vegetation and clearance tests retain their original rejection limits.
+
+#### Driving and loading
+
+- A rain drive with traffic and active background requests covered about
+  588 m of Bradford streets. The keyboard driver reversed once. Two handoffs,
+  seven scene evictions, zero streaming stops or slowdowns, no recovery and
+  the same car body. There were 15 simulated drivers at the end. Of 5,617
+  frame intervals, p95 was 16.8 ms and p99 was 17.0 ms. Two exceeded 33 ms.
+  The worst was 133.3 ms. Display latency was not measured.
+- The east Berlin cell has no road within 70 m of the centre. Initial placement
+  now tries the rest of the accepted area after the nearby search. A separate
+  controlled start on a service road crossed the previously rejected edge
+  without losing the car body, slowing, stopping or triggering recovery.
+  Reload opened the correct destination cell.
+- The high-latitude browser check drove 28 m with traffic. This tests one
+  real town. The latitude limit and long-distance transformations also have
+  mathematical round-trip checks. Data at the limit is unverified.
+- Injected temporary failure, automatic retry, pause, recovery and reload passed
+  in Bradford. A separate test held the next area back until the car stopped
+  at 186 m. Keeping W down moved the same car beyond 217 m after release.
+  A return drive reloaded an evicted cell after four crossings.
+- In an overload trial two browser drives shared the preparation worker
+  with a fresh 49.81 s Arctic request. The synthetic car slowed at 8.70 km
+  and the strict no-slowdown test failed. The loading queue had filled.
+  The geometry remained gated. Previously queued low-priority requests can
+  yield to the current corridor, but an active provider call can still block it.
+- Saves from v13.21 and v13.23 were opened in a test profile. The older
+  projection resolves to a new start near the original GPS coordinates.
+  The existing save stays intact until the player chooses Save drive again.
+
+#### Detailed output and endurance
+
+- Halifax North Bridge `region-33fec2ff04872475` reached **built**.
+  Detailed mesh preparation took 33.05 s and independent acceptance 17.22 s.
+  Blender built a new scene in 8.14 s and used it for all 36 tiles. From
+  submission, the first tile took 82.60 s and the full set took 377.87 s.
+  The disk verifier checked 36 ground packages and all 27 transparent passes.
+  Chromium reported 36 available, eight cached, no failed requests and no
+  preview visible. Other mapped checks used playable geometry and previews.
+- At 1920 × 1080 in Bradford at night with heavy rain, 13 of 14 drivers moved
+  over ten seconds. The browser averaged 60.0 fps with p95 16.8 ms, p99
+  16.9 ms and a maximum interval of 17.0 ms. Both atlas layers loaded.
+  The live source returned Europe/London. A simulated HTTP 503 showed the
+  clear weather fallback. Advancing the retry timer restored the live reading.
+  Switching locations after a failed switch and restoring a saved ambulance,
+  satellite view and waypoint after reload passed.
+- All 167 garage choices spawned and accelerated. On isolated flat asphalt
+  all 16 street vehicles needed more braking distance in heavy rain.
+  The hatchback stopped from 95 km/h in 32.11 m dry and 38.97 m in heavy rain.
+- The repeat keyboard drive on a synthetic straight road without traffic
+  crossed the date line and covered **20.008 km** in about 422 s. It used
+  both previously prepared and newly generated areas. All 52 crossings kept
+  the same car body. There were zero slowdowns, stops or recoveries, five
+  missed physics steps and six scenes loaded at the end. Measured speed
+  over the last 20 s was 172.37 km/h. The shortest time from the next
+  area becoming ready to crossing was 8.83 s. At 1280 × 720, p95 was
+  16.9 ms, p99 17.0 ms and worst 17.8 ms over 25,255 frames. All 60 shared
+  edges across the 61 prepared grid cells passed a separate check. This
+  exercises streaming on simple level geometry with no remote downloads.
+- The project checker, 220 Python tests and 15 JavaScript test scripts passed.
+  All 294 frozen input hashes matched the staged checkout.
 
 ### Earlier measurements for v13.21 on 13 December 2026
 
@@ -156,20 +247,23 @@ seamless generation worldwide.
 ### Repeating the checks
 
 Use the [project checks](../README.md#development-and-verification) and start
-the server from the repository root. The following commands assume the v13.21
+the server from the repository root. The following commands assume the v13.25
 jobs above and a synthetic grid generated with latitude 0 and longitude 179.99.
 The drive and endurance checks can prepare new jobs. The feature check uses
 public map tiles and the live weather endpoint.
 
 ```powershell
 node batch_v13/verify_drive.cjs
+node batch_v13/verify_canal.cjs
+node batch_v13/verify_resume.cjs
 node batch_v13/verify_turns.cjs
 node batch_v13/verify_turns.cjs --traffic --stream
 node batch_v13/verify_return.cjs
 node batch_v13/verify_endurance.cjs
 node batch_v13/verify_handling.cjs
-node batch_v13/verify_features.cjs region-123880603c5c1013 region-7f74937818010cba region-345fd454d3882965
-& $earthPython batch_v13/verify_corridor.py 8b9baf04714dc39e
-& $earthPython batch_v13/verify_packages.py region-345fd454d3882965
-& $earthPython batch_v13/verify_packages.py region-01ecea399caac416
+node batch_v13/verify_features.cjs region-d8d6e190ebaf16e9 region-297423aa73a1fdca region-33fec2ff04872475
+& $earthPython batch_v13/verify_corridor.py 749e3b39a3169419
+& $earthPython batch_v13/verify_corridor.py 108825ad142a6a17
+& $earthPython batch_v13/verify_corridor.py 5714802e8b5b28ec
+& $earthPython batch_v13/verify_packages.py region-33fec2ff04872475
 ```

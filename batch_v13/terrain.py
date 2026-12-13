@@ -123,14 +123,20 @@ def fit_shared_grid(terrain,network):
     import numpy as np
     import hashlib,json
     grid=terrain['surface_grid'];array=np.asarray(grid['heights'],dtype=float)
-    width=array.shape[1];indices=[];weights=[];expected=[]
+    width=array.shape[1];indices=[];weights=[];expected=[];segments=[]
     for road in network['surfaces']:
         if road['kind']=='deck':continue
         stations=[row[0]for row in road['profile']]
         stations += [(a[0]+b[0])/2 for a,b in zip(road['profile'],road['profile'][1:])]
-        for station in stations:
+        prev=None
+        for n,station in enumerate(stations):
             x,y=point_at(road,station)
-            if max(abs(x),abs(y))>256:continue
+            if max(abs(x),abs(y))>256:
+                prev=None
+                continue
+            if road['kind']=='ground' and n<len(road['profile']):
+                if prev is not None:segments.append((prev,len(indices),station-stations[n-1]))
+                prev=len(indices)
             z=profile_at(road,x,y)[0]
             fx=(x-grid['origin'][0])/grid['step'];fy=(y-grid['origin'][1])/grid['step']
             ix,iy=int(fx),int(fy);u,v=fx-ix,fy-iy;k=iy*width+ix
@@ -147,9 +153,36 @@ def fit_shared_grid(terrain,network):
         correction=np.zeros_like(values)
         np.add.at(correction,indices.ravel(),(weights*residual[:,None]).ravel())
         values+=.5*correction/(denominator+.025)
+    # Close constraints on the actual triangle planes. Least squares can
+    # slightly overshoot the designed grade where several ribbons share a
+    # vertex. Project only offending differences, keeping the mean height.
+    adjusted=0
+    if segments and network.get('policy',{}).get('max_grade'):
+        pairs=np.asarray(segments)
+        a,b=pairs[:,:2].astype(int).T
+        limits=pairs[:,2]*(network['policy']['max_grade']-.002)
+        for _ in range(16):
+            samples=np.sum(values[indices]*weights,axis=1)
+            gradients=samples[b]-samples[a]
+            excess=np.flatnonzero(np.abs(gradients)>limits+1e-6)
+            if not len(excess):break
+            for i in excess:
+                u,v=a[i],b[i]
+                # The two samples often use a common triangle vertex. Its
+                # coefficient is the difference of the barycentric weights.
+                vertices,reverse=np.unique(np.r_[indices[u],indices[v]],return_inverse=True)
+                direction=np.bincount(reverse,weights=np.r_[-weights[u],weights[v]])
+                norm=direction@direction
+                if norm<1e-14:continue
+                delta=values[vertices]@direction
+                correction=delta-max(-limits[i],min(limits[i],delta))
+                if not correction:continue
+                values[vertices]-=direction*(correction/norm)
+                adjusted+=1
+    residual=expected-np.sum(values[indices]*weights,axis=1)
     grid['heights']=np.round(values.reshape(array.shape),6).tolist()
     grid['sha256']=hashlib.sha256(json.dumps(grid['heights'],separators=(',',':')).encode()).hexdigest()
-    terrain['roadbed_projection']={'policy':'shared-road-plane-fit-v1','iterations':iteration+1,
+    terrain['roadbed_projection']={'policy':'shared-road-plane-fit-v2','grade_adjustments':adjusted,'iterations':iteration+1,
         'max_profile_error_m':float(np.max(np.abs(residual))),'mean_profile_error_m':float(np.mean(np.abs(residual))),
         'max_grid_adjustment_m':float(np.max(np.abs(values-original))),'numpy_version':np.__version__,'inferred':True}
 
