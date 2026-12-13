@@ -14,7 +14,7 @@ async function watch(id,version=selection){
  clearTimeout(poll);
  try{const d=await request('/api/job?id='+encodeURIComponent(id));if(version!==selection)return;
   if(d.status==='failed'){selected.retry=true;throw Error(d.error||'Preparation failed');}
-  if(d.geometry_ready){button.hidden=false;button.disabled=false;button.textContent='Drive area';button.onclick=()=>drive(d);message.textContent=`Map ready.${d.road_closure_count?` ${d.road_closure_count} road section(s) closed; marked on the map.`:''}${d.render_status?' Detailed scenery '+d.ready_tiles+'/36.':' You can start driving.'}`;if(d.ready_tiles<36&&d.render_status)poll=setTimeout(()=>watch(id,version),2000);return;}
+  if(d.geometry_ready){button.hidden=false;button.disabled=false;button.textContent='Drive area';button.onclick=()=>drive(d);message.textContent=`Map ready.${d.road_closure_count?` ${d.road_closure_count} road section(s) omitted from traffic. Free drive follows the available terrain.`:''}${d.render_status?' Detailed scenery '+d.ready_tiles+'/36.':' You can start driving.'}`;if(d.ready_tiles<36&&d.render_status)poll=setTimeout(()=>watch(id,version),2000);return;}
   message.textContent=`${d.name}: ${d.status}. Your current drive remains available.`;poll=setTimeout(()=>watch(id,version),2000);
  }catch(e){if(version!==selection)return;message.textContent=e.message+' — retry preparation or choose another location.';button.disabled=false;button.textContent='Retry generation';button.onclick=generate;}
 }

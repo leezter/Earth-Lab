@@ -1,5 +1,5 @@
 {
-  "id": "streaming-v13.27",
+  "id": "streaming-v13.28",
   "source_hashes": {
     "assets/materials/batch-manifest.json": "32b1603c9cc1608d7759af81a4ea947abec693a6e7527c58ebc4b8176afd8bf0",
     "batch_v13/bake.py": "c210867f857f8c779668889de7400517a4dac2eb0a345d36409bfe3db243b00a",
@@ -277,7 +277,7 @@
     "batch_v13/web/parked-assets/VeyraF3-graphite_violet.webp": "55c36901b3543e96dc37855d94867c4c27c2076cf87684791fe9ea6a4fb49462",
     "batch_v13/web/parked-assets/VeyraF3-pearl_teal.webp": "622e6e32a079e6c4c6f30642004ba0787e20a72ed9db74e24f32d1a468872931",
     "batch_v13/web/parked-cars.js": "5fffa7a4c8a634f1451d581aaae4e04f39cf1f6bdcd6cbacc201c22d6d36316e",
-    "batch_v13/web/picker.js": "532ce14d86a12feaa3e3a338dbbc71591164700cbf79b27cd6a2024b5888af37",
+    "batch_v13/web/picker.js": "0acbe8519f72217f34a6b94f410cc7e607648959a7b50678c5e82a37757bb1cf",
     "batch_v13/web/preview.js": "61a757c3ade0e93ac72469e78b479211494cb1e2f421bca7bce5497df016ea42",
     "batch_v13/web/projection.js": "a394b20054ef3038dc1e56f31088eb675bd45c5f3d15c36c3dd511cc62e5b4d1",
     "batch_v13/web/scenery-worker.js": "5f9962cf9ecbefea5a94c542fb94424d9bf2d86b9c8aaab82db30b0d845c7132",

@@ -1,6 +1,6 @@
 # Free drive on Windows
 
-Build `streaming-v13.27` runs the top-down game in `batch_v13/` on port 47855.
+Build `streaming-v13.28` runs the top-down game in `batch_v13/` on port 47855.
 [Play and controls](../README.md) · [Original plan](implementation-plan.md) ·
 [Development notes](development.md)
 
@@ -37,7 +37,7 @@ Build `streaming-v13.27` runs the top-down game in `batch_v13/` on port 47855.
   Current readings are cached for ten minutes. When the reading gets too old,
   the HUD indicates fallback. Without time zone data, civil time is approximate.
 
-### Free drive in v13.27
+### Free drive in v13.27 and v13.28
 
 Red exclusion overlays and artificial walls are removed from play and the
 atlas. The menu still describes route exclusions. Traffic avoids these areas.
