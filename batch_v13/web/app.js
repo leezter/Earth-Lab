@@ -308,7 +308,7 @@ for(const b of document.querySelectorAll('[data-key]')){b.onpointerdown=e=>{e.pr
 $('pause').onclick=togglePause;$('recover').onclick=recover;$('vehicle').onchange=()=>{modelPreview();recover();if(car&&car.kind!==$('vehicle').value){$('vehicle').value=car.kind;modelPreview();}};
 $('save').onclick=()=>{
  if(!car||loading)return;
- localStorage.earthDrive=JSON.stringify({id:activeId,x:car.x/U,y:car.y/U,surface:car.surfaceId,kind:car.kind,angle:car.angle});
+ localStorage.earthDrive=JSON.stringify({id:activeId,frame:scene.world_cell.frame.id,x:car.x/U,y:car.y/U,surface:car.surfaceId,kind:car.kind,angle:car.angle});
  $('continue').disabled=false;status('Drive saved on this device.');
 };
 $('continue').disabled=!localStorage.earthDrive;
@@ -362,6 +362,14 @@ $('older').onclick=async()=>{
  }catch(e){status(e.message);}
 };
 window.earthLab={get position(){return position();},env,traffic,get car(){return car;},get elevation(){return elevation;},get scene(){return scene;},get district(){return district;},get stream(){return stream;},spawn,nearest,open,
+ forgetTrip(ids,frame){
+  const retired=new Set(ids);
+  for(let i=sites.length-1;i>=0;i--)if(retired.has(sites[i].id))sites.splice(i,1);
+  for(const opt of [...$('presets').options])if(retired.has(opt.value))opt.remove();
+  offset=0;
+  const saved=JSON.parse(localStorage.earthDrive||'null');
+  if(retired.has(saved?.id)||saved?.frame===frame){localStorage.removeItem('earthDrive');$('continue').disabled=true;}
+ },
  async addSite(s){const old=sites.findIndex(d=>d.id===s.id);if(old<0)sites.push(s);else sites[old]=s;addOption(s);$('presets').value=s.id;await open(s.actual_lat,s.actual_lon,s.name);},
  get boundarySolids(){return scene?.boundary_solids||[];},
  get state(){return {loading,paused,fps,missedSteps,epoch,surface,drivers:traffic.cars.length,conditions:env.type,details:district?.detailState,streaming:stream.state,rendererFreeze:scene?.renderer_freeze,renderedTiles:district?.cache.size||0,

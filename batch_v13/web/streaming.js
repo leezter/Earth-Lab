@@ -162,7 +162,7 @@ export class WorldStream {
   this.record('request',key,{eta:cell.eta});
   let loaded;
   try{
-   let job=prior?.state==='prepared'?{id:prior.id,geometry_ready:true}:await this.request('/api/world/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({frame:active.scene.world_cell.frame.id,x:cell.x,y:cell.y,background:true,priority:10+(cell.distance||1),retry:this.retries.has(key)})});
+   let job=prior?.state==='prepared'?{id:prior.id,geometry_ready:true}:await this.request('/api/world/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fromRegion:active.id,frame:active.scene.world_cell.frame.id,x:cell.x,y:cell.y,background:true,priority:10+(cell.distance||1),retry:this.retries.has(key)})});
    while(!job.geometry_ready&&job.status!=='failed'){
     if(epoch!==this.epoch)return;
     if(this.wanted.size&&!this.wanted.has(key)){this.entries.delete(key);return;}

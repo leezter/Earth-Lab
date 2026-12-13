@@ -5,7 +5,7 @@ environment as an optional quality upgrade; the browser draws runtime scenery
 and drives a dynamic car using the copied RacingVibes
 vehicle, gearbox and Planck physics runtime.
 
-**The maintained game is `batch_v13/`, renderer `streaming-v13.28`, on
+**The maintained game is `batch_v13/`, renderer `streaming-v13.29`, on
 http://127.0.0.1:47855/.** Earlier games and duplicate development snapshots
 have been removed from the working tree. The directory name stays unchanged
 because source paths participate in renderer and cache identities.
@@ -69,6 +69,21 @@ Blender at `tools/blender-4.5.14-windows-x64/blender.exe`. Downloaded source fac
 reuse `%LOCALAPPDATA%/beamng-earth/cache`. These machine-local dependencies are
 not distributed in Git. Do not create a separate dependency stack or modify
 the installed adapters as part of routine development.
+
+## Journey storage
+
+Selecting **Drive area** for another location on the map or in search
+clears the trip you leave once the new car and scene load. This includes
+the previous drive save, generated roads, streamed areas and detailed
+scenery for that trip in this build. A long drive keeps every generated
+area until then. Bookmarks, settings and shared provider data stay.
+Multiple tabs share one disk store. A tab still on the retired trip will
+need to start a new trip. Opening the map or generating a preview alone
+does not clear a trip. A failed switch keeps the previous drive available.
+
+There is no fixed disk quota. New areas need at least 3 GiB free before
+preparation starts, including the first area of the destination. The game
+warns below 6 GiB. See [storage details](docs/free-drive.md#journey-storage).
 
 ## Development and verification
 

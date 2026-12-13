@@ -1,6 +1,6 @@
 # Free drive on Windows
 
-Build `streaming-v13.28` runs the top-down game in `batch_v13/` on port 47855.
+Build `streaming-v13.29` runs the top-down game in `batch_v13/` on port 47855.
 [Play and controls](../README.md) · [Original plan](implementation-plan.md) ·
 [Development notes](development.md)
 
@@ -36,6 +36,23 @@ Build `streaming-v13.28` runs the top-down game in `batch_v13/` on port 47855.
   Both live settings use the game coordinates, rounded to hundredths of a degree.
   Current readings are cached for ten minutes. When the reading gets too old,
   the HUD indicates fallback. Without time zone data, civil time is approximate.
+
+### Journey storage
+
+A journey is a map origin and all its connected area addresses in the same
+build. On a successful **Drive area** switch to another origin, the server
+retires the exact outgoing job instances. Old queued requests are cancelled.
+An active worker can finish before its files are released. A journal allows
+interrupted cleanup to resume. Trips are shared across tabs. The map and
+search use the same action. Opening **Explore** in the prepared list, loading
+a link, selecting a waypoint, saving, reloading or crossing an edge does not
+trigger deletion. Reopening the same origin keeps its trip.
+
+The server removes playable geometry, generated scene files, pavement inputs
+and tile images. Under `custom/retired` it keeps diagnostic metadata, manifests
+and logs, compressing large render logs. Failed builds retain their evidence.
+Unselected previews, old builds, shared downloads and unrelated locations
+are outside this cleanup. Disk use can still grow, especially on long drives.
 
 ### Free drive in v13.27 and v13.28
 
@@ -258,7 +275,7 @@ distort dimensions. The picker accepts latitudes up to 85.04° north or south,
 leaving space for a source halo. Map coverage and the presence of drivable
 roads within those bounds depend on providers. Polar caps remain unsupported.
 The low-space indicator warns below 6 GiB. New jobs need at least 3 GiB free.
-No automatic deletion or quota management was introduced.
+The free-space checks are admission limits. They do not enforce a fixed quota.
 
 Road closures include unavailable tunnels, some bridges and restricted access.
 New starts prefer 15 m of clear roadway, with a shorter fallback when needed.

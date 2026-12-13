@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib,json,math,os,re,subprocess,sys,threading,time,uuid
 ROOT=Path(__file__).resolve().parent
 STORE=ROOT/'custom';STORE.mkdir(exist_ok=True)
-LOCK=threading.RLock();PREPARING=set();RENDERING=set()
+LOCK=threading.RLock();PREPARING=set();RENDERING=set();RETIRING=set()
 PREPARE_ACTIVE=None;RENDER_ACTIVE=None;RENDER_DISPATCHING=False
 MESHING=set();MESH_ACTIVE=None
 SERVER_ACTIVE=False
@@ -62,10 +62,15 @@ def snapshot(identifier):
 
 
 def catalog(offset=0,places=False):
+    with LOCK:return _catalog(offset,places)
+
+
+def _catalog(offset,places):
     current=read(ROOT/'freeze.json')['id']
     recent=sorted(STORE.glob('region-*/job.json'),key=lambda p:p.stat().st_mtime_ns,reverse=True)
     results=[]
     for p in recent:
+        if p.parent.name in RETIRING:continue
         job=read(p)
         if job['renderer_freeze']==current:
             cell=job['world_cell']
@@ -122,6 +127,7 @@ def submit(lat=None,lon=None,frame=None,x=0,y=0,fixture=None,retry=False,all_til
         if not retry and pointer.exists():
             candidate=read(pointer)['id']
             if (folder(candidate)/'job.json').exists():identifier=candidate
+        if identifier in RETIRING:raise PermissionError('Previous trip is being released')
         path=folder(identifier)
         if(path/'job.json').exists():
             result=snapshot(identifier)
@@ -214,7 +220,7 @@ def ensure_render(identifier,retry=False):
     global RENDER_DISPATCHING
     with LOCK:
         path=folder(identifier)
-        if not snapshot(identifier)['geometry_ready']:return
+        if identifier in RETIRING or not snapshot(identifier)['geometry_ready']:return
         state=read(path/'render-state.json')if(path/'render-state.json').exists()else{}
         if state.get('status')=='failed'and not retry:return
         requests=read(path/'tile-requests.json')['tiles'];ready=read(path/'tile-manifest.json')['tiles']if(path/'tile-manifest.json').exists()else{}
@@ -364,6 +370,7 @@ def request_tiles(identifier,tiles,retry=False,client=None,rank=0):
         if not isinstance(point,list)or len(point)!=2:raise ValueError('Invalid tile request')
         tile_bounds(*point)
     with LOCK:
+        if identifier in RETIRING:raise ValueError('This journey has ended')
         path=folder(identifier);requests=read(path/'tile-requests.json');requests['version']+=1
         if retry and snapshot(identifier)['renderer_freeze']!=read(ROOT/'freeze.json')['id']:
             raise ValueError('This cached area uses an older renderer; generate it with the current edition to repair details')
