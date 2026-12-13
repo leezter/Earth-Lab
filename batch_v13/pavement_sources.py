@@ -114,6 +114,11 @@ def parse_osm(payload):
     elements = [w for w in ways.values() if relevant(w['tags'])]
     for relation in xml.findall('relation'):
         tags = {t.get('k'):t.get('v') for t in relation.findall('tag')}
+        if tags.get('type')=='restriction':
+            elements.append({'type':'relation','id':int(relation.get('id')),'tags':tags,
+                'version':relation.get('version'),'timestamp':relation.get('timestamp'),
+                'turn':{m.get('role'):m.get('ref') for m in relation.findall('member')}})
+            continue
         if not relevant(tags):
             continue
         members = [m for m in relation.findall('member') if m.get('type')=='way']

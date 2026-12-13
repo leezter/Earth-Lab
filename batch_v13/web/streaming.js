@@ -85,6 +85,7 @@ export class WorldStream {
   this.wanted=new Set(cells.map(c=>this.key(c)));
   this.resident=new Set(cells.slice(0,4).map(c=>this.key(c)));
   if(this.previousKey)this.resident.add(this.previousKey);
+  for(const k of this.retries)if(!this.wanted.has(k))this.retries.delete(k);
   for(const target of cells){const entry=this.entries.get(this.key(target));if(!entry?.scene)continue;
    const dx=target.x-cell.x,dy=target.y-cell.y;
    const cx=dx? -Math.sign(dx)*112:Math.max(-112,Math.min(112,car.x/30));
@@ -178,6 +179,11 @@ export class WorldStream {
  draw(ctx,method,car,...args){if(!this.active)return;const c=this.active.scene.world_cell;
   for(const entry of this.entries.values()){if(entry===this.active||!this.connected(entry))continue;
    const e=entry.scene.world_cell,ox=(e.x-c.x)*384,oy=(e.y-c.y)*384,ref=s=>s.terrain.source.absolute_reference_m||0;
+   if(method==='draw'&&args[0]){
+    const v=args[0];entry.inView=v.x1>=ox-192&&v.x0<=ox+192&&v.y1>=oy-192&&v.y0<=oy+192;
+    if(!entry.inView)tileCache.unpin?.(entry.district);
+   }
+   if(entry.inView===false)continue;
    const local={...car,x:car.x-ox*30,y:car.y-oy*30,z:car.z+ref(this.active.scene)-ref(entry.scene)};
    if(method==='draw'&&args[0]){const v=args[0];entry.district.requestView({x0:v.x0-ox,x1:v.x1-ox,y0:v.y0-oy,y1:v.y1-oy},local,1);}
    ctx.save();ctx.translate(ox,oy);entry.district[method](ctx,local,...args);if(method==='draw')entry.parked.draw(ctx);ctx.restore();

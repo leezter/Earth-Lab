@@ -1,0 +1,34 @@
+:root{font:14px/1.45 'Segoe UI',system-ui,sans-serif;--a:#76efca;--glass:#0b1c21f2}
+#world{outline:none;background:#20313a}button,select,input{font:inherit}
+header{background:var(--glass);width:min(475px,calc(100vw - 32px));border-color:#b9e3da30;max-height:calc(100dvh - 60px);padding:19px 21px;scrollbar-width:thin}
+.brand{font-size:20px;letter-spacing:.13em}.brand span,#surface,summary{color:var(--a)}
+#hide-menu{float:right}summary{cursor:pointer;font-weight:650;letter-spacing:.02em}
+button,#query,select,#local-date{background:#20353b;border:1px solid #d5faff26;border-radius:8px;padding:8px 11px;color:#effaf8}
+button:hover{background:#365653}button:focus-visible,select:focus-visible{outline:2px solid var(--a)}
+#generate,#continue,#search button{background:var(--a);color:#08241c;font-weight:650}
+#continue:disabled{opacity:.42;cursor:default}
+#generate{width:100%}.drive-options details{border-top:1px solid #aaced528;margin-top:12px;padding-top:12px}
+#model{width:44px;height:53px;object-fit:contain;transform:rotate(25deg)}
+#status,#source,#stream-status,small,.drive-options p{font-size:12px;line-height:1.45;color:#afc8ca;margin:5px 0}
+#map-picker:not([open]) .map-help,#stream-status:empty,#notice:empty,[hidden],#close-atlas{display:none!important}
+#road-closures-status{color:#ffd69c}.row{flex-wrap:wrap}#manual-time input{min-width:0;flex:2}label{font-size:12px}input{accent-color:var(--a)}
+#hud{min-width:192px;max-width:320px;bottom:48px;right:22px;border:1px solid #b2ffe539;background:#0a1a21e8;box-shadow:0 12px 30px #0003;border-radius:16px;font-variant-numeric:tabular-nums;padding:14px 20px}
+#speed{font-size:48px;letter-spacing:-.05em;line-height:1.25;color:#f8fffd}
+#conditions{text-transform:uppercase;letter-spacing:.13em;font-weight:600;color:#c5d5d4;font-size:11px}
+#gear{background:#74edbf26;color:var(--a);border-radius:4px;padding:3px 8px;margin-left:12px}#navigation{color:#fcdc92}
+#notice{position:fixed;top:68px;left:50%;transform:translateX(-50%);padding:9px 16px;background:#1a222bf2;border-radius:12px;max-width:70vw}
+#atlas-button,#reopen-menu{position:fixed;z-index:3;top:18px;border:1px solid #a4d5ca33;box-shadow:0 3px 12px #0003;padding:10px 15px;background:#0b1c21e6;color:var(--a);font-weight:600}
+#atlas-button{right:20px}#atlas-button span{color:white;margin-left:6px}
+footer{padding:6px 12px;background:#0b1c21dc;font-size:10px;color:#dae6df}
+#location-map .leaflet-control-layers{color:#152a30;background:#ffffffed}#location-map label{font-size:12px}
+.car-pin span{font-size:22px;display:block;color:#ff6433;text-shadow:0 1px 3px #142a33;line-height:24px;text-align:center}.waypoint{color:#b3470c;font-size:22px}
+.atlas header{inset:0;width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0;padding:14px 22px;display:flex;flex-direction:column}
+.atlas .drive-options,.atlas #atlas-button,.atlas #hide-menu,.atlas .brand,.atlas summary{display:none}
+.atlas #close-atlas{display:block!important;position:absolute;top:22px;right:22px}
+.atlas #search{margin-right:150px;max-width:650px}.atlas #map-picker{display:flex;flex-direction:column;flex:1;min-height:290px}
+.atlas #map-picker::details-content{display:flex;flex-direction:column;flex:1;min-height:0}
+.atlas #location-map{flex:1;min-height:210px;height:calc(100dvh - 260px)}.atlas #results{max-height:120px;flex-shrink:0}
+.atlas #generate{max-width:350px}.atlas #map-notice{display:none}
+@media(max-width:720px){#hud{bottom:134px;right:10px;padding:8px 12px;min-width:120px}#speed{font-size:30px}
+#atlas-button span{display:none}header{top:6px;left:6px;width:calc(100vw - 12px);padding:10px}.brand{margin-right:45px}#hide-menu{margin-right:65px}
+.atlas header{padding:6px}.atlas #search{margin-right:110px}.atlas #close-atlas{right:6px;top:14px}#touch{bottom:38px}}

@@ -19,7 +19,11 @@ export class ParkedCars {
    const image=this.images.get(car.asset);
    ctx.save();ctx.translate(car.x,car.y);ctx.rotate(car.angle+Math.PI/2);
    ctx.fillStyle='#426578';if(!image)ctx.fillRect(-car.width/2,-car.length/2,car.width,car.length);
-   else ctx.drawImage(image,-car.width/2,-car.length/2,car.width,car.length);ctx.restore();
+   else {
+    const scale=car.asset.startsWith('fleet/')?Math.max(car.length*1.03,car.width*2.15):0;
+    const w=scale?scale/2:car.width,l=scale||car.length;
+    ctx.drawImage(image,-w/2,-l/2,w,l);
+   }ctx.restore();
   }
  }
  dispose(){this.disposed=true;for(const key of this.images.keys())images.delete(key);this.images.clear();this.decodedBytes=0;}

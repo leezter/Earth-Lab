@@ -1,0 +1,24 @@
+# The renderer checks the exact working-tree bytes of its frozen inputs.
+# Keep their existing endings across Windows and Unix checkouts.
+/batch_v13/*.py text eol=lf
+/batch_v13/runtime/**/*.js text eol=lf
+/batch_v13/web/**/*.js text eol=lf
+/batch_v13/web/**/*.css text eol=lf
+/batch_v13/web/**/*.html text eol=lf
+/batch_v13/web/**/*.json text eol=crlf
+/batch_v13/web/vendor/leaflet/LICENSE text eol=crlf
+/batch_v13/batch_server.py text eol=crlf
+/batch_v13/pavements.py text eol=crlf
+/batch_v13/region_jobs.py text eol=crlf
+/batch_v13/region_prepare.py text eol=crlf
+/batch_v13/scene_builder.py text eol=crlf
+/batch_v13/viewer_payload.py text eol=crlf
+/batch_v13/web/app.js text eol=crlf
+/batch_v13/web/baked.js text eol=crlf
+/batch_v13/web/index.html text eol=crlf
+/batch_v13/web/preview.js text eol=crlf
+/batch_v13/web/streaming.js text eol=crlf
+/earth_backend.py text eol=crlf
+/assets/materials/batch-manifest.json text eol=crlf
+/web/rv/assets/vehicles/vehicle_colliders.js text eol=crlf
+/web/rv/vendor/planck/planck.min.js text eol=lf

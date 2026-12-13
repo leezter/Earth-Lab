@@ -18,7 +18,7 @@ export class DistrictRenderer {
    if(manifest.content_identity&&manifest.content_identity!==this.scene.bake.content_identity)throw Error('Detail content identity changed');
    this.records=new Map(Object.entries(manifest.tiles));this.job=manifest.job;this.error=null;
   }catch(error){if(!this.disposed)this.error=error.message;}
-  this.polling=false;if(!this.disposed)this.timer=setTimeout(()=>this.poll(),750);
+  this.polling=false;if(!this.disposed)this.timer=setTimeout(()=>this.poll(),document.getElementById('baked-details')?.checked?1000:12000);
  }
  requestView(view,car,rank=0){
   const ordered=[];

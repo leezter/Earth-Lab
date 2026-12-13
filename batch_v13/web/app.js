@@ -9,21 +9,26 @@ import {ParkedCars} from './parked-cars.js';
 import {WorldStream} from './streaming.js';
 import {closureSummary} from './closures.js';
 import './rv/physics.js';
+import {garage,fitBody,paintVehicle} from './fleet.js';
+import {routeTo} from './navigation.js';
+import {Traffic} from './traffic.js';
+import {Environment} from './environment.js';
+import {initControls,Sound} from './controls.js';
 
 const $=id=>document.getElementById(id),P=window.RacerPhysics,C=$('world'),ctx=C.getContext('2d'),U=30;
 const rad=Math.PI/180,R=6378137,sites=window.EARTH_BATCH_SITES;
 let car=null,scene=null,elevation=null,district=null,signals=null,collisions=null,origin=null,parked=null,activeId=null,cameraPose=null;
 let paused=false,loading=false,epoch=0,aborter=null,previous=null,acc=0,last=performance.now(),clock=last,frames=0,fps=0;
 let surface={onRoad:false,surfaceType:'gravel-rally'},keys=new Set(),zoom=9,autoPaused=false;
-const sprites={},spriteLoads=[];
-for(const [k,p]of Object.entries(profiles)){
- const im=new Image();im.src=p.asset;sprites[k]=im;
- spriteLoads.push(im.decode());
-
+const env=new Environment(),traffic=new Traffic(),sound=new Sound(),binding=initControls();
+garage($('vehicle'),window.EARTH_FLEET);
+function modelPreview(){$('model').src=profiles[$('vehicle').value].asset;}
+modelPreview();
+function position(){
+ if(!car||!origin)return null;
+ const lat=origin[0]-car.y/U/R/rad,lon=origin[1]+car.x/U/(R*Math.cos(scene.world_cell.frame.origin[0]*rad))/rad;
+ return [lat,(lon+540)%360-180];
 }
-const spritesReady=Promise.all(spriteLoads);
-// Keep early failures handled until a scene can report them in the loading UI.
-spritesReady.catch(()=>{});
 const status=t=>$('status').textContent=t;
 const stream=new WorldStream({
  message:text=>$('stream-status').textContent=text,
@@ -47,7 +52,7 @@ function activateNeighbour(entry,ox,oy){
  if(cameraPose){cameraPose.x-=ox;cameraPose.y-=oy;}
  car.physics.planckBody.setTransform(window.planck.Vec2(car.x/30,car.y/30),car.angle);
  scene=entry.scene;elevation=nextElevation;district=entry.district;parked=entry.parked;origin=scene.origin;activeId=entry.id;
- signals=new SignalLayer(scene.traffic_hardware||[]);elevation.sample(car,U);
+ signals=new SignalLayer(scene.traffic_hardware||[]);traffic.attach(scene,car,ox,oy);elevation.sample(car,U);
  car.safePose={x:car.x,y:car.y,angle:car.angle,surfaceId:car.surfaceId,z:car.z};previous={...car.safePose};
  routeOptions();history.replaceState(null,'','?site='+encodeURIComponent(entry.id));return true;
 }
@@ -100,27 +105,21 @@ function spawn(at=null,requestedSurface=null){
    if(verticalOverlap(z,z+vehicleHeights[kind],obstacle.zmin,obstacle.zmax))solids.push({parts:obstacle.parts});
   }
   const candidate=clearSpawn(roads,solids,x,y,profile.visualLength,profile.visualWidth,candidate=>{
-   const probe={...profile,x:candidate.x*U,y:candidate.y*U,angle:candidate.angle,surfaceId:candidate.road.surfaceId};
+   const probe={...profile,colliderLength:profile.visualLength*U,colliderWidth:profile.visualWidth*U,x:candidate.x*U,y:candidate.y*U,angle:candidate.angle,surfaceId:candidate.road.surfaceId};
    return elevation.supportFootprint(probe,U);
   });
   if(!candidate)continue;
-  const probe={...profile,x:candidate.x*U,y:candidate.y*U,angle:candidate.angle,surfaceId:candidate.road.surfaceId};
+  const probe={...profile,colliderLength:profile.visualLength*U,colliderWidth:profile.visualWidth*U,x:candidate.x*U,y:candidate.y*U,angle:candidate.angle,surfaceId:candidate.road.surfaceId};
   if(elevation.supportFootprint(probe,U)){n=candidate;break;}
  }
  if(!n)throw Error('No safe car-sized spawn on this connected level. Select another area or vehicle.');
  car={kind,steeringMode:'touch',...profile,x:n.x*U,y:n.y*U,angle:n.angle,speed:0,vx:0,vy:0,surfaceId:n.road.surfaceId};
- window.RacingVibesVehicleColliders?.apply(car);
- // Preserve authored driving inertia while fitting collision hulls to the artwork.
- const hull=window.RacingVibesVehicleColliders.get(kind);
- const sx=car.visualLength*U/(hull.length*car.length/hull.baseLength);
- const sy=car.visualWidth*U/(hull.width*car.length/hull.baseLength);
- car.colliderPolygons=car.colliderPolygons.map(p=>p.map(v=>({x:v.x*sx,y:v.y*sy})));
- car.colliderLength=car.visualLength*U;car.colliderWidth=car.visualWidth*U;
- P.initCar(car,kind);
+ fitBody(car);
  P.configureTrackCollision([],{ppm:30});P.configureDecorCollision([],[]);P.rebuildPlanckWorld({cars:[car]});
  collisions=installCollision(car,elevation,scene.buildings||[],(scene.boundary_solids||[]).map(part=>({parts:[part]})),U,scene.parked_cars||[]);
  elevation.sample(car,U);car.safePose={x:car.x,y:car.y,angle:car.angle,surfaceId:car.surfaceId,z:car.z};
- previous={...car.safePose};sample();acc=0;last=performance.now();
+ traffic.attach(scene,car);previous={...car.safePose};sample();acc=0;last=performance.now();
+ localStorage.earthVehicle=kind;modelPreview();
 }
 async function json(url,signal){const r=await fetch(url,{signal});const d=await r.json();if(!r.ok)throw Error(d.error||r.statusText);return d;}
 async function open(lat,lon,label){
@@ -130,13 +129,13 @@ async function open(lat,lon,label){
  try{
   const data=await json('/api/data?id='+encodeURIComponent($('presets').value),aborter.signal);
   if(mine!==epoch)return;
-  next=new DistrictRenderer(data.scene);nextParked=new ParkedCars(data.scene);await Promise.all([next.ready,nextParked.ready,spritesReady.catch(()=>{throw Error('Player vehicle artwork unavailable - reload to retry.');})]);
+  next=new DistrictRenderer(data.scene);nextParked=new ParkedCars(data.scene);await Promise.all([next.ready,nextParked.ready]);
   if(mine!==epoch){next.dispose();nextParked.dispose();return;}
   const old={scene,elevation,district,signals,car,origin,parked};
   scene=data.scene;elevation=new ElevationSystem(scene);signals=new SignalLayer(scene.traffic_hardware||[]);district=next;origin=scene.origin;car=null;
   try{spawn();}catch(e){scene=old.scene;elevation=old.elevation;district=old.district;signals=old.signals;car=old.car;origin=old.origin;next.dispose();throw e;}
   stream.reset(null);parked=nextParked;old.parked?.dispose();old.district?.dispose();loading=false;routeOptions();activeId=$('presets').value;
-  stream.reset({id:activeId,scene,district,parked});
+  stream.reset({id:activeId,scene,district,parked,elevation});
   const count=scene.surface_network.surfaces.filter(s=>s.kind==='deck').length;
   status(`${label||'Area'} · 384 m · ${count} fixed bridge${count===1?'':'s'} · ${scene.terrain.source.status==='available'?'relative terrain heights':'flat terrain fallback'}`);
   const underground=scene.bridge_report.omitted.filter(o=>o.surface_only_omission).length;
@@ -158,23 +157,45 @@ function groundAt(x,y){
 }
 function sample(hud=false){
  if(!car||!elevation)return;
- const contact=sampleContact(car,U,groundAt);surface={onRoad:contact.onRoad,surfaceType:contact.surfaceType};
+ const contact=sampleContact(car,U,groundAt);surface={onRoad:contact.onRoad,surfaceType:contact.surfaceType,weatherId:env.weatherId};
  if(hud)$('surface').textContent=contact.label+` · ${car.z.toFixed(1)} m local · ${Math.round((car.grade||0)*100)}% grade`;
 }
 function drawCar(pose){
  ctx.save();ctx.translate(pose.x/U,pose.y/U);ctx.rotate(pose.angle+Math.PI/2);
- ctx.save();ctx.translate(.2,.4);ctx.fillStyle='#0b221d55';ctx.fillRect(-car.visualWidth/2,-car.visualLength/2,car.visualWidth,car.visualLength);ctx.restore();
- const im=sprites[car.kind];if(im.complete&&im.naturalWidth)ctx.drawImage(im,...(im.crop||[0,0,im.naturalWidth,im.naturalHeight]),-car.visualWidth/2,-car.visualLength/2,car.visualWidth,car.visualLength);
+ paintVehicle(ctx,car,car.braking,car.physics.dir<0,env.elapsed*1000,env.night,car.indicator);
  ctx.restore();
+}
+function illuminate(view){
+ const cell=scene.world_cell;
+ for(const e of stream.entries.values()){
+  if(!e.scene||!stream.connected(e))continue;
+  const ox=(e.scene.world_cell.x-cell.x)*384,oy=(e.scene.world_cell.y-cell.y)*384;
+  if(ox-192>view.x1||ox+192<view.x0||oy-192>view.y1||oy+192<view.y0)continue;
+  ctx.save();ctx.translate(ox,oy);
+  env.illuminate(ctx,e.scene,{x0:view.x0-ox,x1:view.x1-ox,y0:view.y0-oy,y1:view.y1-oy});
+  if($('signals').checked){
+   e.lamps??=new SignalLayer(e.scene.traffic_hardware);
+   e.lamps.seconds=traffic.epoch;e.lamps.draw(ctx);
+  }
+  ctx.restore();
+ }
 }
 function render(now){
  requestAnimationFrame(render);const elapsed=Math.min(.1,(now-last)/1000);last=now;
- signals?.advance(elapsed,paused||loading);acc+=paused||loading?0:elapsed;let steps=0;
+ if(car)env.step(elapsed,paused||loading,position());
+ sound.step(car,env,paused||loading);acc+=paused||loading?0:elapsed;let steps=0;
  while(car&&!paused&&!loading&&acc>=1/60&&steps++<4){
   previous={x:car.x,y:car.y,angle:car.angle,surfaceId:car.surfaceId,z:car.z};
   const input={throttle:keys.has('KeyW')||keys.has('ArrowUp')?1:0,brake:keys.has('KeyS')||keys.has('ArrowDown')||keys.has('Space')?1:0,
    steer:(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)};
-  elevation.sample(car,U);sample();P.planckBeginStep(1/75,[car]);P.updateCar(car,input,surface,1/75);elevation.applyGrade(car,U);P.planckStep();
+  const distance=186-Math.max(Math.abs(car.x/U),Math.abs(car.y/U));
+  const v=Math.hypot(car.vx,car.vy)/U;
+  if(v>3&&distance<Math.min(90,v*v/13)&&!stream.edgeReady(car.x/U+car.vx/U*v/13,car.y/U+car.vy/U*v/13)){
+   if(!stream.limiting){stream.record('slowdown',activeId,{distance,speed:v});stream.limiting=true;}
+   input.throttle=0;input.brake=1;
+  }else if(distance>5)stream.limiting=false;
+  car.braking=!!input.brake;car.indicator=input.steer;
+  elevation.sample(car,U);sample();traffic.step(car,stream,1/75,env,+$('density').value);P.planckBeginStep(1/75,[car]);P.updateCar(car,input,surface,1/75);elevation.applyGrade(car,U);P.planckStep();
   if(!elevation.afterStep(car,previous,U)){previous={...car.safePose};status(elevation.lastClosure?'Road closed: '+elevation.lastClosure.reason:'Unsupported edge — returned to the last safe position on this level.');}
   acc-=1/60;
  }
@@ -211,8 +232,16 @@ function render(now){
  }else{cx=Math.max(-96+innerWidth/zoom/2,Math.min(96-innerWidth/zoom/2,cx));cy=Math.max(-96+innerHeight/zoom/2,Math.min(96-innerHeight/zoom/2,cy));}
  ctx.translate(innerWidth/2,innerHeight/2);ctx.scale(zoom,zoom);ctx.translate(-cx,-cy);
  const view={x0:cx-innerWidth/zoom/2,x1:cx+innerWidth/zoom/2,y0:cy-innerHeight/zoom/2,y1:cy+innerHeight/zoom/2};
- if(car)district?.requestView(view,car);district?.draw(ctx);if(car)stream.draw(ctx,'draw',car,view);parked?.draw(ctx);if($('signals').checked)signals?.draw(ctx);
- if(pose){district.drawDecks(ctx,car,false);stream.draw(ctx,'drawDecks',car,false);drawCar(pose);district.drawRails(ctx,car);stream.draw(ctx,'drawRails',car);district.drawDecks(ctx,car,true);stream.draw(ctx,'drawDecks',car,true);}
+ if(car)district?.requestView(view,car);district?.draw(ctx);if(car)stream.draw(ctx,'draw',car,view);parked?.draw(ctx);
+ if(pose){
+  env.shade(ctx,view);illuminate(view);traffic.draw(ctx,env,false);
+  district.drawDecks(ctx,car,false);stream.draw(ctx,'drawDecks',car,false);
+  if(elevation.surfaces.get(car.surfaceId)?.kind==='deck')traffic.draw(ctx,env,true);
+  drawCar(pose);district.drawRails(ctx,car);stream.draw(ctx,'drawRails',car);
+  district.drawDecks(ctx,car,true);stream.draw(ctx,'drawDecks',car,true);
+  if(elevation.surfaces.get(car.surfaceId)?.kind!=='deck')traffic.draw(ctx,env,true);
+  env.precipitation(ctx,C.width,C.height);
+ }
  district?.drawClosures(ctx);if(car)stream.draw(ctx,'drawClosures',car);
  frames++;
  if(now-clock>500){
@@ -220,7 +249,16 @@ function render(now){
   if(car){
    sample(true);const c=elevation.resolve(car.x/U,car.y/U,car.surfaceId),vz=(car.vx||0)*(c.gx||0)+(car.vy||0)*(c.gy||0);
    $('speed').textContent=Math.round(Math.hypot(car.vx||0,car.vy||0,vz)/U*3.6);
-   $('position').textContent=`${(origin[0]-car.y/U/R/rad).toFixed(5)}, ${(origin[1]+car.x/U/(R*Math.cos((scene.world_cell?.frame.origin[0]??origin[0])*rad))/rad).toFixed(5)}`;
+   $('position').textContent=position().map(n=>n.toFixed(5)).join(', ');
+   $('gear').textContent=car.physics.dir<0?'R':Math.abs(car.speed)<10?'N':'D'+(car.gearbox?.state?.gear||1);
+   const pin=window.earthLab.waypoint;
+   if(pin){
+    const [lat,lon]=position(),dx=((pin.lon-lon+540)%360-180)*111319.49*Math.cos(lat*rad),dy=(pin.lat-lat)*111319.49;
+    const bearing=(Math.round(Math.atan2(dx,dy)/rad)+360)%360;
+    const path=routeTo(window.earthLab,pin);
+    $('navigation').textContent=path?(path.steps.length===1?'Destination · '+Math.round(path.metres)+' m':Math.round(path.steps[0].metres)+' m · '+path.steps[1].lane.road.name):'◆ '+(Math.hypot(dx,dy)/1000).toFixed(2)+' km · '+bearing+'° direct';
+   }else $('navigation').textContent='';
+   $('notice').textContent=paused?'Paused · P to resume':stream.blocked?stream.boundaryStatus(car.x/U,car.y/U):'';
    $('perf').textContent=`${Math.round(fps)} fps · ${district.cache.size} tiles · ${paused?'paused':'free drive'} · scenery ${district.detailState.ready}/36${district.detailState.preview?' (map preview)':''}${district.detailState.error?' · details paused; Retry scenery in menu':''}`;
   }
  }
@@ -228,25 +266,43 @@ function render(now){
 function togglePause(){paused=!paused;$('pause').textContent=paused?'Resume':'Pause';keys.clear();acc=0;previous=car?{x:car.x,y:car.y,angle:car.angle,surfaceId:car.surfaceId,z:car.z}:null;}
 function recover(){try{spawn();}catch(e){status(e.message);}}
 addEventListener('keydown',e=>{
- if(['INPUT','SELECT','BUTTON','TEXTAREA'].includes(e.target.tagName)||e.target.closest?.('.leaflet-container'))return;
- if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();keys.add(e.code);
- if(!e.repeat&&e.code==='KeyR')recover();if(!e.repeat&&e.code==='KeyP')togglePause();
+ if(['INPUT','SELECT','BUTTON','TEXTAREA'].includes(e.target.tagName)||e.target.closest?.('.leaflet-container')||document.body.classList.contains('atlas'))return;
+ if(e.code==='KeyL'&&!e.repeat&&['Police','Ambulance'].includes(car?.baseKind))car.emergency=!car.emergency;
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();keys.add(binding(e.code));
+ if(!e.repeat&&binding(e.code)==='KeyR')recover();if(!e.repeat&&binding(e.code)==='KeyP')togglePause();
 });
-addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
+addEventListener('keyup',e=>keys.delete(binding(e.code)));addEventListener('blur',()=>keys.clear());
 document.addEventListener('visibilitychange',()=>{keys.clear();if(document.hidden&&!paused){togglePause();autoPaused=true;}else if(!document.hidden&&autoPaused){togglePause();autoPaused=false;}last=performance.now();acc=0;});
 for(const b of document.querySelectorAll('[data-key]')){b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);};b.onpointerup=b.onpointercancel=()=>keys.delete(b.dataset.key);}
-$('pause').onclick=togglePause;$('recover').onclick=recover;$('vehicle').onchange=recover;
+$('pause').onclick=togglePause;$('recover').onclick=recover;$('vehicle').onchange=()=>{modelPreview();recover();if(car&&car.kind!==$('vehicle').value){$('vehicle').value=car.kind;modelPreview();}};
+$('save').onclick=()=>{
+ if(!car||loading)return;
+ localStorage.earthDrive=JSON.stringify({id:activeId,x:car.x/U,y:car.y/U,surface:car.surfaceId,kind:car.kind,angle:car.angle});
+ $('continue').disabled=false;status('Drive saved on this device.');
+};
+$('continue').disabled=!localStorage.earthDrive;
+$('continue').onclick=async()=>{
+ const saved=JSON.parse(localStorage.earthDrive||'null');if(!saved)return;
+ try{
+  const job=await json('/api/job?id='+encodeURIComponent(saved.id));
+  if(!job.geometry_ready)throw Error('Saved area unavailable.');
+  $('vehicle').value=saved.kind;
+  await window.earthLab.addSite(job);
+  if(activeId!==saved.id)throw Error('Could not restore the drive.');
+  spawn([saved.x,saved.y],saved.surface);if(Math.cos(saved.angle-car.angle)<0){car.angle+=Math.PI;car.physics.planckBody.setTransform(car.physics.planckBody.getPosition(),car.angle);previous.angle=car.angle;}if(paused)togglePause();$('hide-menu').click();
+ }catch(e){status(e.message);}
+};
 $('visit').onclick=()=>{const s=sites.find(s=>s.id===$('presets').value);if(s)open(s.actual_lat,s.actual_lon,s.name);};
 function addOption(s){let o=[...$('presets').options].find(o=>o.value===s.id);if(!o){o=document.createElement('option');o.value=s.id;$('presets').append(o);}o.textContent=s.name+(s.geometry_ready?'':' â€” '+s.status);o.disabled=!s.geometry_ready;}
 $('presets').replaceChildren();sites.forEach(addOption);
-window.earthLab={get car(){return car;},get elevation(){return elevation;},get scene(){return scene;},get district(){return district;},get stream(){return stream;},spawn,nearest,open,
+window.earthLab={get position(){return position();},env,traffic,get car(){return car;},get elevation(){return elevation;},get scene(){return scene;},get district(){return district;},get stream(){return stream;},spawn,nearest,open,
  async addSite(s){const old=sites.findIndex(d=>d.id===s.id);if(old<0)sites.push(s);else sites[old]=s;addOption(s);$('presets').value=s.id;await open(s.actual_lat,s.actual_lon,s.name);},
  get boundarySolids(){return scene?.boundary_solids||[];},
- get state(){return {loading,paused,fps,epoch,surface,details:district?.detailState,streaming:stream.state,rendererFreeze:scene?.renderer_freeze,renderedTiles:district?.cache.size||0,
+ get state(){return {loading,paused,fps,epoch,surface,drivers:traffic.cars.length,conditions:env.type,details:district?.detailState,streaming:stream.state,rendererFreeze:scene?.renderer_freeze,renderedTiles:district?.cache.size||0,
   parkedCars:parked?.cars.length||0,parkedDecodedBytes:parked?.decodedBytes||0,
   bridgePatches:district?.patches.size||0,decodedBytes:district?.decodedBytes||0,bridgeCount:scene?scene.surface_network.surfaces.filter(s=>s.kind==='deck').length:0,
   collisionFixtures:collisions?.fixtures||0,recoveries:elevation?.recoveries||0,activeSurface:car?.surfaceId,height:car?.z,grade:car?.grade,origin};}};
-const preferred=new URLSearchParams(location.search).get('site'),first=sites.find(s=>s.id===preferred&&s.geometry_ready)||sites.find(s=>s.geometry_ready&&!s.world_cell?.frame.fixture)||sites.find(s=>s.geometry_ready);
+const preferred=new URLSearchParams(location.search).get('site'),first=sites.find(s=>s.id===preferred&&s.geometry_ready)||sites.find(s=>s.geometry_ready&&!s.world_cell?.frame.fixture&&!s.world_cell.x&&!s.world_cell.y)||sites.find(s=>s.geometry_ready&&!s.world_cell?.frame.fixture)||sites.find(s=>s.geometry_ready);
 requestAnimationFrame(render);
 if(preferred&&!sites.some(s=>s.id===preferred)){
  json('/api/job?id='+encodeURIComponent(preferred)).then(async entry=>{

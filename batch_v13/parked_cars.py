@@ -9,7 +9,13 @@ from surface_network import export
 from terrain import height_at
 
 ROOT = Path(__file__).resolve().parent
-POLICY = 'parked-cars-v1'
+POLICY = 'parked-cars-v2'
+
+
+def vehicle_catalog():
+    legacy=json.loads((ROOT/'web/parked-assets/manifest.json').read_bytes())['vehicles']
+    fleet=json.loads((ROOT/'web/fleet/catalog.json').read_bytes())
+    return [{**v,'variant':'road','weight':.25 if v['kind'] in ('Police','Ambulance') else 8} for v in fleet]+legacy
 
 
 def shape(parts):
@@ -98,7 +104,7 @@ def attach(scene, osm=None):
                 {**{k:shape(v) for k,v in scene.get('road_paint', {}).items()},
                  'reserved':shape(scene.get('reserved_lanes', []))})
             records = report['records']
-    catalog = json.loads((ROOT/'web/parked-assets/manifest.json').read_text())['vehicles']
+    catalog = vehicle_catalog()
     blocked = unary_union([shape([p for c in scene.get('road_closures',[])for p in c['parts']])]+[shape(scene.get(k, [])) for k in
         ('pavements','water','driveways','tree_pits','boundary_solids','reserved_lanes','refuges','tactile')]+
         [shape(b['parts']) for b in scene['buildings']]+
@@ -156,7 +162,7 @@ def attach(scene, osm=None):
 
 def validate_cars(scene):
     """Independent pose/geometry/height acceptance for static collision scenery."""
-    catalog = {(v['kind'],v['variant']):v for v in json.loads((ROOT/'web/parked-assets/manifest.json').read_text())['vehicles']}
+    catalog = {(v['kind'],v['variant']):v for v in vehicle_catalog()}
     used = Polygon()
     for car in scene.get('parked_cars', []):
         v = catalog[(car['kind'],car['variant'])]

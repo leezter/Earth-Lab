@@ -2407,6 +2407,25 @@ import {
     const k = kind || car.kind || 'GT';
     const setup = resolveVehicleSetup(k, car && car.vehicleVariant);
     const base = setup.defaults;
+    // Earth Lab models use metres and estimated tonnes. Scale tyre stiffness,
+    // power and braking with load while keeping the copied physics time base.
+    const model = car.model;
+    if (model && model.mass) {
+      const t = model.mass / 1000, heavy = t > 3.5, sport = model.sprint < 6;
+      const front = heavy ? .43 : .47;
+      const wb = model.wheelbase * 30;
+      Object.assign(base, {
+        mass:t, wheelbase:wb, cgToFront:wb*front, cgToRear:wb*(1-front),
+        cgHeight:model.height*10, dragK:.00045*t, downforceK:sport?.00012:0,
+        muLatRoad:sport?1.27:heavy?.87:1.04, muLongRoad:sport?1.4:heavy?.96:1.15,
+        brakeForce:t*(heavy?210:sport?330:275), brakeFrontShare:heavy?.57:.65,
+        restitution:.1, gearCount:heavy?8:6, gearTopSpeedMps:model.top/3.6,
+        maxSpeed:model.top/3.6*30, enginePowerMult:1.65*t/2.2,
+        accelDurationMult:3.5*Math.sqrt(model.sprint/5), reverseTorqueScale:.42,
+        touchSteer:{...base.touchSteer,maxSteerLowSpeed:heavy?.73:.62,
+          maxSteerHighSpeed:heavy?.08:.12,baseSteerRate:heavy?3.5:7,filterTau:heavy?.35:.19}
+      });
+    }
     const previousParams = car.physics && car.physics.params;
     const engineReferenceChanged = previousParams &&
       ['gearRedlineRpm', 'gearTorquePeakRpm', 'gearTorqueIdle', 'gearEngineBrakePeak', 'gearShiftCutMs'].some(

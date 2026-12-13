@@ -1,7 +1,58 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Earth Lab - Continuous map</title><link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css">
-<canvas id="world"></canvas><header><div class="brand">RACINGVIBES <span>CONTINUOUS V13</span></div><form id="search"><input id="query" aria-label="Location" placeholder="Search a landmark, street and city…"><button>Find place</button></form><div id="results"></div><button id="generate" type="button" hidden>Generate selected area</button><p id="generation" aria-live="polite"></p><div class="row"><select id="presets" aria-label="Example locations"><option value="berlin">Wrangelstraße · 3D street study</option></select><button id="visit">Explore</button><select id="vehicle" aria-label="Vehicle"><option value="GT">Velnoric GT</option><option value="F1">Selvara F160</option><option value="Bubble">Bubble</option><option value="Truck">Brontrel T8</option></select></div><div class="row small"><label hidden><input type="checkbox" id="overlay"></label><label hidden><input type="checkbox" id="outlines"></label><label>Zoom <input type="range" id="zoom" min="1" max="24" step=".5" value="9"></label><label><input id="signals" type="checkbox" checked>Signal indicators</label><button id="pause">Pause</button><button id="recover">Recover</button></div><p id="pavement-source" class="small" aria-live="polite"></p><p id="status">Choose a generated area, or search for a place to generate.</p><div class="row small"><span>Shared 384 m regions</span><label><input id="background-generation" type="checkbox" checked>Generate surroundings while driving</label><label><input id="baked-details" type="checkbox">Baked scenery upgrades</label><button id="retry-surroundings" type="button">Retry scenery / surroundings</button></div><p id="stream-status" class="small" aria-live="polite">Connected-area generation is experimental. Pending detailed tiles show a map preview. Unvalidated boundaries remain closed.</p></header>
-<aside id="hud"><strong id="speed">0</strong> km/h <span id="surface">—</span><div id="position"></div><div id="perf"></div></aside><footer><b>Drive</b> W / ↑ accelerate · S / ↓ brake & reverse · A D / ← → steer · Space brake · R recover · P pause<br><span id="credit">Land cover and canopy data</span> · <a href="/api/credits" target="_blank">Source credits</a> · <a href="/gallery.html" target="_blank">Continuous map edition</a></footer><div id="touch"><button data-key="ArrowLeft">◀</button><button data-key="ArrowRight">▶</button><button data-key="ArrowDown">Brake</button><button data-key="ArrowUp">Go</button></div>
-<script>window.RACING_VIBES_BUILD={devToolsEnabled:false};</script><script src="rv/vendor/planck/planck.min.js"></script><script src="rv/assets/vehicles/vehicle_colliders.js"></script><script src="/config.js"></script><script type="module" src="app.js?v=13.1"></script></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Earth Lab · Free drive</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="cockpit.css"></head>
+<body>
+<canvas id="world" tabindex="0"></canvas>
+<header>
+<div class="brand">EARTH LAB <span>FREE DRIVE</span></div>
+<button id="close-atlas">Close map · M</button>
+<form id="search"><input id="query" aria-label="Location" placeholder="Street, landmark or coordinates"><button>Find place</button></form>
+<div id="results"></div>
+<button id="generate" type="button" hidden>Generate selected area</button>
+<p id="generation" aria-live="polite"></p>
+<section class="drive-options">
+<div class="row"><select id="presets" aria-label="Prepared places"></select><button id="visit">Explore</button></div>
+<div class="row"><button id="continue">Continue drive</button><button id="save">Save drive</button></div>
+<div id="status" role="status">Search the world or select a street to start.</div>
+<p id="stream-status" aria-live="polite"></p>
+<details open><summary>Garage &amp; driving</summary>
+<div class="row"><img alt="" id="model"><select id="vehicle" aria-label="Vehicle"></select></div>
+<div class="row"><label>Traffic <select id="density"><option value="0">Off</option><option value="10">Light</option><option value="24" selected>Normal</option><option value="44">Busy</option></select></label>
+<label>Zoom <input type="range" id="zoom" min="5" max="28" step=".5" value="15"></label>
+<button id="pause">Pause</button><button id="recover">Recover</button></div>
+</details>
+<details open><summary>Time &amp; weather</summary>
+<div class="row"><select id="time-mode" aria-label="Time mode"><option value="custom">Custom time</option><option value="live">Live local time</option></select>
+<select id="weather" aria-label="Weather"><option value="clear">Clear</option><option value="live">Live weather</option><option value="cloudy">Cloudy</option><option value="fog">Fog</option><option value="drizzle">Drizzle</option><option value="rain">Rain</option><option value="heavy-rain">Heavy rain</option><option value="storm">Storm</option><option value="snow">Snow</option></select></div>
+<div class="row" id="manual-time"><input id="local-date" aria-label="Local date and time" type="datetime-local" value="2026-06-21T14:00">
+<select id="time-scale" aria-label="Clock speed"><option value="0">Frozen</option><option value="1" selected>1×</option><option value="5">5×</option><option value="15">15×</option><option value="60">60×</option></select></div>
+<p id="source"></p><small>Live modes share rounded map coordinates with <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Weather is modelled.</small>
+</details>
+<details><summary>Controls &amp; sound</summary>
+<small>WASD or arrows to drive · Space to brake · M for map · L for emergency lights</small>
+<div id="bindings" class="row small"></div>
+<div class="row small"><label>Engine <input type="range" id="engine" min="0" max="100" value="18"></label><label>Road <input type="range" id="road-sound" min="0" max="100" value="14"></label><label>Ambience <input type="range" id="ambience" min="0" max="100" value="18"></label></div>
+<label><input id="reduce" type="checkbox">Reduce flashing lights</label>
+</details>
+<details><summary>Streaming &amp; diagnostics</summary>
+<div class="row small"><label><input id="signals" type="checkbox" checked>Signal indicators</label>
+<label><input id="background-generation" type="checkbox" checked>Generate surroundings</label>
+<label><input id="baked-details" type="checkbox">Blender scenery upgrades</label>
+<button id="retry-surroundings">Retry scenery / surroundings</button></div>
+<p id="perf"></p><p id="position"></p><p id="pavement-source"></p>
+<p>Traffic, signals, missing vehicle dimensions, lighting and vegetation include inferred details.</p>
+</details>
+</section>
+</header>
+<button id="atlas-button">M <span>World map</span></button>
+<aside id="hud"><div id="conditions"></div><strong id="speed">0</strong> km/h <b id="gear">N</b><span id="surface">Free drive</span><div id="navigation"></div></aside>
+<div id="notice" role="status"></div>
+<footer><span id="credit">Earth Lab</span> · <a href="/api/credits" target="_blank">Credits</a> · <a href="/gallery.html">Gallery</a></footer>
+<div id="touch"><button data-key="ArrowLeft">◀</button><button data-key="ArrowRight">▶</button><button data-key="ArrowDown">Brake</button><button data-key="ArrowUp">Go</button></div>
+<script>window.RACING_VIBES_BUILD={devToolsEnabled:false};</script><script src="rv/vendor/planck/planck.min.js"></script><script src="rv/assets/vehicles/vehicle_colliders.js"></script><script src="/config.js"></script><script type="module" src="app.js?v=13.1"></script>
 
 
-<script src="vendor/leaflet/leaflet.js"></script><script type="module" src="picker.js"></script><script type="module" src="menu.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script><script type="module" src="picker.js"></script><script type="module" src="menu.js"></script></body></html>

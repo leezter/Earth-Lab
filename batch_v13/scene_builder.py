@@ -220,6 +220,8 @@ def scene(lat,lon):
   result['scene']['boundary_solids']=export(boundary_solid)
   parking_surfaces,parking_paint,parking_report=measured('parking',compile_parking,surface_osm,xy,driving,solid,pedestrian,driveways,{**road_paint,'reserved':reserved})
   result['scene'].update(parking_surfaces={k:export(g)for k,g in parking_surfaces.items()},parking_report=parking_report,parking_paint=export(parking_paint),geometry_report=geometry_report)
+  result['scene']['driving_left']=street_report['profile']['left']
+  result['scene']['turn_rules']=[e for e in osm_data.get('elements',[]) if e.get('tags',{}).get('type')=='restriction']
   result['scene'].update(road_paint={k:export(g)for k,g in road_paint.items()},traffic_hardware=traffic_hardware,street_report=street_report)
   result['scene']['notes'].append('Pavement polygons and material codes use historical Berlin survey where available, otherwise OSM geometry/tags then labelled inference. Exact colours are generally unknown.')
   result['pavement_inputs']={'osm':osm_data,'survey':[dict(id=r['id'],layer=r['layer'],material=r['material'],parts=export(r['geometry']))for r in survey_rows]}

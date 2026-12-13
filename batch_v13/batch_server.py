@@ -71,7 +71,10 @@ class Handler(baseline.Handler):
    if route=='/api/health':return self.reply({'ok':True,'edition':'streaming-v13','renderer':jobs.read(ROOT/'freeze.json')['id']})
    if route=='/api/sites':return self.reply(jobs.catalog())
    if route=='/api/render-queue':return self.reply(jobs.queue_state())
-   if route=='/config.js':return self.raw('window.EARTH_BATCH_SITES='+json.dumps(jobs.catalog())+';','application/javascript')
+   if route=='/config.js':
+    from parked_cars import vehicle_catalog
+    fleet=[{k:v[k] for k in ('kind','variant','asset','width','length','height','mass','wheelbase','sprint','top','scale','name') if k in v}for v in vehicle_catalog()]
+    return self.raw('window.EARTH_BATCH_SITES='+json.dumps(jobs.catalog())+';window.EARTH_FLEET='+json.dumps(fleet)+';','application/javascript')
    if route=='/api/job':return self.reply(jobs.snapshot(query.get('id',[''])[0]))
    if route=='/api/data':
     identifier=query.get('id',[''])[0];folder=jobs.folder(identifier)
@@ -89,8 +92,11 @@ class Handler(baseline.Handler):
     evidence=target/(first.name+'-'+second.name+'.json')
     if not evidence.exists():jobs.save(evidence,result)
     return self.reply(result)
+   if route=='/api/conditions':
+    import conditions
+    return self.reply(conditions.current(float(query['lat'][0]),float(query['lon'][0])))
    if route=='/api/search':return self.reply(place_search.search(query.get('q',[''])[0]))
-   if route=='/api/credits':return self.reply({'map':'Overture and OpenStreetMap contributors, ODbL; see https://www.openstreetmap.org/copyright','materials':'Poly Haven CC0; source manifest retains authors and licences','terrain':'Mapterhorn / upstream providers and AWS Terrain Tiles; relative local datum','vegetation':'ESA WorldCover / Meta-WRI canopy; positions inferred','preview':'Mapped/inferred geometry preview; not a Cycles render or surveyed visual reconstruction','details':'See batch_v13/README.md and retained source evidence'})
+   if route=='/api/credits':return self.reply({'map':'Overture and OpenStreetMap contributors, ODbL; see https://www.openstreetmap.org/copyright','conditions':'Current model and time zone from Open-Meteo, https://open-meteo.com/ (CC BY 4.0)','materials':'Poly Haven CC0; source manifest retains authors and licences','terrain':'Mapterhorn / upstream providers and AWS Terrain Tiles; relative local datum','vegetation':'ESA WorldCover / Meta-WRI canopy; positions inferred','preview':'Mapped/inferred geometry preview; not a Cycles render or surveyed visual reconstruction','details':'See batch_v13/README.md and retained source evidence'})
    return SimpleHTTPRequestHandler.do_GET(self)
   except PermissionError:return self.reply({'error':'Region data temporarily busy','retryable':True},503)
   except SourceUnavailable as error:return self.reply({'error':str(error),'retryable':True},503)
